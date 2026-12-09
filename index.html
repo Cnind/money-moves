@@ -190,6 +190,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 .popUp{animation:popUp .7s cubic-bezier(.2,1.6,.4,1) forwards}
 @keyframes popUp{from{transform:scale(0) translateY(60px)}to{transform:scale(1) translateY(0)}}
 .toastBox{position:fixed;right:16px;bottom:16px;z-index:400;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.cloudIco{cursor:pointer}.cloudIco.newer,.cloudIco.clash,.cloudIco.err{animation:cloudBlink 1.2s infinite}@keyframes cloudBlink{50%{opacity:.35}}
 .toast{background:linear-gradient(180deg,#2e2370,#1b1546);border:1px solid var(--line);border-left:5px solid var(--gold);padding:10px 14px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:toastIn .3s ease-out;max-width:340px;font-size:15px}
 @keyframes toastIn{from{transform:translateX(120%)}}
 .floatMoney{position:fixed;z-index:160;font-weight:700;font-size:26px;color:var(--green);text-shadow:0 3px 0 rgba(0,0,0,.4);pointer-events:none;animation:floatMoney 1.6s ease-out forwards}
@@ -3218,6 +3219,54 @@ const uid = ()=>Math.random().toString(36).slice(2,9);
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const SAVE_PREFIX='moneymoves_v1_';
 
+// ======================= ONLINE SAVES =======================
+// Games can also be saved online (free Supabase database) so students can carry on from any computer.
+// To turn it on, paste your Supabase Project URL and Publishable key between the quote marks below.
+// Leave them empty and the game only saves on each computer, like before.
+const CLOUD_URL='';
+const CLOUD_KEY='';
+function canCloud(st){ return !!(st && !st.teacher && /^\d{2}$/.test(st.code||'')); }
+const CLOUD={ name:null, base:0, timer:null, busy:false, again:false, blocked:null, state:'', dirty:false,
+  on(){ return !!(CLOUD_URL&&CLOUD_KEY); },
+  async rpc(fn,args){ const h={'Content-Type':'application/json',apikey:CLOUD_KEY}; if(/^eyJ/.test(CLOUD_KEY)) h.Authorization='Bearer '+CLOUD_KEY;
+    const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),15000);
+    try{ const r=await fetch(CLOUD_URL.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args),signal:ctl.signal});
+      if(!r.ok) throw new Error('HTTP '+r.status); return await r.json(); } finally{ clearTimeout(t); } },
+  // a game has just been opened: remember which saved copy it started from
+  start(st,base,blocked){ this.name=st?st.name.trim().toLowerCase():null; this.base=base||0; this.blocked=blocked||null; this.dirty=false; clearTimeout(this.timer); this.set(this.on()&&canCloud(st)?(blocked||'ok'):''); },
+  queue(now){ const st=G.state; if(!this.on()||!canCloud(st)) return; if(this.name!==st.name.trim().toLowerCase()) this.start(st,0);
+    if(this.blocked) return; this.dirty=true; this.set('saving'); clearTimeout(this.timer); this.timer=setTimeout(()=>this.push(),now?0:1200); },
+  async push(force){ if(this.busy){ this.again=true; return; } const st=G.state; if(!canCloud(st)||(this.blocked&&!force)) return;
+    const key=st.name.trim().toLowerCase(); if(key!==this.name) return;
+    this.busy=true; this.dirty=false; this.set('saving'); const sa=st.savedAt||0;
+    try{ const r=await this.rpc('mm_save',{p_name:st.name,p_code:st.code,p_data:st,p_base:this.base,p_force:!!force});
+      if(this.name!==key) return;
+      if(r.status==='ok'){ this.base=sa; this.blocked=null; this.set(this.dirty?'saving':'ok'); }
+      else if(r.status==='newer'){ this.blocked='newer'; this.set('newer'); cloudNewerModal(); }
+      else if(r.status==='wrong_code'){ this.blocked='clash'; this.set('clash'); toast(`⚠️ Another player already uses the name <b>${esc(st.name)}</b> online, so this game is only saved on this computer. Ask your teacher.`,9000); }
+      else if(r.status==='locked'){ this.set('err'); this.retry((r.wait||30000)+500); }
+      else { this.set('err'); this.retry(60000); }
+    }catch(e){ if(this.name===key){ this.dirty=true; this.set('err'); this.retry(20000); } }
+    finally{ this.busy=false; if(this.again){ this.again=false; if(this.dirty) this.push(); } } },
+  retry(ms){ clearTimeout(this.timer); this.timer=setTimeout(()=>{ if(this.dirty||this.state==='err') this.push(); },ms); },
+  // wait (up to 8s) until the latest save has reached the internet
+  async flush(){ if(!this.on()||!canCloud(G.state)||this.blocked) return true; clearTimeout(this.timer); const end=Date.now()+8000;
+    if(this.dirty||this.state!=='ok') this.push(); while(Date.now()<end){ if(!this.busy&&!this.dirty&&this.state==='ok') return true; if(!this.busy&&this.state==='err') break; await new Promise(r=>setTimeout(r,150)); } return this.state==='ok'; },
+  set(s){ this.state=s; const el=$('cloudIco'); if(!el) return; const m=CLOUD_TXT[s]; el.textContent=m?m[0]:''; el.title=m?m[1]:''; el.className='cloudIco '+(s||''); },
+};
+const CLOUD_TXT={ ok:['☁️','Saved online – you can load this game on any computer'], saving:['⏳','Saving online…'], err:['⚠️','Could not reach the internet – saved on this computer only for now. Will keep trying.'],
+  newer:['⚠️','This game was played on another computer. Click to choose which one to keep.'], clash:['⚠️','Another player uses this name online – this game is saved on this computer only.'] };
+function cloudIcoClick(){ const s=CLOUD.state; if(s==='newer') return cloudNewerModal(); if(s==='err'){ CLOUD.push(); } toast((CLOUD_TXT[s]||['',''])[1]||'Saved on this computer'); }
+function cloudNewerModal(){ modal(`<h2>☁️ Played on another computer</h2><div class="mut" style="margin:8px 0 14px">Your game <b>${esc(G.state.name)}</b> has been played on another computer since you opened it here. Which one do you want to keep?</div>
+  <div style="display:flex;flex-direction:column;gap:10px"><button class="btn green big" onclick="cloudTakeNewer()">⬇️ Get the newer game from the other computer</button>
+  <button class="btn ghost" onclick="closeModal();CLOUD.push(true);toast('☁️ Keeping this game – it is now the online copy')">Keep this one (the other computer's progress is lost)</button></div>`); }
+async function cloudTakeNewer(){ const st=G.state; try{ const r=await CLOUD.rpc('mm_load',{p_name:st.name,p_code:st.code}); if(r.status!=='ok') throw 0;
+  closeModal(); G.state=r.data; G.migrate(); G.saveLocal(); CLOUD.start(G.state,G.state.savedAt); enterGame(true); }catch(e){ toast('⚠️ Could not get the online game. Check the internet and try again.'); } }
+async function cloudNameFree(n,errId){ if(!CLOUD.on()) return true; try{ if(await CLOUD.rpc('mm_name_taken',{p_name:n})){ $(errId).textContent=`"${n}" is already used by another player online. Pick a different name, or go back and Load that game.`; return false; } }catch(e){} return true; }
+async function saveQuit(){ G.save(); if(CLOUD.on()&&canCloud(G.state)){ toast('☁️ Saving online…'); if(!(await CLOUD.flush())){ modal(`<h2>⚠️ Not saved online</h2><div class="mut" style="margin:8px 0 14px">Your game could not be saved online (is the internet working?). It <b>is</b> saved on this computer.</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn green" onclick="closeModal();saveQuit()">🔁 Try again</button><button class="btn ghost" onclick="CLOUD.dirty=false;CLOUD.blocked='quit';location.reload()">Quit anyway</button></div>`); return; } } location.reload(); }
+window.addEventListener('online',()=>{ if(CLOUD.state==='err') CLOUD.push(); });
+window.addEventListener('beforeunload',e=>{ if(CLOUD.on()&&canCloud(G.state)&&!CLOUD.blocked&&(CLOUD.dirty||CLOUD.busy)){ CLOUD.push(); e.preventDefault(); e.returnValue=''; } });
+
 const G = {
   state:null,
   get cash(){ return this.state.cash; },
@@ -3444,7 +3493,8 @@ const G = {
     return out.slice(0,3); },
   // ---------- save / load ----------
   key(name){ return SAVE_PREFIX+name.trim().toLowerCase(); },
-  save(){ try{ localStorage.setItem(this.key(this.state.name), JSON.stringify(this.state)); }catch(e){ console.warn('save failed',e); } },
+  save(){ if(!this.state) return; this.state.savedAt=Date.now(); this.saveLocal(); CLOUD.queue(); },
+  saveLocal(){ try{ localStorage.setItem(this.key(this.state.name), JSON.stringify(this.state)); }catch(e){ console.warn('save failed',e); } },
   exists(name){ try{ return !!localStorage.getItem(this.key(name)); }catch(e){ return false; } },
   load(name){ try{ const t=localStorage.getItem(this.key(name)); if(!t) return false; this.state=JSON.parse(t); this.migrate(); return true; }catch(e){ return false; } },
   migrate(){ const s=this.state; s.seen=s.seen||{}; s.stats=Object.assign({earned:0,tax:0,divs:0,interest:0,autoInv:0,mathsRight:0,mathsTotal:0,streak:0,bestStreak:0,realised:0,spent:0},s.stats||{}); ASSETS.forEach(a=>{ if(s.prices[a.id]==null){ s.prices[a.id]=a.start; s.hist[a.id]=[a.start]; } }); if(!s.maths) s.maths=MATHS.gen(this); if(s.avatar.hair==='shag') s.avatar.hair='boywavy'; s.cars=s.cars.filter(c=>CAR[c.id]); s.houses=s.houses.filter(h=>HOUSE[h.id]); if(s.display.car&&!s.cars.some(c=>c.uid===s.display.car)) s.display.car=null; if(s.display.home&&!s.houses.some(h=>h.uid===s.display.home)) s.display.home=null; },
@@ -3723,35 +3773,59 @@ function teacherLogin(){
   s.cash=2100000; G.buyAsset('BYTE',100000,true);   /* leaves $2,000,000 cash + $100,000 in crypto */
   s.nwHist=[Math.round(G.netWorth())]; s.level=G.calcLevel(); G.markMilestonesSeen();   // starting wealth isn't a milestone to celebrate
   G.log('🎓 Teacher login – ready-made game with a mansion, a Lamborghini, a tank, a monster truck, cash and crypto.','good');
-  G.save(); enterGame(false); }
-function loadGame(){ const n=$('loadName').value.trim(), c=($('loadCode').value||'').trim();
+  CLOUD.start(G.state); G.save(); enterGame(false); }
+async function loadGame(){ if(loadGame.busy) return; const n=$('loadName').value.trim(), c=($('loadCode').value||'').trim();
   if(!n){ $('loadErr').textContent='Type your avatar name.'; return; }
   const tc=($('unlockCode')&&$('unlockCode').value||'').trim();
   if(!tc && !/^\d{2}$/.test(c)){ $('loadErr').textContent='Type your 2-digit code (two numbers, like 47).'; return; }
-  if(!G.exists(n)){ $('loadErr').textContent=`No saved game called "${n}" on this computer. Check the spelling, or load your save file below.`; return; }
-  if(!G.load(n)){ $('loadErr').textContent='That save could not be opened.'; return; }
-  const real=G.state.code, isT=!!G.state.teacher, nk='name_'+n.trim().toLowerCase();
+  const nk='name_'+n.trim().toLowerCase();
+  if(tc){ const w=lockLeft('teacher'); if(w){ $('loadErr').textContent=lockMsg(w); return; }
+    if(!teacherOK(tc)){ const w2=lockLeft('teacher'); $('loadErr').textContent=w2?lockMsg(w2):'That teacher code is not right.'; $('unlockCode').select(); return; } }
+  else { const w=lockLeft(nk); if(w){ $('loadErr').textContent=lockMsg(w); return; } }
+  // 1. the online copy (if online saving is turned on)
+  let cloud=null, net='', clash=false;
+  if(CLOUD.on()){ loadGame.busy=true; $('loadErr').innerHTML='<span class="mut">☁️ Looking for your game online…</span>';
+    try{ const r=await CLOUD.rpc(tc?'mm_teacher_load':'mm_load', tc?{p_name:n,p_teacher:tc}:{p_name:n,p_code:c}); $('loadErr').textContent='';
+      if(r.status==='ok'&&r.data&&r.data.name) cloud=r.data;
+      else if(r.status==='locked'){ $('loadErr').textContent=lockMsg(r.wait||30000); return; }
+      else if(r.status==='wrong_code'){ if(!G.exists(n)){ $('loadErr').textContent='That name and code do not match. Check your code, or ask your teacher to unlock it.'; return; } clash=true; }
+      else if(r.status==='wrong_teacher'||r.status==='no_teacher') net='teacher';
+    }catch(e){ net='offline'; $('loadErr').textContent=''; }
+    finally{ loadGame.busy=false; } }
+  // 2. the copy saved on this computer
+  let local=null; if(G.exists(n)&&G.load(n)) local=G.state; G.state=null;
+  if(!cloud&&!local){ $('loadErr').textContent= !CLOUD.on()? `No saved game called "${n}" on this computer. Check the spelling, or load your save file below.`
+      : net==='offline'? `Couldn't reach online saves (is the internet working?), and there is no saved game called "${n}" on this computer.`
+      : net==='teacher'? `No game called "${n}" on this computer, and the online saves use a different teacher code.`
+      : `No saved game called "${n}" online or on this computer. Check the spelling, or load your save file below.`; return; }
+  const cloudAt=cloud?(cloud.savedAt||0):0;
+  // use whichever copy was saved most recently (a local copy only counts if it is the same player's game)
+  const useLocal= local && (!cloud || ((local.savedAt||0)>cloudAt && (tc || local.code===cloud.code)));
+  if(useLocal){ G.state=local; G.migrate(); } else { G.state=cloud; G.migrate(); G.saveLocal(); }
+  const real=G.state.code, isT=!!G.state.teacher;
   if(tc){   // teacher unlocks a student's game (e.g. a forgotten code)
-    const w=lockLeft('teacher'); if(w){ G.state=null; $('loadErr').textContent=lockMsg(w); return; }
-    if(!teacherOK(tc)){ G.state=null; const w2=lockLeft('teacher'); $('loadErr').textContent=w2?lockMsg(w2):'That teacher code is not right.'; $('unlockCode').select(); return; }
     clearTries(nk); $('unlockCode').value=''; $('unlockRow').classList.add('hidden');
+    CLOUD.start(G.state, cloud?cloudAt:(G.state.savedAt||0), clash?'clash':null); if(useLocal&&cloud) CLOUD.queue(true);
     enterGame(true); if(real) setTimeout(()=>toast(`🔓 Unlocked by teacher. ${esc(G.state.name)}'s code is <b>${esc(real)}</b>`,8000),400); return; }
   if(isT){ G.state=null; $('loadErr').textContent='The Teacher game opens from 🎓 Teacher login.'; return; }
-  { const w=lockLeft(nk); if(w){ G.state=null; $('loadErr').textContent=lockMsg(w); return; } }
-  if(real && real!==c){ G.state=null; failTry(nk,3); const w=lockLeft(nk); $('loadErr').textContent=w?lockMsg(w):'That name and code do not match. Check your code, or ask your teacher to unlock it.'; return; }
+  if(useLocal && real && real!==c){ G.state=null; failTry(nk,3); const w=lockLeft(nk); $('loadErr').textContent=w?lockMsg(w):'That name and code do not match. Check your code, or ask your teacher to unlock it.'; return; }
   clearTries(nk);
-  if(!real){ G.state.code=c; G.save(); }
-  enterGame(true); }
-function importSave(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const st=JSON.parse(r.result); if(!st.name||!st.avatar) throw 0; G.state=st; G.migrate(); G.save(); enterGame(true); }catch(err){ $('loadErr').textContent='That file is not a Money Moves save file.'; } }; r.readAsText(f); }
+  CLOUD.start(G.state, cloud?cloudAt:(G.state.savedAt||0), clash?'clash':null);
+  if(!real){ G.state.code=c; G.save(); } else if(useLocal&&!clash) CLOUD.queue(true);   // copy the newer local game up to the internet
+  enterGame(true);
+  if(clash) setTimeout(()=>toast(`⚠️ Another player already uses the name <b>${esc(G.state.name)}</b> online, so this game is only saved on this computer. Ask your teacher.`,9000),600);
+  else if(net==='offline') setTimeout(()=>toast('⚠️ No internet – loaded the copy saved on this computer. It will save online when the internet is back.',7000),600); }
+function importSave(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const st=JSON.parse(r.result); if(!st.name||!st.avatar) throw 0; G.state=st; G.migrate(); CLOUD.start(G.state, st.savedAt||0); G.save(); enterGame(true); }catch(err){ $('loadErr').textContent='That file is not a Money Moves save file.'; } }; r.readAsText(f); }
 
 // ======================= CREATOR =======================
 let CR=null;
 function startNew(){ stopAvTimer(); CR={step:'acct', gender:'m', base:null, name:'', code:'', career:null, pct:50, preset:'balanced', av:null}; showScreen('createScreen'); renderCreate(); }
-function acctNext(){ const n=($('acctName').value||'').trim(), c=($('acctCode').value||'').trim(); const err=$('acctErr');
+async function acctNext(){ const n=($('acctName').value||'').trim(), c=($('acctCode').value||'').trim(); const err=$('acctErr');
   if(n.length<2){ err.textContent='Your name needs at least 2 characters.'; return; }
   if(!/^[\w \-\.']+$/.test(n)){ err.textContent='Use letters, numbers and spaces only.'; return; }
   if(!/^\d{2}$/.test(c)){ err.textContent='Your code must be exactly 2 numbers (like 47).'; return; }
   if(G.exists(n)){ err.textContent=`"${n}" is already saved on this computer. Pick a different name, or go back and Load that game.`; return; }
+  if(!(await cloudNameFree(n,'acctErr'))) return;
   CR.name=n; CR.code=c; CR.step=1; renderCreate(); startAvTimer(); }
 // ---------- avatar creation timer (4 minutes) ----------
 const AV_LIMIT=240000; let AVT=null;
@@ -3863,10 +3937,10 @@ function renderCreate(){
   p.innerHTML=h;
 }
 function pctExample(){ const lo=1000; return `Example: if you have ${money(lo)} left over, you invest <b class="goldT">${money(lo*CR.pct/100)}</b> and keep <b class="pos">${money(lo*(100-CR.pct)/100)}</b> to spend.`; }
-function quickFinish(){ if(!nameOk()) return; finishCreate(); }
+async function quickFinish(){ if(!nameOk()) return; if(!(await cloudNameFree(CR.name,'nameErr'))) return; finishCreate(); }
 function nameOk(){ const n=CR.name.trim(); if(n.length<2){ $('nameErr').textContent='Your name needs at least 2 characters.'; return false; } if(!/^[\w \-\.']+$/.test(n)){ $('nameErr').textContent='Use letters, numbers and spaces only.'; return false; } if(G.exists(n)){ $('nameErr').textContent=`"${n}" is already saved on this computer. Pick a different name, or go back and Load that game.`; return false; } CR.name=n; return true; }
-function createNext2(){ const n=CR.name.trim(); if(n.length<2){ $('nameErr').textContent='Your name needs at least 2 characters.'; return; } if(!/^[\w \-\.']+$/.test(n)){ $('nameErr').textContent='Use letters, numbers and spaces only.'; return; } if(G.exists(n)){ $('nameErr').textContent=`"${n}" is already saved on this computer. Pick a different name, or go back and Load that game.`; return; } CR.name=n; CR.step=3; renderCreate(); }
-function finishCreate(){ stopAvTimer(); G.state=G.newState(CR.name, CR.av, CR.career); G.state.code=CR.code; G.state.investPct=CR.pct; G.state.alloc={...PRESETS[CR.preset].alloc}; G.state.maths=MATHS.gen(G); G.log(`Welcome to your new life, ${CR.name}! You started work as a ${G.jobLevel()[0]}.`,'good'); G.state.cash+=SI_AMT; G.state.si={on:true,stage:'pick'}; G.state.init={units:{},cost:{},total:SI_AMT,unlock:5,told:false}; G.save(); enterGame(false); setTimeout(siStart,450); }
+async function createNext2(){ const n=CR.name.trim(); if(n.length<2){ $('nameErr').textContent='Your name needs at least 2 characters.'; return; } if(!/^[\w \-\.']+$/.test(n)){ $('nameErr').textContent='Use letters, numbers and spaces only.'; return; } if(G.exists(n)){ $('nameErr').textContent=`"${n}" is already saved on this computer. Pick a different name, or go back and Load that game.`; return; } if(!(await cloudNameFree(n,'nameErr'))) return; CR.name=n; CR.step=3; renderCreate(); }
+function finishCreate(){ stopAvTimer(); G.state=G.newState(CR.name, CR.av, CR.career); G.state.code=CR.code; G.state.investPct=CR.pct; G.state.alloc={...PRESETS[CR.preset].alloc}; G.state.maths=MATHS.gen(G); G.log(`Welcome to your new life, ${CR.name}! You started work as a ${G.jobLevel()[0]}.`,'good'); G.state.cash+=SI_AMT; G.state.si={on:true,stage:'pick'}; G.state.init={units:{},cost:{},total:SI_AMT,unlock:5,told:false}; CLOUD.start(G.state); G.save(); enterGame(false); setTimeout(siStart,450); }
 
 // ======================= GAME SHELL =======================
 let TAB='home', SUB={shop:'stuff', cloth:'tops', stuff:'phones', gshow:null, sel:{}};
@@ -3885,7 +3959,7 @@ function render(){ nwTipHide(); setTimeout(()=>{ try{ fitFsScene(); }catch(e){} 
 function renderTop(){ const s=G.state; const nw=G.netWorth(); const lvl=s.level; const next=LEVELS[lvl]||null;
   $('topbar').innerHTML=`<span class="brand">MONEY MOVES</span>
   <button id="tutBtn" class="tutTop ${tutSeen()?'':'pulseBtn'}" title="How to play" aria-label="How to play" onclick="helpMenu()">❓</button>
-  <div class="stat"><small>${esc(s.name)} · age ${G.age()}</small><b>${G.dateStr()}</b></div>
+  <div class="stat"><small>${CLOUD.on()&&canCloud(s)?`<span id="cloudIco" class="cloudIco ${CLOUD.state}" title="${esc((CLOUD_TXT[CLOUD.state]||['',''])[1])}" onclick="cloudIcoClick()">${(CLOUD_TXT[CLOUD.state]||[''])[0]}</span> `:''}${esc(s.name)} · age ${G.age()}</small><b>${G.dateStr()}</b></div>
   <div class="stat" style="cursor:help" onmouseenter="happyTip(this)" onmouseleave="nwTipHide()"><small>${s.happiness>75?'😄':s.happiness>40?'🙂':'😩'} Happiness ⓘ</small><div class="hbar"><i style="width:${s.happiness}%;background-position:${-90+s.happiness*0.9}px 0"></i></div></div>
   <div class="lvl" style="cursor:help" onmouseenter="lvlTip(this)" onmouseleave="nwTipHide()">⭐ L${lvl} ${LEVEL_NAMES[lvl-1]}${next?`<div style="font-size:11px;font-weight:400">next: ${money(next)}</div>`:''}</div>
   ${s.stats.streak>=2?streakBadge(s.stats.streak,true):''}
@@ -4557,9 +4631,10 @@ function tabReport(){ const s=G.state, st=s.stats; const yrs=Math.max(1/12,s.mon
 
 // ---------- SAVE ----------
 function tabSave(){ return `<div class="card" style="max-width:640px"><h3>💾 Save your game</h3><div class="mut">Your game saves automatically every month and every time you buy something.</div>
-  <div class="infoBox">To keep playing next lesson on <b>this computer</b>, just choose <b>Load My Game</b> and type your name <b style="font-size:20px">${esc(G.state.name)}</b> and your 2-digit code <b style="font-size:20px">${G.state.teacher?'(use 🎓 Teacher login)':esc(G.state.code||'??')}</b>. 📝 Remember both!</div>
-  <div class="warnBox">🔁 Using a different computer next time, or does your school clear browser data? Click <b>Download save file</b> and keep it (OneDrive, USB or email). Then choose "Load My Game" and pick the file.</div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn green" onclick="G.save();toast('✅ Game saved!')">💾 Save now</button><button class="btn" onclick="G.save();G.exportSave()">⬇️ Download save file</button><button class="btn ghost" onclick="G.save();location.reload()">🚪 Save & quit to menu</button></div></div>`; }
+  ${CLOUD.on()&&canCloud(G.state)?`<div class="infoBox">☁️ <b>Your game is saved online.</b> To keep playing on <b>any computer</b>, choose <b>Load My Game</b> and type your name <b style="font-size:20px">${esc(G.state.name)}</b> and your 2-digit code <b style="font-size:20px">${esc(G.state.code)}</b>. 📝 Remember both!<div style="margin-top:6px;font-size:14px">Online save: <b>${CLOUD.state==='ok'?'✅ up to date':CLOUD.state==='saving'?'⏳ saving…':'⚠️ '+esc((CLOUD_TXT[CLOUD.state]||['',''])[1])}</b></div></div>
+  <div class="mut" style="font-size:14px;margin-bottom:10px">No internet? Your game is also saved on this computer, and you can download a save file as a backup.</div>`:`<div class="infoBox">To keep playing next lesson on <b>this computer</b>, just choose <b>Load My Game</b> and type your name <b style="font-size:20px">${esc(G.state.name)}</b> and your 2-digit code <b style="font-size:20px">${G.state.teacher?'(use 🎓 Teacher login)':esc(G.state.code||'??')}</b>. 📝 Remember both!</div>
+  <div class="warnBox">🔁 Using a different computer next time, or does your school clear browser data? Click <b>Download save file</b> and keep it (OneDrive, USB or email). Then choose "Load My Game" and pick the file.</div>`}
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn green" onclick="G.save();toast('✅ Game saved!')">💾 Save now</button><button class="btn" onclick="G.save();G.exportSave()">⬇️ Download save file</button><button class="btn ghost" onclick="saveQuit()">🚪 Save & quit to menu</button></div></div>`; }
 
 // ======================= MODALS, TOASTS, ANIMATIONS =======================
 function modal(html){ const o=$('overlay'); o.innerHTML=`<div class="modal"><button class="modalX" onclick="closeModal()" aria-label="Close" title="Close">✕</button>${html}</div>`; o.classList.remove('hidden'); o.scrollTop=0; o.onclick=e=>{ if(e.target===o&&!o.dataset.lock) closeModal(); }; }
