@@ -3223,14 +3223,14 @@ const SAVE_PREFIX='moneymoves_v1_';
 // Games can also be saved online (free Supabase database) so students can carry on from any computer.
 // To turn it on, paste your Supabase Project URL and Publishable key between the quote marks below.
 // Leave them empty and the game only saves on each computer, like before.
-const CLOUD_URL='';
-const CLOUD_KEY='';
+const CLOUD_URL='https://moftyrfbtfbgaacdlnva.supabase.co';
+const CLOUD_KEY='sb_publishable_9m0M7q1wKwLsL9Xkf3ouKw_tg19KwLa';
 function canCloud(st){ return !!(st && !st.teacher && /^\d{2}$/.test(st.code||'')); }
 const CLOUD={ name:null, base:0, timer:null, busy:false, again:false, blocked:null, state:'', dirty:false,
   on(){ return !!(CLOUD_URL&&CLOUD_KEY); },
   async rpc(fn,args){ const h={'Content-Type':'application/json',apikey:CLOUD_KEY}; if(/^eyJ/.test(CLOUD_KEY)) h.Authorization='Bearer '+CLOUD_KEY;
     const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),15000);
-    try{ const r=await fetch(CLOUD_URL.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args),signal:ctl.signal});
+    try{ const r=await fetch(CLOUD_URL.replace(/\/+$/,'').replace(/\/rest\/v1$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args),signal:ctl.signal});
       if(!r.ok) throw new Error('HTTP '+r.status); return await r.json(); } finally{ clearTimeout(t); } },
   // a game has just been opened: remember which saved copy it started from
   start(st,base,blocked){ this.name=st?st.name.trim().toLowerCase():null; this.base=base||0; this.blocked=blocked||null; this.dirty=false; clearTimeout(this.timer); this.set(this.on()&&canCloud(st)?(blocked||'ok'):''); },
