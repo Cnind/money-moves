@@ -4196,9 +4196,9 @@ function tabInvest(){ const s=G.state; const tot=G.investTotal(); let cost=0; AS
   const sel=SUB.asset||'A200'; const A=ASSET[sel]; const h=s.hist[sel];
   const ch=(id,k)=>{ const hh=s.hist[id]; if(hh.length<=k) return null; return hh[hh.length-1]/hh[hh.length-1-k]-1; };
   const perf=`<div class="myInvBox" id="myInvBox"><div class="myInvHead">📊 My investments</div>
-    <div class="card myInvTop"><div><div class="mut">Portfolio value</div><div style="font-size:34px;font-weight:700" class="inv">${money(tot)}</div></div>
+    <div class="card myInvTop"><div><div class="mut">Portfolio value</div><div style="font-size:34px;font-weight:700" class="inv" id="invPortVal">${money(tot)}</div></div>
       <div><div class="mut">Total put in</div><div style="font-size:22px;font-weight:600">${money(cost)}</div></div>
-      <div><div class="mut">Gain / loss</div><div style="font-size:22px;font-weight:600" class="${tot-cost>=0?'pos':'neg'}">${money(tot-cost)} (${cost?pct((tot-cost)/cost):'0%'})</div></div>
+      <div><div class="mut">Gain / loss</div><div style="font-size:22px;font-weight:600" class="${tot-cost>=0?'pos':'neg'}" id="invPortGain" data-cost="${cost}">${money(tot-cost)} (${cost?pct((tot-cost)/cost):'0%'})</div></div>
       <div><div class="mut">Dividends + interest earned</div><div style="font-size:22px;font-weight:600" class="goldT">${money(s.stats.divs+s.stats.interest)}</div></div>
       <button id="sellBigBtn" class="btn gold big sellBigBtn" onclick="sellModal()">💰 Sell investments</button></div>
     ${perfPanel()}${invMultiChart()}</div><div id="tickerSlot"></div>`;
@@ -4926,6 +4926,8 @@ const LIVE = { timer:null, anchor:{}, hist:{}, open:{}, last:{},
     document.querySelectorAll('[data-live-chg]').forEach(el=>{ const id=el.dataset.liveChg; const o=this.open[id]; if(!o) return; const c=s.prices[id]/o-1; el.innerHTML=`<span class="${c>=0?'pos':'neg'}">${c>=0?'▲':'▼'} ${(Math.abs(c)*100).toFixed(2)}%</span>`; });
     document.querySelectorAll('[data-live-hold]').forEach(el=>{ el.textContent=money(G.holdingValue(el.dataset.liveHold)); });
     const iv=$('tInvVal'), nv=$('tNwVal'); if(iv) iv.textContent=money(G.investTotal()); if(nv) nv.textContent=money(G.netWorth());
+    const pv=$('invPortVal'); if(pv) pv.textContent=money(G.investTotal());
+    const pg=$('invPortGain'); if(pg){ const c=+pg.dataset.cost||0, g=G.investTotal()-c; pg.textContent=`${money(g)} (${c?pct(g/c):'0%'})`; pg.className=g>=0?'pos':'neg'; }
     const lc=$('liveChart'); if(lc) lc.innerHTML=liveChartSVG(SUB.asset||'A200');
   }
 };
