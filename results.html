@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Money Moves – Class results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#0d0f2b;--bg2:#25104a;--card:rgba(255,255,255,.07);--card2:rgba(255,255,255,.12);--line:rgba(255,255,255,.14);
+  --txt:#f4f2ff;--mut:#b8b2d9;--gold:#ffd23f;--green:#2bd97c;--red:#ff5470;--pink:#ff4fa3;--cyan:#29d3ff}
+*{box-sizing:border-box}
+html{background:#14102e}
+body{margin:0;min-height:100vh;font-family:'Fredoka','Trebuchet MS','Segoe UI',system-ui,sans-serif;color:var(--txt);
+  background:radial-gradient(1200px 600px at 10% -10%,#3b1d7a 0%,transparent 60%),radial-gradient(900px 500px at 110% 10%,#0e4a6e 0%,transparent 55%),linear-gradient(160deg,var(--bg1),var(--bg2));background-attachment:fixed}
+button,input,select{font-family:inherit;color:inherit}
+button{cursor:pointer;border:none}
+.hidden{display:none!important}
+.btn{background:linear-gradient(180deg,#7b5cff,#5a3be0);padding:10px 18px;border-radius:14px;font-weight:600;font-size:16px;box-shadow:0 4px 0 #3a2399}
+.btn:hover{filter:brightness(1.12)} .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #3a2399}
+.btn.green{background:linear-gradient(180deg,#4cf09a,#17b863);color:#04331a;box-shadow:0 4px 0 #0c7a40}
+.btn.ghost{background:var(--card2);box-shadow:none;border:1px solid var(--line)}
+.btn:disabled{filter:grayscale(.8) brightness(.7);cursor:wait}
+.mut{color:var(--mut)} .neg{color:var(--red)} .pos{color:var(--green)}
+.logo{font-size:clamp(40px,7vw,72px);font-weight:700;letter-spacing:2px;line-height:.9;text-align:center;
+  background:linear-gradient(90deg,var(--gold),#ff8a3d,var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+/* lock screen */
+#lock{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;width:min(460px,92vw)}
+.box h2{margin:0 0 6px}
+.box input{width:100%;margin:16px 0 6px;padding:12px 14px;font-size:20px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25)}
+#err{min-height:24px}
+.back{color:var(--cyan);font-size:15px}
+/* results */
+#res{max-width:1300px;margin:0 auto;padding:18px 16px 40px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top .logo{font-size:34px;text-align:left}
+.top h1{margin:0;font-size:26px;flex:1}
+.top .btns{display:flex;gap:8px;flex-wrap:wrap}
+.top .btn{font-size:15px;padding:8px 14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:16px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.tile small{color:var(--mut);font-size:14px} .tile b{display:block;font-size:26px;margin-top:2px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.filters input,.filters select{padding:9px 12px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25)}
+.filters input{flex:1;min-width:180px}
+.filters select option{background:#25104a}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:18px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{padding:9px 12px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:#2a1a55;font-weight:600;font-size:14px;color:var(--mut);cursor:pointer;user-select:none}
+th:hover{color:var(--txt)} th.on{color:var(--gold)}
+td.num,th.num{text-align:right}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(255,255,255,.05)}
+.rank{color:var(--mut);width:40px}
+.nw{color:var(--gold);font-weight:600}
+.bar{display:inline-block;width:54px;height:8px;border-radius:5px;background:rgba(255,255,255,.12);vertical-align:middle;margin-left:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green)}
+.empty{padding:28px;text-align:center}
+.note{margin-top:12px;font-size:14px}
+@media(max-width:600px){.top .logo{display:none}.top h1{font-size:22px}}
+@media print{body{background:#fff;color:#000}.btns,.filters,.note{display:none}.wrap,.tile{border-color:#ccc;background:none}th{background:#eee;color:#000}.nw{color:#000}.logo{display:none}}
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <div class="logo">MONEY<br>MOVES</div>
+  <div class="box">
+    <h2>📊 Class results</h2>
+    <div class="mut">Type the teacher code to see every student's online game: net worth, level, months played and Money Maths score. This page is read-only, so nothing in a student's game can be changed here.</div>
+    <input id="code" type="password" placeholder="Teacher code" maxlength="30" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter')unlock()">
+    <div id="err" class="neg"></div>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:6px">
+      <button id="go" class="btn green" style="flex:1" onclick="unlock()">▶ Show results</button>
+    </div>
+    <div style="margin-top:14px;text-align:center"><a class="back" href="./">⬅ Back to the game</a></div>
+  </div>
+</div>
+
+<div id="res" class="hidden">
+  <div class="top">
+    <div class="logo">MONEY MOVES</div>
+    <h1>📊 Class results</h1>
+    <div class="btns">
+      <button class="btn ghost" id="refreshBtn" onclick="refresh()">🔄 Refresh</button>
+      <button class="btn ghost" onclick="downloadCSV()">⬇️ Download spreadsheet</button>
+      <button class="btn ghost" onclick="window.print()">🖨️ Print</button>
+      <button class="btn ghost" onclick="lockPage()">🔒 Lock</button>
+    </div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="filters">
+    <input id="q" placeholder="🔎 Search for a student's name" oninput="draw()">
+    <select id="when" onchange="draw()" title="Only show students who played recently">
+      <option value="0">Played any time</option>
+      <option value="today">Played today</option>
+      <option value="7">Played in the last 7 days</option>
+      <option value="30">Played in the last 30 days</option>
+    </select>
+    <span class="mut" id="count"></span>
+  </div>
+  <div class="wrap"><table>
+    <thead><tr id="head"></tr></thead>
+    <tbody id="body"></tbody>
+  </table></div>
+  <div class="note mut">Only games saved online are shown (students who picked an avatar name and 2-digit code). Net worth is from each student's last save. Click a column heading to sort. Updated <span id="stamp"></span>.</div>
+</div>
+
+<script>
+// Same Supabase project as the game (index.html). The publishable key only lets the page call the game's functions.
+const CLOUD_URL='https://moftyrfbtfbgaacdlnva.supabase.co';
+const CLOUD_KEY='sb_publishable_9m0M7q1wKwLsL9Xkf3ouKw_tg19KwLa';
+
+const LEVEL_NAMES=['Rookie','Hustler','Saver','Investor','Climber','Baller','High Roller','Tycoon','Mogul','Legend'];
+const CAREERS={hosp:['🍳','Hospitality'],retail:['🛍️','Retail & Business'],trades:['⚡','Trades'],mining:['⛏️','Mining (FIFO)'],tech:['💻','Technology'],health:['🩺','Nursing'],edu:['📚','Education'],finance:['💹','Finance'],creative:['🎬','Creative & Media'],influencer:['🤳','Influencer'],google:['🔍','Google'],realestate:['🏘️','Real Estate'],esports:['🎮','Esports Gamer'],afl:['🏉','AFL Footballer'],pilot:['✈️','Airline Pilot'],motorsport:['🏎️','F1 Motorsport'],firefighter:['🚒','Firefighter'],fashion:['👗','Fashion Designer'],beauty:['💄','Makeup & Beauty']};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>n==null?'–':(n<0?'−':'')+'$'+Math.round(Math.abs(n)).toLocaleString('en-AU');
+let CODE=null, ROWS=[], SORT={k:'netWorth',dir:-1}, LOADED=0;
+
+async function rpc(fn,args){
+  const h={'Content-Type':'application/json',apikey:CLOUD_KEY}; if(/^eyJ/.test(CLOUD_KEY)) h.Authorization='Bearer '+CLOUD_KEY;
+  const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),20000);
+  try{ const r=await fetch(CLOUD_URL.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args),signal:ctl.signal});
+    if(r.status===404) return {status:'not_set_up'};
+    if(!r.ok) throw new Error('HTTP '+r.status); return await r.json(); }
+  finally{ clearTimeout(t); }
+}
+function waitMsg(ms){ const s=Math.ceil((ms||30000)/1000); return `Too many wrong tries. Wait ${s>=60?Math.ceil(s/60)+' minute'+(s>=120?'s':''):s+' seconds'} and try again.`; }
+
+async function fetchRows(code){
+  let r; try{ r=await rpc('mm_teacher_results',{p_teacher:code}); }
+  catch(e){ return 'Could not reach the internet. Check the connection and try again.'; }
+  if(r.status==='ok'){ ROWS=(r.rows||[]).map(prep); LOADED=Date.now(); return null; }
+  if(r.status==='wrong_teacher') return 'That code is not right.';
+  if(r.status==='locked') return waitMsg(r.wait);
+  if(r.status==='not_set_up') return 'The results page is not switched on yet. Run teacher-results-setup.sql in Supabase (SQL Editor) first.';
+  if(r.status==='no_teacher') return 'No teacher code has been set up in Supabase yet.';
+  return 'Something went wrong. Try again.';
+}
+function prep(x){
+  const c=CAREERS[x.career]||null, mt=+x.mathsTotal||0, mr=+x.mathsRight||0;
+  return {...x, careerTxt:c?c[0]+' '+c[1]:(x.career||''), mathsPct:mt?mr/mt:null, levelN:+x.level||1, nameKey:String(x.name||'').toLowerCase()};
+}
+
+async function unlock(){
+  const code=$('code').value.trim(); if(!code){ $('err').textContent='Type the teacher code.'; return; }
+  $('go').disabled=true; $('err').innerHTML='<span class="mut">Checking…</span>';
+  const e=await fetchRows(code); $('go').disabled=false;
+  if(e){ $('err').textContent=e; $('code').select(); return; }
+  CODE=code; $('code').value=''; $('err').textContent='';
+  $('lock').classList.add('hidden'); $('res').classList.remove('hidden'); draw();
+}
+async function refresh(){
+  if(!CODE) return lockPage(); const b=$('refreshBtn'); b.disabled=true; b.textContent='⏳ Loading…';
+  const e=await fetchRows(CODE); b.disabled=false; b.textContent='🔄 Refresh';
+  if(e){ alertBox(e); return; } draw();
+}
+function alertBox(m){ $('count').innerHTML='<span class="neg">⚠️ '+esc(m)+'</span>'; }
+function lockPage(){ CODE=null; ROWS=[]; $('body').innerHTML=''; $('res').classList.add('hidden'); $('lock').classList.remove('hidden'); $('code').focus(); }
+// lock again after 30 minutes with nothing pressed, in case the computer is left open
+let idleT; function idle(){ clearTimeout(idleT); idleT=setTimeout(()=>{ if(CODE) lockPage(); },30*60*1000); }
+['click','keydown','mousemove','touchstart'].forEach(ev=>document.addEventListener(ev,idle,{passive:true})); idle();
+
+const COLS=[
+  {k:'rank',l:'#',cls:'rank',nosort:true},
+  {k:'nameKey',l:'Student',f:x=>`<b>${esc(x.name)}</b>`},
+  {k:'netWorth',l:'Net worth',cls:'num',f:x=>`<span class="nw">${money(x.netWorth)}</span>`},
+  {k:'levelN',l:'Level',f:x=>`⭐ ${x.levelN} ${LEVEL_NAMES[x.levelN-1]||''}`},
+  {k:'months',l:'Months played',cls:'num',f:x=>x.months==null?'–':x.months},
+  {k:'invested',l:'Invested',cls:'num',f:x=>money(x.invested)},
+  {k:'mathsPct',l:'Money Maths',f:x=>x.mathsTotal?`${x.mathsRight||0} / ${x.mathsTotal} <span class="bar"><i style="width:${Math.round(x.mathsPct*100)}%"></i></span> ${Math.round(x.mathsPct*100)}%`:'<span class="mut">none yet</span>'},
+  {k:'bestStreak',l:'Best maths streak',cls:'num',f:x=>x.bestStreak?'🔥 '+x.bestStreak:'–'},
+  {k:'careerTxt',l:'Career',f:x=>esc(x.careerTxt)},
+  {k:'lastPlayed',l:'Last played',f:x=>when(x.lastPlayed)},
+];
+function when(ms){ if(!ms) return '–'; const d=new Date(ms), now=new Date(); const t=d.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});
+  if(d.toDateString()===now.toDateString()) return 'Today '+t; const y=new Date(now); y.setDate(y.getDate()-1); if(d.toDateString()===y.toDateString()) return 'Yesterday '+t;
+  return d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',year:d.getFullYear()===now.getFullYear()?undefined:'numeric'}); }
+function sortBy(k){ if(SORT.k===k) SORT.dir*=-1; else SORT={k,dir:(k==='nameKey'||k==='careerTxt')?1:-1}; draw(); }
+function shown(){
+  const q=$('q').value.trim().toLowerCase(), w=$('when').value; let from=0;
+  if(w==='today'){ const d=new Date(); d.setHours(0,0,0,0); from=d.getTime(); } else if(+w) from=Date.now()-(+w)*864e5;
+  const list=ROWS.filter(x=>(!q||x.nameKey.includes(q))&&(!from||(x.lastPlayed||0)>=from));
+  const k=SORT.k, d=SORT.dir;
+  list.sort((a,b)=>{ const A=a[k], B=b[k]; if(A==null&&B==null) return 0; if(A==null) return 1; if(B==null) return -1; return (typeof A==='string'?A.localeCompare(B):A-B)*d || a.nameKey.localeCompare(b.nameKey); });
+  return list;
+}
+function draw(){
+  const list=shown();
+  $('head').innerHTML=COLS.map(c=>`<th class="${c.cls||''} ${SORT.k===c.k?'on':''}" ${c.nosort?'':`onclick="sortBy('${c.k}')"`}>${c.l}${SORT.k===c.k?(SORT.dir<0?' ▼':' ▲'):''}</th>`).join('');
+  $('body').innerHTML=list.length?list.map((x,i)=>`<tr>${COLS.map(c=>`<td class="${c.cls||''}">${c.k==='rank'?i+1:c.f(x)}</td>`).join('')}</tr>`).join('')
+    :`<tr><td class="empty mut" colspan="${COLS.length}">${ROWS.length?'No students match. Try a different name or time.':'No games have been saved online yet.'}</td></tr>`;
+  $('count').textContent=list.length===ROWS.length?`${ROWS.length} student${ROWS.length===1?'':'s'}`:`Showing ${list.length} of ${ROWS.length} students`;
+  const nws=list.map(x=>x.netWorth).filter(v=>v!=null), mt=list.reduce((t,x)=>t+(+x.mathsTotal||0),0), mr=list.reduce((t,x)=>t+(+x.mathsRight||0),0);
+  const top=[...list].filter(x=>x.netWorth!=null).sort((a,b)=>b.netWorth-a.netWorth)[0];
+  const tile=(l,v)=>`<div class="tile"><small>${l}</small><b>${v}</b></div>`;
+  $('tiles').innerHTML=tile('👥 Students',list.length)+tile('🏆 Top net worth',top?`${money(top.netWorth)}<small style="display:block;font-size:14px">${esc(top.name)}</small>`:'–')
+    +tile('💎 Average net worth',nws.length?money(nws.reduce((a,b)=>a+b,0)/nws.length):'–')
+    +tile('🧮 Money Maths correct',mt?Math.round(mr/mt*100)+'%':'–')
+    +tile('📅 Average months played',list.length?Math.round(list.reduce((t,x)=>t+(+x.months||0),0)/list.length):'–');
+  $('stamp').textContent=LOADED?new Date(LOADED).toLocaleString('en-AU',{weekday:'short',hour:'numeric',minute:'2-digit'}):'';
+}
+function downloadCSV(){
+  const list=shown(); const q=v=>{ let s=String(v==null?'':v); if(/^[=+\-@]/.test(s)) s="'"+s; return '"'+s.replace(/"/g,'""')+'"'; };
+  const head=['Rank','Student','Net worth','Level','Level name','Months played','Invested','Cash','Maths right','Maths answered','Maths %','Best maths streak','Career','Last played'];
+  const lines=[head.map(q).join(',')].concat(list.map((x,i)=>[i+1,x.name,Math.round(x.netWorth||0),x.levelN,LEVEL_NAMES[x.levelN-1]||'',x.months,x.invested==null?'':Math.round(x.invested),x.cash==null?'':Math.round(x.cash),
+    x.mathsRight||0,x.mathsTotal||0,x.mathsPct==null?'':Math.round(x.mathsPct*100),x.bestStreak||0,x.careerTxt.replace(/^\S+\s/,''),x.lastPlayed?new Date(x.lastPlayed).toLocaleString('en-AU'):''].map(q).join(',')));
+  const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='money-moves-results-'+new Date().toISOString().slice(0,10)+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+$('code').focus();
+</script>
+</body>
+</html>

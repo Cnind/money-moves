@@ -7,7 +7,7 @@
 --  What is stored for each game: the avatar name, a scrambled copy of the
 --  2-digit code, and the game itself (money, avatar, items). No emails,
 --  no passwords, no real names unless a student types one as their avatar name.
---  The website can only use the four functions below. It cannot read or
+--  The website can only use the five functions below. It cannot read or
 --  list the table directly, so nobody can download everyone's games.
 -- =====================================================================
 
@@ -127,12 +127,61 @@ begin
   return jsonb_build_object('status', 'ok', 'data', r.data);
 end $$;
 
--- Only these four functions can be used from the website.
+-- Only these functions can be used from the website (mm_teacher_results is granted further down).
 revoke all on function public.mm_name_taken(text), public.mm_save(text, text, jsonb, bigint, boolean),
   public.mm_load(text, text), public.mm_teacher_load(text, text),
   public.mm_norm(text), public.mm_lock_for(int) from public, anon, authenticated;
 grant execute on function public.mm_name_taken(text), public.mm_save(text, text, jsonb, bigint, boolean),
   public.mm_load(text, text), public.mm_teacher_load(text, text) to anon, authenticated;
+
+-- Teacher results page: the teacher code shows every student's scores (never their codes).
+
+-- Reads a number out of a saved game safely (anything odd becomes empty).
+create or replace function public.mm_num(v jsonb) returns numeric
+language sql immutable set search_path = '' as $$
+  select case when jsonb_typeof(v) = 'number' then (v #>> '{}')::numeric end;
+$$;
+
+create or replace function public.mm_teacher_results(p_teacher text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare s public.mm_settings; rows jsonb;
+begin
+  select * into s from public.mm_settings where id = 1 for update;
+  if not found then return jsonb_build_object('status', 'no_teacher'); end if;
+  if s.locked_until > now() then
+    return jsonb_build_object('status', 'locked', 'wait', ceil(extract(epoch from s.locked_until - now()) * 1000));
+  end if;
+  if crypt(public.mm_norm(p_teacher), s.teacher_hash) <> s.teacher_hash then
+    update public.mm_settings set fails = fails + 1,
+      locked_until = case when fails + 1 >= 5 then now() + least(interval '15 minutes', interval '30 seconds' * power(2, fails + 1 - 5)) end
+      where id = 1;
+    return jsonb_build_object('status', 'wrong_teacher');
+  end if;
+  update public.mm_settings set fails = 0, locked_until = null where id = 1;
+
+  select coalesce(jsonb_agg(x order by x->>'name'), '[]'::jsonb) into rows from (
+    select jsonb_build_object(
+      'name',        left(coalesce(nullif(btrim(m.data->>'name'), ''), m.name_key), 30),
+      'netWorth',    coalesce(public.mm_num(m.data->'nwNow'), public.mm_num(m.data->'nwHist'->-1)),
+      'invested',    public.mm_num(m.data->'invNow'),
+      'cash',        public.mm_num(m.data->'cash'),
+      'level',       public.mm_num(m.data->'level'),
+      'months',      public.mm_num(m.data->'month'),
+      'career',      left(m.data->'job'->>'career', 30),
+      'mathsRight',  public.mm_num(m.data->'stats'->'mathsRight'),
+      'mathsTotal',  public.mm_num(m.data->'stats'->'mathsTotal'),
+      'bestStreak',  public.mm_num(m.data->'stats'->'bestStreak'),
+      'started',     public.mm_num(m.data->'created'),
+      'lastPlayed',  (extract(epoch from m.saved_at) * 1000)::bigint
+    ) as x
+    from public.mm_saves m
+  ) t;
+  return jsonb_build_object('status', 'ok', 'rows', rows);
+end $$;
+
+-- The website can use mm_teacher_results; mm_num stays private.
+revoke all on function public.mm_num(jsonb), public.mm_teacher_results(text) from public, anon, authenticated;
+grant execute on function public.mm_teacher_results(text) to anon, authenticated;
 
 -- ---------------------------------------------------------------------
 --  Teacher code (used to unlock a student's online game).
