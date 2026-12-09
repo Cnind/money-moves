@@ -863,6 +863,7 @@ body.dock-tr #topbar{padding-right:300px}
       <button class="btn green" style="flex:1" onclick="teacherLogin()">▶ Enter</button>
       <button class="btn ghost" onclick="backStart()">Back</button>
     </div>
+    <a id="tResults" href="results.html" style="display:block;margin-top:14px;text-align:center;color:var(--cyan);font-size:15px">📊 See every student's online results</a>
   </div>
   <div class="startBox hidden" id="loadMenu">
     <h3>Welcome back! 👋</h3>
@@ -3493,7 +3494,7 @@ const G = {
     return out.slice(0,3); },
   // ---------- save / load ----------
   key(name){ return SAVE_PREFIX+name.trim().toLowerCase(); },
-  save(){ if(!this.state) return; this.state.savedAt=Date.now(); this.saveLocal(); CLOUD.queue(); },
+  save(){ if(!this.state) return; this.state.savedAt=Date.now(); try{ this.state.nwNow=Math.round(this.netWorth()); this.state.invNow=Math.round(this.investTotal()); }catch(e){} this.saveLocal(); CLOUD.queue(); },   // nwNow/invNow are read by the teacher results page
   saveLocal(){ try{ localStorage.setItem(this.key(this.state.name), JSON.stringify(this.state)); }catch(e){ console.warn('save failed',e); } },
   exists(name){ try{ return !!localStorage.getItem(this.key(name)); }catch(e){ return false; } },
   load(name){ try{ const t=localStorage.getItem(this.key(name)); if(!t) return false; this.state=JSON.parse(t); this.migrate(); return true; }catch(e){ return false; } },
