@@ -856,7 +856,7 @@ body.dock-tr #topbar{padding-right:300px}
   <div class="startBox hidden" id="teacherMenu">
     <h3 id="tHead">🎓 Teacher login</h3>
     <div class="mut" id="tDesc">Type the teacher code to jump straight into a ready-made game.</div>
-    <input id="tCode" type="password" placeholder="Teacher code" inputmode="numeric" maxlength="4" autocomplete="off" oninput="this.value=this.value.replace(/\D/g,'')" onkeydown="if(event.key==='Enter')teacherLogin()">
+    <input id="tCode" type="password" placeholder="Teacher code" maxlength="30" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter')teacherLogin()">
     <div id="tErr" class="neg" style="min-height:22px"></div>
     <div style="display:flex;gap:10px">
       <button class="btn green" style="flex:1" onclick="teacherLogin()">▶ Enter</button>
@@ -868,7 +868,8 @@ body.dock-tr #topbar{padding-right:300px}
     <div class="mut">Type the avatar name <b>and</b> 2-digit code you chose last time.</div>
     <input id="loadName" placeholder="Your avatar name" onkeydown="if(event.key==='Enter')$('loadCode').focus()">
     <input id="loadCode" placeholder="2-digit code (e.g. 47)" inputmode="numeric" maxlength="2" autocomplete="off" oninput="this.value=this.value.replace(/\D/g,'')" onkeydown="if(event.key==='Enter')loadGame()">
-    <div class="mut" style="font-size:13px">Forgot your code? Try <b>26</b> &ndash; it works for everyone.</div>
+    <div class="mut" style="font-size:13px">Forgot your code? Ask your teacher to <a href="#" style="color:var(--gold)" onclick="event.preventDefault();$('unlockRow').classList.toggle('hidden');$('unlockCode').focus()">unlock your game</a>.</div>
+    <div id="unlockRow" class="hidden"><input id="unlockCode" type="password" placeholder="Teacher code (teacher types this)" maxlength="30" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter')loadGame()"></div>
     <div id="loadErr" class="neg" style="min-height:22px"></div>
     <div style="display:flex;gap:10px">
       <button class="btn green" style="flex:1" onclick="loadGame()">▶ Continue</button>
@@ -3688,11 +3689,33 @@ function teacherAvatar(){ const av=baseAvatar('fashion','m',2); av.hair='quiff';
   Object.assign(av.outfit,{top:f('White Tee'),outer:f('Red Leather Jacket'),bottom:f('Navy Ripped Jeans'),shoes:f('Red Hi-Top Sneakers'),hat:f('Orange Snapback'),glasses:f('Black Wayfarer Shades'),neck:f('Gold Cuban Link Chain'),wrist:f('Gold Luxury Dive Watch'),dress:null});
   for(const k of Object.keys(av.outfit)) if(av.outfit[k]===null && ['top','bottom','shoes'].includes(k)) av.outfit[k]={top:'basic_tee_w',bottom:'basic_jeans',shoes:'basic_sneaker'}[k];
   return av; }
+// ---- codes: the teacher code is never written in this page, only a scrambled "fingerprint" of it.
+// To change the teacher code: open the game, press F12, go to Console, type  makeTeacherHash('NEW CODE')
+// and paste the result over TEACHER_HASH below. Codes ignore capitals, spaces and dashes.
+const TEACHER_SALT='mm-teacher-v1', TEACHER_ROUNDS=20000;
+const TEACHER_HASH='97c7fdb7a29f5153e3e438ea41fd04f4b3d7e411d7679f40396f1194e2dab17e';
+function sha256hex(str){ const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const b=new TextEncoder().encode(str), L=b.length, n=((L+9+63)>>6)<<6, m=new Uint8Array(n); m.set(b); m[L]=0x80; const dv=new DataView(m.buffer); dv.setUint32(n-4,L*8);
+  let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]; const W=new Uint32Array(64), R=(x,k)=>(x>>>k)|(x<<(32-k));
+  for(let o=0;o<n;o+=64){ for(let i=0;i<16;i++) W[i]=dv.getUint32(o+i*4); for(let i=16;i<64;i++){ const a=W[i-15], c=W[i-2]; W[i]=(W[i-16]+(R(a,7)^R(a,18)^(a>>>3))+W[i-7]+(R(c,17)^R(c,19)^(c>>>10)))|0; }
+    let [a,bb,c,d,e,f,g,h]=H; for(let i=0;i<64;i++){ const t1=(h+(R(e,6)^R(e,11)^R(e,25))+((e&f)^(~e&g))+K[i]+W[i])|0, t2=((R(a,2)^R(a,13)^R(a,22))+((a&bb)^(a&c)^(bb&c)))|0; h=g; g=f; f=e; e=(d+t1)|0; d=c; c=bb; bb=a; a=(t1+t2)|0; }
+    H=H.map((v,i)=>(v+[a,bb,c,d,e,f,g,h][i])|0); }
+  return H.map(v=>(v>>>0).toString(16).padStart(8,'0')).join(''); }
+function normCode(c){ return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
+function makeTeacherHash(code){ let h=TEACHER_SALT+'|'+normCode(code); for(let i=0;i<TEACHER_ROUNDS;i++) h=sha256hex(h+TEACHER_SALT); return h; }
+// slows down guessing: after a few wrong tries the box locks for a while (30s, then 1, 2, 4… up to 15 minutes)
+function triesKey(k){ return 'mm_tries_'+k; }
+function lockLeft(k){ try{ const o=JSON.parse(localStorage.getItem(triesKey(k))||'{}'); return Math.max(0,(o.until||0)-Date.now()); }catch(e){ return 0; } }
+function lockMsg(ms){ const s=Math.ceil(ms/1000); return `Too many wrong tries. Wait ${s>=60?Math.ceil(s/60)+' minute'+(s>=120?'s':''):s+' seconds'} and try again.`; }
+function failTry(k,free){ try{ const o=JSON.parse(localStorage.getItem(triesKey(k))||'{}'); o.n=(o.n||0)+1; if(o.n>=free){ o.until=Date.now()+Math.min(900000,30000*Math.pow(2,o.n-free)); } localStorage.setItem(triesKey(k),JSON.stringify(o)); }catch(e){} }
+function clearTries(k){ try{ localStorage.removeItem(triesKey(k)); }catch(e){} }
+function teacherOK(code){ if(lockLeft('teacher')) return null; if(makeTeacherHash(code)===TEACHER_HASH){ clearTries('teacher'); return true; } failTry('teacher',5); return false; }
 function teacherLogin(){
-  if(($('tCode').value||'').trim()!=='2026'){ $('tErr').textContent='That code is not right.'; $('tCode').select(); return; }
+  { const w=lockLeft('teacher'); if(w){ $('tErr').textContent=lockMsg(w); return; } }
+  if(!teacherOK($('tCode').value)){ const w=lockLeft('teacher'); $('tErr').textContent=w?lockMsg(w):'That code is not right.'; $('tCode').select(); return; }
   stopAvTimer();
   G.state=G.newState('Teacher', teacherAvatar(), pickR(Object.keys(CAREERS)));
-  const s=G.state; s.code='26'; s.alloc={...PRESETS.balanced.alloc}; s.maths=MATHS.gen(G);
+  const s=G.state; s.code=null; s.teacher=true; s.alloc={...PRESETS.balanced.alloc}; s.maths=MATHS.gen(G);
   const C=CAR_LIST.find(c=>c.name==='Lamborghini Aventador SVJ');
   const car={uid:uid(),id:C.id,color:'#ff7a00',mods:{paint:'#ff7a00',rims:'black'},rust:false,value:C.price}; s.cars.push(car); s.display.car=car.uid;   // orange Lambo
   const M=HOUSE_LIST.find(h=>h.name==='Hilltop mansion overlooking the city'); const mh={uid:uid(),id:M.id,renos:{},color:M.color,value:M.price,loan:0,repay:0,startLoan:0,interestPaid:0}; s.houses.push(mh); s.display.home=mh.uid;
@@ -3703,12 +3726,21 @@ function teacherLogin(){
   G.save(); enterGame(false); }
 function loadGame(){ const n=$('loadName').value.trim(), c=($('loadCode').value||'').trim();
   if(!n){ $('loadErr').textContent='Type your avatar name.'; return; }
-  if(!/^\d{2}$/.test(c)){ $('loadErr').textContent='Type your 2-digit code (two numbers, like 47).'; return; }
+  const tc=($('unlockCode')&&$('unlockCode').value||'').trim();
+  if(!tc && !/^\d{2}$/.test(c)){ $('loadErr').textContent='Type your 2-digit code (two numbers, like 47).'; return; }
   if(!G.exists(n)){ $('loadErr').textContent=`No saved game called "${n}" on this computer. Check the spelling, or load your save file below.`; return; }
   if(!G.load(n)){ $('loadErr').textContent='That save could not be opened.'; return; }
-  const real=G.state.code;
-  if(c!=='26' && real && real!==c){ G.state=null; $('loadErr').textContent='That name and code do not match. Check your code, or try 26.'; return; }
-  if(!real){ G.state.code=(c==='26'?'26':c); G.save(); }
+  const real=G.state.code, isT=!!G.state.teacher, nk='name_'+n.trim().toLowerCase();
+  if(tc){   // teacher unlocks a student's game (e.g. a forgotten code)
+    const w=lockLeft('teacher'); if(w){ G.state=null; $('loadErr').textContent=lockMsg(w); return; }
+    if(!teacherOK(tc)){ G.state=null; const w2=lockLeft('teacher'); $('loadErr').textContent=w2?lockMsg(w2):'That teacher code is not right.'; $('unlockCode').select(); return; }
+    clearTries(nk); $('unlockCode').value=''; $('unlockRow').classList.add('hidden');
+    enterGame(true); if(real) setTimeout(()=>toast(`🔓 Unlocked by teacher. ${esc(G.state.name)}'s code is <b>${esc(real)}</b>`,8000),400); return; }
+  if(isT){ G.state=null; $('loadErr').textContent='The Teacher game opens from 🎓 Teacher login.'; return; }
+  { const w=lockLeft(nk); if(w){ G.state=null; $('loadErr').textContent=lockMsg(w); return; } }
+  if(real && real!==c){ G.state=null; failTry(nk,3); const w=lockLeft(nk); $('loadErr').textContent=w?lockMsg(w):'That name and code do not match. Check your code, or ask your teacher to unlock it.'; return; }
+  clearTries(nk);
+  if(!real){ G.state.code=c; G.save(); }
   enterGame(true); }
 function importSave(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const st=JSON.parse(r.result); if(!st.name||!st.avatar) throw 0; G.state=st; G.migrate(); G.save(); enterGame(true); }catch(err){ $('loadErr').textContent='That file is not a Money Moves save file.'; } }; r.readAsText(f); }
 
@@ -4525,7 +4557,7 @@ function tabReport(){ const s=G.state, st=s.stats; const yrs=Math.max(1/12,s.mon
 
 // ---------- SAVE ----------
 function tabSave(){ return `<div class="card" style="max-width:640px"><h3>💾 Save your game</h3><div class="mut">Your game saves automatically every month and every time you buy something.</div>
-  <div class="infoBox">To keep playing next lesson on <b>this computer</b>, just choose <b>Load My Game</b> and type your name <b style="font-size:20px">${esc(G.state.name)}</b> and your 2-digit code <b style="font-size:20px">${esc(G.state.code||'26')}</b>. 📝 Remember both!</div>
+  <div class="infoBox">To keep playing next lesson on <b>this computer</b>, just choose <b>Load My Game</b> and type your name <b style="font-size:20px">${esc(G.state.name)}</b> and your 2-digit code <b style="font-size:20px">${G.state.teacher?'(use 🎓 Teacher login)':esc(G.state.code||'??')}</b>. 📝 Remember both!</div>
   <div class="warnBox">🔁 Using a different computer next time, or does your school clear browser data? Click <b>Download save file</b> and keep it (OneDrive, USB or email). Then choose "Load My Game" and pick the file.</div>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn green" onclick="G.save();toast('✅ Game saved!')">💾 Save now</button><button class="btn" onclick="G.save();G.exportSave()">⬇️ Download save file</button><button class="btn ghost" onclick="G.save();location.reload()">🚪 Save & quit to menu</button></div></div>`; }
 
