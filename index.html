@@ -1105,7 +1105,7 @@ const CAR_LIST = [
  ["Brian's Toyota Supra",'ffsupra',350000,'#ff6a10',{spoiler:'gt',rims:'chrome',kit:'street'}],
  ['Optimus Prime','optimus',800000,'#1a3fa6',{rims:'chrome'}],
  ['Tesla Cybertruck','cyber',150000,'#b9c0c7',{rims:'black'}],
- ['Zentorno','zento',1500000,'#1d3f8f',{rims:'black'}],
+ ['Zentorno','zento',1500000,'#8b9198',{rims:'black'}],
 ].map((c,i)=>({id:'car'+i, name:c[0], body:c[1], price:c[2], color:c[3], extra:c[4], run:Math.round(Math.max(80, c[2]<300000? c[2]*0.004 : 900+c[2]*0.0008)/10)*10}));
 CAR_LIST.sort((a,b)=>a.price-b.price);
 const CAR = Object.fromEntries(CAR_LIST.map(c=>[c.id,c]));
@@ -2481,9 +2481,9 @@ const CAR_PROP = {
 const SIG_CARS=['f458','mcq','ffsupra','optimus','cyber','zento'];
 BODIES.mcq={base:'coupe',b:'M22 128 L22 100 Q24 86 46 82 L98 78 Q130 56 168 52 L212 52 Q240 54 258 70 L280 86 L348 92 Q384 96 386 114 L386 128 Z', w:'M112 78 Q138 60 170 57 L210 57 Q232 59 246 72 L258 84 Z', wheels:[94,318], r:24, wy:126, head:[196,68], front:[378,104], rear:[26,96], light:'none', tail:'round', mcq:1};
 BODIES.ffsupra=Object.assign({},BODIES.supra,{ff:1});
-BODIES.zento={base:'super',b:'M14 130 L14 108 L26 96 L120 86 L168 62 Q176 58 186 58 L234 58 L262 70 L304 92 L380 102 L390 112 L386 130 Z', w:'M140 84 L172 64 L232 63 L282 86 Z', wheels:[94,318], r:23, wy:128, head:[212,74], front:[380,108], rear:[18,104], light:'none', tail:'none', hexArch:1, calipers:'#e0182d', zento:1};
+BODIES.zento={base:'super',b:'M12 130 L10 106 L16 92 L32 84 L118 76 L170 64 Q177 61 188 61 L228 61 Q240 62 250 68 L294 89 L350 96 L386 104 L397 114 L394 130 Z', w:'M156 85 L182 67 L228 66 Q238 67 245 71 L284 89 Z', wheels:[94,318], r:23, wy:128, head:[214,79], front:[386,108], rear:[16,96], light:'none', tail:'none', hexArch:1, calipers:'#e0182d', zento:1, redTyre:1};
 BODIES.cyber={base:'pickup',b:'M14 122 L14 74 L206 26 L388 74 L390 92 L388 122 Z', w:'M132 72 L132 50 L204 32 L300 58 L302 72 Z', pillars:[214], wheels:[90,320], r:27, wy:121, head:[230,54], front:[384,84], rear:[18,78], light:'none', tail:'none', hexArch:1, roofY:30, cyber:1, flush:1};
-BODIES.optimus={base:'pickup',b:'M50 126 L50 106 L138 106 L138 26 Q138 18 146 18 L194 18 Q200 18 202 24 L204 32 L246 32 Q252 32 254 38 L260 70 L334 72 Q346 73 346 80 L348 128 Z', w:'M212 40 L246 40 L251 68 L212 68 Z', wheels:[122,300,76], r:21, wy:129, head:[230,52], front:[344,96], rear:[54,108], light:'none', tail:'none', optimus:1, semi:1, roofY:28};
+BODIES.optimus={base:'pickup',b:'M46 124 L46 106 L138 106 L138 30 Q138 22 146 22 L200 22 Q206 22 208 28 L210 32 L248 32 Q254 32 256 38 L264 66 L334 69 Q346 70 348 78 L350 126 Z', w:'M216 40 L248 40 L254 64 L216 64 Z', wheels:[122,300,76], r:21, wy:129, head:[232,54], front:[344,96], rear:[50,108], light:'none', tail:'none', optimus:1, semi:1, roofY:32};
 function tyreAndRim(cx,cy,r,style,calipers,spin,u){
   const rr=r*0.64; let s=`<g>`;
   s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#tyreG)"/><circle cx="${cx}" cy="${cy}" r="${r-1}" fill="none" stroke="#000" stroke-width="2" stroke-dasharray="1.5 2" opacity=".6"/><circle cx="${cx}" cy="${cy}" r="${(r+rr)/2+1}" fill="none" stroke="#3a3a3a" stroke-width="${(r-rr)*0.5}" opacity=".55"/><path d="M${cx-r*0.62} ${cy-r*0.55} A${r*0.84} ${r*0.84} 0 0 1 ${cx+r*0.2} ${cy-r*0.82}" stroke="#fff" stroke-width="1.2" fill="none" opacity=".18"/><circle cx="${cx}" cy="${cy}" r="${rr+2}" fill="#101010"/>
@@ -2528,31 +2528,71 @@ function sigCarArt(B,u,m){ let s=''; const CL=x=>`<g clip-path="url(#cl${u})">${
   if(B.ff){ /* Brian's Supra: dark grey 'tribal' side graphic with silver edge */
     s+=CL(`<path d="M352 98 L300 103 L314 94 L248 105 L262 96 L192 107 L206 98 L118 109 L132 100 L44 107 L56 114 L150 113 L138 120 L232 111 L222 118 L292 109 L284 116 L346 104 Z" fill="#2c2c30" stroke="#d8dde2" stroke-width="1.6" stroke-linejoin="round"/>`);
   }
-  if(B.zento){ /* Zentorno: carbon lower body, red pin line, angular intakes, big rear wing */
-    s+=CL(`<path d="M0 112 L120 103 L210 99 L300 103 L400 109 L400 160 L0 160 Z" fill="url(#cf${u})"/><path d="M0 112 L120 103 L210 99 L300 103 L400 109" stroke="#e0182d" stroke-width="2" fill="none"/><path d="M300 92 L372 102" stroke="#0d0d0d" stroke-width="3"/>`);
-    s+=`<path d="M136 110 L186 86 L204 86 L176 112 Z" fill="#0b0b0b" stroke="#e0182d" stroke-width="1"/><path d="M146 108 L186 90 M156 109 L192 92" stroke="#333" stroke-width="1.4"/>`;
-    s+=`<path d="M246 64 L268 76 L254 77 Z" fill="#0b0b0b"/><path d="M192 59 L226 59 L223 56 L196 56 Z" fill="#0b0b0b"/>`;
-    s+=`<path d="M346 98 L374 104 L362 106 Z" fill="#eaf6ff" stroke="#222" stroke-width="1"/><path d="M350 99 L366 98" stroke="#29d3ff" stroke-width="1.4"/>`;
-    s+=`<path d="M16 100 L34 98 L26 106 Z" fill="#ff2d3c" stroke="#5a0008" stroke-width="1"/>`;
-    s+=`<path d="M42 96 L36 70 M62 92 L58 70" stroke="#111" stroke-width="4.5" stroke-linecap="round"/><path d="M6 64 L84 66 Q90 70 84 74 L6 73 Z" fill="url(#cf${u})" stroke="#000" stroke-width="1.4"/><path d="M6 64 L84 66" stroke="#e0182d" stroke-width="1.6"/><path d="M2 58 L12 58 L12 82 L2 80 Z" fill="#111"/>`; }
+  if(B.zento){ /* Zentorno: low, wide, angular hypercar in grey - carbon lower body, red pin lines, side blade intake, shark fin and a big rear wing */
+    s+=CL(`<path d="M0 117 L400 117 L400 160 L0 160 Z" fill="url(#cf${u})"/><path d="M0 117 L400 117" stroke="#000" stroke-width="1.2"/><path d="M0 128.6 L400 128.6" stroke="#e0182d" stroke-width="2.6"/>`
+      +`<path d="M346 118 L368 106 L398 110 L398 132 L340 132 Z" fill="#0c0c0e"/><path d="M356 116 L392 112 M350 123 L396 121" stroke="#3b3b40" stroke-width="2"/>`
+      +`<path d="M0 104 L44 108 L58 132 L0 132 Z" fill="#0c0c0e"/>${[16,28,40].map(x=>`<path d="M${x} 112 L${x+4} 130" stroke="#3b3b40" stroke-width="2"/>`).join('')}`
+      +`<path d="M298 101 L176 93 L126 90" stroke="#000" stroke-opacity=".32" stroke-width="1.8" fill="none"/><path d="M298 99.2 L176 91.2 L126 88.2" stroke="#fff" stroke-opacity=".4" stroke-width="1.2" fill="none"/>`
+      +`<path d="M300 91 L392 108" stroke="#fff" stroke-opacity=".5" stroke-width="1.3"/><path d="M262 116 L286 98" stroke="#000" stroke-opacity=".25" stroke-width="1.4"/>`);
+    /* side blade intake in front of the rear wheel */
+    s+=`<path d="M128 116 L144 93 L192 89 L166 104 L172 116 Z" fill="#0b0b0c"/><path d="M144 93 L192 89 L166 104" stroke="#e0182d" stroke-width="1.3" fill="none"/><path d="M146 106 L176 95 M140 112 L168 103" stroke="#2e2e33" stroke-width="2"/>`;
+    /* sharp LED headlight and bonnet vents */
+    s+=`<path d="M338 96 L386 106 L381 111 L343 101 Z" fill="#111"/><path d="M342 97.6 L382 106.6" stroke="#f4fbff" stroke-width="2.2" stroke-linecap="round"/><path d="M352 101 l14 3" stroke="#29d3ff" stroke-width="1.2"/>`;
+    s+=`<path d="M304 90.5 L332 93.5 L328 96 L304 93 Z M336 94.5 L356 97.5 L352 99.5 L336 97 Z" fill="#141416"/>`;
+    /* mirror on a thin stalk */
+    s+=`<path d="M272 86 L280 80" stroke="#151515" stroke-width="2.2"/><path d="M276 81 L282 75 L298 76 L296 82 Z" fill="url(#bd${u})" stroke="#111" stroke-width="1"/>`;
+    /* shark fin along the engine cover, louvres and slim tail light */
+    s+=`<path d="M186 61.5 L60 70 L34 80 L36 84 L118 76 L170 64 Z" fill="url(#bd${u})" stroke="#000" stroke-opacity=".5" stroke-width="1"/><path d="M184 62 L60 70.6" stroke="#fff" stroke-opacity=".55" stroke-width="1"/>`;
+    s+=`${[0,1,2,3,4].map(i=>`<path d="M${84+i*13} ${78.5-i*2.4} l9 -1.4" stroke="#111" stroke-width="2.2" stroke-linecap="round"/>`).join('')}`;
+    s+=`<path d="M11 93 L36 86 L33 92 L13 99 Z" fill="#ff2d3c" stroke="#5a0008" stroke-width="1"/>`;
+    /* big rear wing on tall swan-neck struts */
+    s+=`<path d="M50 80 L42 50 M76 76 L70 50" stroke="#141414" stroke-width="5" stroke-linecap="round"/>`;
+    s+=`<path d="M4 41 L102 44 Q110 48 102 54 L4 51 Z" fill="url(#bd${u})" stroke="#111" stroke-width="1.4"/><path d="M5 50.5 L102 53.5" stroke="#0b0b0b" stroke-width="3"/><path d="M6 43 L100 45.5" stroke="#fff" stroke-opacity=".5" stroke-width="1"/>`;
+    s+=`<path d="M2 32 L16 35 L16 64 L2 61 Z" fill="#141414"/><path d="M2 61 L16 64" stroke="#e0182d" stroke-width="1.6"/>`; }
   if(B.cyber){ /* Cybertruck: brushed steel, black cladding, light bars */
     s+=CL(`${Array.from({length:22},(_,i)=>`<path d="M0 ${30+i*4.2} L400 ${30+i*4.2}" stroke="#fff" stroke-opacity="${i%3?.08:.16}" stroke-width="1"/>`).join('')}<path d="M0 104 L400 104 L400 160 L0 160 Z" fill="#26282b"/><path d="M0 104 L400 104" stroke="#111" stroke-width="1.4"/>`);
     s+=`<path d="M206 27 L206 104 M132 74 L388 82" stroke="#000" stroke-opacity=".28" stroke-width="1.2" fill="none"/><path d="M302 60 L306 104" stroke="#000" stroke-opacity=".28" stroke-width="1.2"/>`;
     s+=`<path d="M300 58 L386 74" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M300 58 L386 74" stroke="#bfe9ff" stroke-width="7" stroke-linecap="round" opacity=".35"/>`;
     s+=`<path d="M15 73 L34 68" stroke="#ff2d3c" stroke-width="2.6" stroke-linecap="round"/><path d="M14 74 L14 104" stroke="#ff2d3c" stroke-width="2" opacity=".6"/>`; }
-  if(B.optimus){ /* Optimus Prime: blue Peterbilt-style semi with red flames, chrome stacks, grille and tanks */
-    const T=(yc,h,L,r)=>{ const t=yc-h/2, b=yc+h/2, x=348-L; return `<path d="M350 ${t} Q${350-L*0.55} ${t-r*0.3} ${x} ${yc-r} Q${350-L*0.62} ${b-r*0.4} ${350-L*0.3} ${b+1} Q${350-L*0.12} ${b-1} 350 ${b} Z" fill="#d4141a" stroke="#ff7a3a" stroke-width="1.6" stroke-linejoin="round"/>`; };
-    s+=CL(`${T(80,10,140,8)}${T(90,12,196,14)}${T(101,12,170,6)}${T(112,12,128,2)}${T(122,10,86,0)}<path d="M50 104 L140 104 L140 128 L50 128 Z" fill="#1b1b1d"/>`);
-    s+=`<rect x="62" y="98" width="62" height="7" rx="2" fill="#3a3d42" stroke="#111"/><rect x="50" y="110" width="7" height="34" rx="1.5" fill="#141414"/><rect x="50" y="110" width="7" height="4" fill="url(#g_silver)"/>`;
-    s+=`<rect x="150" y="38" width="26" height="16" rx="3" fill="url(#glassG)" stroke="#111" stroke-width="1.6"/><path d="M138 62 L202 62" stroke="#0d2a78" stroke-width="2"/>`;
-    s+=`<rect x="203" y="2" width="9" height="104" rx="2" fill="url(#g_silver)" stroke="#555" stroke-width=".8"/><path d="M202 6 L213 0 L213 6 Z" fill="#9aa2aa" stroke="#555" stroke-width=".6"/><rect x="202" y="44" width="11" height="22" rx="2" fill="#c9ced3" stroke="#555" stroke-width=".8"/>${[48,53,58,63].map(y=>`<path d="M203 ${y} H212" stroke="#555"/>`).join('')}`;
-    s+=`<rect x="262" y="76" width="26" height="22" rx="10" fill="#cfd5da" stroke="#555"/><rect x="264" y="78" width="22" height="6" rx="3" fill="#fff" opacity=".7"/><path d="M266 87 H284" stroke="#888" stroke-width="1.2"/>`;
-    s+=`<rect x="158" y="106" width="80" height="20" rx="10" fill="#cfd5da" stroke="#555"/><rect x="162" y="108" width="72" height="5" rx="2.5" fill="#fff" opacity=".75"/><path d="M174 106 V126 M222 106 V126" stroke="#777" stroke-width="1.4"/><rect x="236" y="112" width="20" height="4" fill="url(#g_silver)"/><rect x="236" y="120" width="20" height="4" fill="url(#g_silver)"/>`;
-    s+=`<rect x="338" y="76" width="11" height="48" rx="1.5" fill="url(#g_silver)" stroke="#666"/>${[0,1,2,3,4,5,6,7,8].map(i=>`<path d="M339 ${80+i*5} H348" stroke="#5d646b" stroke-width="1.6"/>`).join('')}<rect x="326" y="122" width="26" height="10" rx="2" fill="url(#g_silver)" stroke="#666"/>`;
-    s+=`<rect x="314" y="92" width="14" height="9" rx="2" fill="url(#g_silver)" stroke="#444"/><rect x="316" y="93.5" width="10" height="6" rx="1.5" fill="#fffbe0"/><circle cx="342" cy="72" r="2.2" fill="url(#g_silver)"/>`;
-    s+=`<path d="M268 128 Q270 100 300 98 Q330 100 334 128" stroke="#0d2a78" stroke-width="6" fill="none"/>`;
-    s+=`<rect x="256" y="40" width="5" height="26" rx="2" fill="url(#g_silver)" stroke="#444"/><path d="M252 56 L257 56" stroke="#888" stroke-width="2"/>`;
-    s+=`${[214,224,234,244].map(x=>`<circle cx="${x}" cy="31" r="1.8" fill="#ff9f1c"/>`).join('')}${[150,166,182].map(x=>`<circle cx="${x}" cy="17" r="1.8" fill="#ff9f1c"/>`).join('')}<path d="M246 32 L262 36" stroke="url(#g_silver)" stroke-width="3"/>`; }
+  if(B.optimus){ /* Optimus Prime: our own blue long-nose semi with red hot-rod flames, twin chrome stacks, tall chrome grille, chrome tanks and bumper */
+    const cr=pts=>{ const n=pts.length; let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`; for(let k=0;k<n;k++){ const p0=pts[(k-1+n)%n], p1=pts[k], p2=pts[(k+1)%n], p3=pts[(k+2)%n]; d+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`; } return d+' Z'; };
+    /* one flame tongue: starts at x0 and licks back L units, wavy, tapering, with a curled tip */
+    const lick=(x0,yc,L,h,rise,ph)=>{ const n=7, top=[], bot=[]; for(let i=0;i<=n;i++){ const t=i/n, x=x0-L*t, w=h*Math.pow(1-t,0.7)*(1+0.3*Math.sin(t*9+ph))+0.8, y=yc-rise*t*t+4.2*Math.sin(t*7+ph); top.push([x,y-w/2]); bot.push([x,y+w/2]); }
+      const tip=[x0-L-9, yc-rise-8], curl=[x0-L*0.88, yc-rise+h*0.05]; return cr([[x0+14,yc-h/2],...top.slice(1,n),tip,curl,...bot.slice(1,n).reverse(),[x0+14,yc+h/2]]); };
+    const F=[[300,76,118,15,12,0],[298,89,182,19,30,1.6],[300,101,206,19,24,3.0],[298,112,150,17,10,0.6],[300,121,96,12,2,2.2]];
+    let fl=`<defs><linearGradient id="ofl${u}" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ffd23a"/><stop offset=".25" stop-color="#ff7a1a"/><stop offset=".6" stop-color="#e3141b"/><stop offset="1" stop-color="#a80c12"/></linearGradient></defs>`;
+    fl+=`<path d="M300 60 L400 60 L400 130 L300 130 Q292 112 300 96 Q290 80 300 60 Z" fill="#d7141b"/>`;
+    F.forEach(f=>{ fl+=`<path d="${lick(...f)}" fill="#8fd0ff" stroke="#0b1c55" stroke-width="1" stroke-linejoin="round"/><path d="${lick(f[0],f[1],f[2]-3,f[3]-3,f[4],f[5])}" fill="url(#ofl${u})"/>`; });
+    fl+=`<path d="M300 60 L400 60 L400 130 L312 130 Q304 112 312 96 Q302 80 312 60 Z" fill="#d7141b"/><path d="M316 68 L344 70" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>`;
+    s+=CL(fl+`<path d="M46 106 L138 106 L138 126 L46 126 Z" fill="#17181b"/><path d="M138 64 L264 64" stroke="#0b1c55" stroke-width="1.6"/>`);
+    /* frame, fifth wheel and deck plate */
+    s+=`<rect x="58" y="99" width="60" height="7" rx="2" fill="#2b2e33" stroke="#0a0a0a"/><path d="M62 99 L114 99" stroke="#6b737b" stroke-width="1.4"/><rect x="118" y="102" width="20" height="5" fill="url(#g_silver)" stroke="#555" stroke-width=".6"/>`;
+    /* red flamed rear fenders over both back axles */
+    s+=`<path d="M48 112 Q50 88 76 86 Q99 86 100 104 Q101 86 122 86 Q146 88 148 112 L140 112 Q138 95 122 95 Q106 96 104 112 L94 112 Q92 95 76 95 Q58 96 56 112 Z" fill="#d7141b" stroke="#5a0008" stroke-width="1.2"/><path d="M56 92 Q70 86 82 89 Q72 90 64 96 Z M104 92 Q116 86 130 88 Q120 90 112 96 Z" fill="#ffb02a"/>`;
+    /* sleeper side window and roof lights */
+    s+=`<rect x="152" y="42" width="24" height="15" rx="3" fill="url(#glassG)" stroke="#0b0b0b" stroke-width="1.6"/>${[150,166,182,198].map(x=>`<circle cx="${x}" cy="21" r="2" fill="#ffb02a" stroke="#7a4a00" stroke-width=".6"/>`).join('')}`;
+    /* chrome sun visor with marker lights and air horns on the roof */
+    s+=`<path d="M210 33 L258 31 L264 37 L214 40 Z" fill="url(#g_silver)" stroke="#555" stroke-width=".8"/>${[220,231,242,253].map(x=>`<circle cx="${x}" cy="31" r="2" fill="#ffb02a" stroke="#7a4a00" stroke-width=".6"/>`).join('')}<path d="M178 18 L206 18 M182 14 L204 14" stroke="url(#g_silver)" stroke-width="3.4" stroke-linecap="round"/><path d="M190 18 L190 22 M198 18 L198 22" stroke="#555" stroke-width="1.6"/>`;
+    /* door outline and handle */
+    s+=`<path d="M212 36 L212 104 L258 104 L256 66" stroke="#0b1c55" stroke-width="1.6" fill="none"/><rect x="238" y="70" width="12" height="3" rx="1.5" fill="url(#g_silver)"/>`;
+    /* chrome fuel tank, battery box and steps */
+    s+=`<rect x="152" y="105" width="88" height="22" rx="11" fill="url(#g_chrome)" stroke="#4a5057" stroke-width="1"/><rect x="157" y="107" width="78" height="5" rx="2.5" fill="#fff" opacity=".8"/><path d="M170 105 V127 M222 105 V127" stroke="#5d646b" stroke-width="2"/><circle cx="196" cy="108.5" r="2.4" fill="#d8dde2" stroke="#555"/>`;
+    s+=`<rect x="240" y="104" width="30" height="22" rx="2" fill="url(#g_chrome)" stroke="#4a5057"/><path d="M242 112 H268 M242 120 H268" stroke="#4a5057" stroke-width="2"/>`;
+    /* tall twin chrome exhaust stacks (far one peeks out behind) with heat shields */
+    const stack=(x,top,far)=>`<rect x="${x}" y="${top}" width="9" height="${110-top}" rx="2" fill="${far?'#8e969e':'url(#g_chrome)'}" stroke="#4a5057" stroke-width=".8"/><path d="M${x-1} ${top+6} L${x+10} ${top-1} L${x+10} ${top+6} Z" fill="${far?'#7a828a':'#c9d0d7'}" stroke="#4a5057" stroke-width=".6"/><rect x="${x-1.5}" y="${top+40}" width="12" height="30" rx="2" fill="${far?'#a9b0b7':'#e6eaee'}" stroke="#4a5057" stroke-width=".8"/>${[0,1,2,3,4,5].map(i=>`<path d="M${x-1} ${top+43+i*4.6} H${x+10}" stroke="#4a5057" stroke-width="1.2"/>`).join('')}`;
+    s+=stack(202,2,1)+stack(260,4,0);
+    /* round chrome air cleaner on the cowl */
+    s+=`<rect x="272" y="70" width="18" height="30" rx="5" fill="url(#g_chrome)" stroke="#4a5057"/><rect x="270" y="68" width="22" height="5" rx="2" fill="#d8dde2" stroke="#4a5057" stroke-width=".6"/><path d="M276 74 V98" stroke="#fff" stroke-width="2" opacity=".8"/><path d="M272 84 H290" stroke="#4a5057" stroke-width="1.2"/>`;
+    /* hood side vents */
+    s+=`${[0,1,2,3].map(i=>`<path d="M${298+i*9} 80 L${302+i*9} 90" stroke="#0b1c55" stroke-width="2" stroke-linecap="round"/>`).join('')}`;
+    /* front fender over the front wheel */
+    s+=`<path d="M266 126 Q268 100 300 98 Q332 100 336 126 L328 126 Q326 108 300 107 Q276 108 274 126 Z" fill="#1a3fa6" stroke="#0b1c55" stroke-width="1.2"/><path d="M272 116 Q276 103 296 101" stroke="#fff" stroke-opacity=".4" stroke-width="1.4" fill="none"/>`;
+    /* tall chrome grille with crown top, twin round headlights, big chrome bumper */
+    s+=`<path d="M336 76 L340 66 L344 70 L348 64 L352 70 L356 66 L358 76 Z" fill="url(#g_chrome)" stroke="#4a5057" stroke-width=".8"/><rect x="338" y="74" width="19" height="48" rx="2" fill="url(#g_chrome)" stroke="#4a5057"/><rect x="341" y="78" width="13" height="40" fill="#2a2f35"/>${[0,1,2,3,4].map(i=>`<path d="M${342.5+i*2.6} 78 V118" stroke="#cfd5da" stroke-width="1.4"/>`).join('')}`;
+    s+=`<rect x="320" y="100" width="22" height="12" rx="6" fill="url(#g_chrome)" stroke="#4a5057"/><circle cx="326" cy="106" r="4" fill="#fffbe0" stroke="#666"/><circle cx="336" cy="106" r="4" fill="#fffbe0" stroke="#666"/><circle cx="325" cy="104.8" r="1.4" fill="#fff"/><circle cx="335" cy="104.8" r="1.4" fill="#fff"/>`;
+    s+=`<path d="M330 120 L366 118 Q370 119 370 124 L370 132 L332 134 Z" fill="url(#g_chrome)" stroke="#4a5057"/>${[338,346,354,362].map(x=>`<circle cx="${x}" cy="129" r="1.1" fill="#4a5057"/>`).join('')}`;
+    /* tall chrome mirror */
+    s+=`<path d="M258 46 L270 46" stroke="#4a5057" stroke-width="1.6"/><rect x="268" y="38" width="6" height="22" rx="1.5" fill="url(#g_chrome)" stroke="#4a5057" stroke-width=".8"/>`; }
   return s; }
 function carSVG(car, o={}){
   const C=CAR[car.id];
@@ -2746,8 +2786,8 @@ function carSVG(car, o={}){
   if(B.snorkel){ const fx=B.wheels[1]-B.r-4; const wpts=B.w.match(/-?\d+(\.\d+)?/g).map(Number); const wxs=wpts.filter((_,i)=>i%2===0); const ax=Math.max(...wxs); s+=`<path d="M${fx} ${B.wy-34} L${ax+4} ${B.wy-40} L${ax-4} ${roofY-2}" stroke="#151515" stroke-width="7" fill="none" stroke-linejoin="round"/><rect x="${ax-14}" y="${roofY-12}" width="16" height="11" rx="3" fill="#151515"/>`; }
   if(B.tray) s+=`<path d="M${B.tray} ${B.monster?54:B.wy-46} L${B.rear[0]-4} ${B.monster?54:B.wy-46}" stroke="rgba(0,0,0,.45)" stroke-width="3"/><rect x="${B.rear[0]}" y="${(B.monster?54:B.wy-46)-2}" width="${B.tray-B.rear[0]}" height="4" fill="${shade(color,.3)}" opacity=".6"/>`;
   // mirror, door line, handle
-  const mx=B.head[0]+ (C.body==='van'?-20:28); if(!B.semi&&!B.mcq) s+=`<path d="M${mx} 84 l10 -2 l2 7 l-10 2 Z" fill="${shade(color,-.15)}" stroke="#111" stroke-width="1"/>`;
-  const dx=(B.wheels[0]+B.wheels[1])/2; if(!B.semi) s+=`<path d="M${dx+12} ${B.wy-50} L${dx+16} ${B.wy-8}" stroke="rgba(0,0,0,.35)" stroke-width="1.6"/><rect x="${dx-18}" y="${B.wy-42}" width="16" height="${B.flush?2.5:4}" rx="2" fill="${B.flush?'#d8dde2':'url(#g_silver)'}"/>`;
+  const mx=B.head[0]+ (C.body==='van'?-20:28); if(!B.semi&&!B.mcq&&!B.zento) s+=`<path d="M${mx} 84 l10 -2 l2 7 l-10 2 Z" fill="${shade(color,-.15)}" stroke="#111" stroke-width="1"/>`;
+  const dx=(B.wheels[0]+B.wheels[1])/2; if(!B.semi) s+=`<path d="M${dx+12} ${B.wy-50} L${dx+16} ${B.wy-8}" stroke="rgba(0,0,0,.35)" stroke-width="1.6"/>${B.zento?'':`<rect x="${dx-18}" y="${B.wy-42}" width="16" height="${B.flush?2.5:4}" rx="2" fill="${B.flush?'#d8dde2':'url(#g_silver)'}"/>`}`;
   if(B.doors===4) s+=`<path d="M${dx-56} ${B.wy-48} L${dx-52} ${B.wy-8}" stroke="rgba(0,0,0,.35)" stroke-width="1.6"/><rect x="${dx-80}" y="${B.wy-42}" width="14" height="${B.flush?2.5:4}" rx="2" fill="${B.flush?'#d8dde2':'url(#g_silver)'}"/>`;
   /* finer detail on every car: shoulder crease, fuel cap, side marker */
   if(!B.monster&&!B.semi&&!B.cyber){ s+=`<path d="M${B.rear[0]+18} ${B.wy-30} Q${dx} ${B.wy-36} ${B.front[0]-34} ${B.wy-30}" stroke="#000" stroke-opacity=".18" stroke-width="1.4" fill="none"/><path d="M${B.rear[0]+18} ${B.wy-31.5} Q${dx} ${B.wy-37.5} ${B.front[0]-34} ${B.wy-31.5}" stroke="#fff" stroke-opacity=".22" stroke-width="1" fill="none"/>`;
@@ -2811,6 +2851,7 @@ function carSVG(car, o={}){
         ${[200,225,250,270,290,315,340].map(d=>{ const a=d*Math.PI/180, rr=(R0+R1)/2; return `<circle cx="${(x+Math.cos(a)*rr).toFixed(1)}" cy="${(b+Math.sin(a)*rr*0.97).toFixed(1)}" r="1.4" fill="${CARB?'#9aa0a6':'#d8dde2'}" stroke="#333" stroke-width=".5"/>`; }).join('')}`; }
     else if(B.flare) s+=`<path d="M${x-wr-10} ${ay2} A${wr+10} ${wr+10} 0 0 1 ${x+wr+10} ${ay2}" stroke="${bodyBase(C)==='box'?'#1a1a1a':bodyFill}" stroke-width="7" fill="none"/>`;
     s+=tyreAndRim(x,wy,wr,rims,B.calipers||C.price>150000,o.spin,u);
+    if(B.redTyre) s+=`<circle cx="${x}" cy="${wy}" r="${wr*0.8}" fill="none" stroke="#e0182d" stroke-width="${wr*0.07}"/>`;
     if(B.mcq) s+=`<circle cx="${x}" cy="${wy}" r="${wr*0.82}" fill="none" stroke="#f4f4f4" stroke-width="${wr*0.12}" opacity=".85"/>${m.rims?'':`<circle cx="${x}" cy="${wy}" r="${wr*0.5}" fill="#d0121a" stroke="#7a0008" stroke-width="1.5"/><circle cx="${x}" cy="${wy}" r="${wr*0.16}" fill="url(#g_silver)"/>`}`;
   }
   s+=`<g transform="translate(0 ${dy})"><g transform="${sq}">`;
@@ -3868,7 +3909,7 @@ const G = {
   saveLocal(){ fairSeal(this.state); try{ localStorage.setItem(this.key(this.state.name), JSON.stringify(this.state)); }catch(e){ console.warn('save failed',e); } },
   exists(name){ try{ return !!localStorage.getItem(this.key(name)); }catch(e){ return false; } },
   load(name){ try{ const t=localStorage.getItem(this.key(name)); if(!t) return false; this.state=JSON.parse(t); fairCheckLoaded(this.state); this.migrate(); return true; }catch(e){ return false; } },
-  migrate(){ const s=this.state; s.seen=s.seen||{}; if(s.mcapFrom==null) s.mcapFrom=s.month||0; s.stats=Object.assign({earned:0,tax:0,divs:0,interest:0,autoInv:0,mathsRight:0,mathsTotal:0,streak:0,bestStreak:0,realised:0,spent:0},s.stats||{}); ASSETS.forEach(a=>{ if(s.prices[a.id]==null){ s.prices[a.id]=a.start; s.hist[a.id]=[a.start]; } }); if(!s.maths) s.maths=MATHS.gen(this); if(s.avatar.hair==='shag') s.avatar.hair='boywavy'; if((s.stuff||[]).includes('toys_16')){ const F=CAR_LIST.find(c=>c.body==='f458'); s.stuff=s.stuff.filter(x=>x!=='toys_16'); if(s.display.held==='toys_16') s.display.held=null; if(s.display.toy==='toys_16') s.display.toy=null; if(F&&!s.cars.some(c=>c.id===F.id)) s.cars.push({uid:uid(),id:F.id,color:F.color,mods:{},rust:false,value:Math.round(F.price*0.25)}); }   /* the Pink convertible moved from weekend vehicles to Cars as the Ferrari 458 (value starts at the usual 25% floor so net worth doesn't jump) */ s.cars=s.cars.filter(c=>CAR[c.id]); s.houses=s.houses.filter(h=>HOUSE[h.id]); if(s.display.car&&!s.cars.some(c=>c.uid===s.display.car)) s.display.car=null; if(s.display.home&&!s.houses.some(h=>h.uid===s.display.home)) s.display.home=null; },
+  migrate(){ const s=this.state; s.seen=s.seen||{}; if(s.mcapFrom==null) s.mcapFrom=s.month||0; s.stats=Object.assign({earned:0,tax:0,divs:0,interest:0,autoInv:0,mathsRight:0,mathsTotal:0,streak:0,bestStreak:0,realised:0,spent:0},s.stats||{}); ASSETS.forEach(a=>{ if(s.prices[a.id]==null){ s.prices[a.id]=a.start; s.hist[a.id]=[a.start]; } }); if(!s.maths) s.maths=MATHS.gen(this); if(s.avatar.hair==='shag') s.avatar.hair='boywavy'; if((s.stuff||[]).includes('toys_16')){ const F=CAR_LIST.find(c=>c.body==='f458'); s.stuff=s.stuff.filter(x=>x!=='toys_16'); if(s.display.held==='toys_16') s.display.held=null; if(s.display.toy==='toys_16') s.display.toy=null; if(F&&!s.cars.some(c=>c.id===F.id)) s.cars.push({uid:uid(),id:F.id,color:F.color,mods:{},rust:false,value:Math.round(F.price*0.25)}); }   /* the Pink convertible moved from weekend vehicles to Cars as the Ferrari 458 (value starts at the usual 25% floor so net worth doesn't jump) */ s.cars=s.cars.filter(c=>CAR[c.id]); s.cars.forEach(c=>{ if(CAR[c.id].body==='zento'&&c.color==='#1d3f8f') c.color=CAR[c.id].color; });   /* Zentorno changed from blue to grey */ s.houses=s.houses.filter(h=>HOUSE[h.id]); if(s.display.car&&!s.cars.some(c=>c.uid===s.display.car)) s.display.car=null; if(s.display.home&&!s.houses.some(h=>h.uid===s.display.home)) s.display.home=null; },
   exportSave(){ fairSeal(this.state); const blob=new Blob([JSON.stringify(this.state)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`${this.state.name.replace(/[^a-z0-9]/gi,'_')}_MoneyMoves_save.json`; document.body.appendChild(a); a.click(); a.remove(); },
 };
 
