@@ -730,6 +730,7 @@ body.dock-tr #topbar{padding-right:300px}
 
 .tutTop{width:46px;height:46px;flex:0 0 46px;border-radius:50%;border:2px solid var(--gold);background:linear-gradient(180deg,#ffe066,#ffb703);color:#3a2500;font-size:22px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 3px 0 #b37400}
 .tutTop:hover{filter:brightness(1.07)}
+.homeTop{margin-left:-4px;border-color:#7cc4ff;background:linear-gradient(180deg,#7cc4ff,#2f8fe0);color:#fff;box-shadow:0 3px 0 #1a5fa0}
 
 .lifeBox{margin-top:10px;padding:8px 12px;border-radius:12px;background:rgba(255,210,63,.1);border:1px solid rgba(255,210,63,.45)}
 
@@ -3271,6 +3272,12 @@ async function cloudTakeNewer(){ const st=G.state; try{ const r=await CLOUD.rpc(
   closeModal(); G.state=r.data; G.migrate(); G.saveLocal(); CLOUD.start(G.state,G.state.savedAt); enterGame(true); }catch(e){ toast('⚠️ Could not get the online game. Check the internet and try again.'); } }
 async function cloudNameFree(n,errId){ if(!CLOUD.on()) return true; try{ if(await CLOUD.rpc('mm_name_taken',{p_name:n})){ $(errId).textContent=`"${n}" is already used by another player online. Pick a different name, or go back and Load that game.`; return false; } }catch(e){} return true; }
 async function saveQuit(){ G.save(); if(CLOUD.on()&&canCloud(G.state)){ toast('☁️ Saving online…'); if(!(await CLOUD.flush())){ modal(`<h2>⚠️ Not saved online</h2><div class="mut" style="margin:8px 0 14px">Your game could not be saved online (is the internet working?). It <b>is</b> saved on this computer.</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn green" onclick="closeModal();saveQuit()">🔁 Try again</button><button class="btn ghost" onclick="CLOUD.dirty=false;CLOUD.blocked='quit';location.reload()">Quit anyway</button></div>`); return; } } location.reload(); }
+/* 🏠 button next to ❓: asks first, reminds them of their name + code, then saves and goes back to the start screen */
+function homeAsk(){ const s=G.state; if(!s) return; const hasCode=/^\d{2}$/.test(s.code||'');
+  modal(`<div style="text-align:center"><div style="font-size:52px">🏠</div><h2 style="padding-right:0!important">Are you sure?</h2>
+  <div class="mut" style="font-size:16px;margin:4px 0 12px">This saves your game and takes you back to the start screen.</div>
+  <div class="warnBox" style="font-size:17px;line-height:1.5;text-align:left">📝 <b>Remember your name and your 2&#8209;digit code for next time!</b>${hasCode?`<div style="margin-top:6px">Name: <b style="font-size:20px">${esc(s.name)}</b> &nbsp; Code: <b style="font-size:20px">${esc(s.code)}</b></div>`:''}<div style="margin-top:4px;font-size:15px">You need both to load your game again.</div></div>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px"><button class="btn green big" style="min-width:170px" onclick="closeModal();saveQuit()">✅ Yes, go home</button><button class="btn ghost big" style="min-width:170px" onclick="closeModal()">Cancel</button></div></div>`); }
 window.addEventListener('online',()=>{ if(CLOUD.state==='err') CLOUD.push(); });
 // The teacher can remove a game from the class results page. Every 45 seconds an open game asks if that has happened;
 // if it has, the copy on this computer is deleted and the player goes back to the home screen.
@@ -3977,6 +3984,7 @@ function render(){ nwTipHide(); setTimeout(()=>{ try{ fitFsScene(); }catch(e){} 
 function renderTop(){ const s=G.state; const nw=G.netWorth(); const lvl=s.level; const next=LEVELS[lvl]||null;
   $('topbar').innerHTML=`<span class="brand">MONEY MOVES</span>
   <button id="tutBtn" class="tutTop ${tutSeen()?'':'pulseBtn'}" title="How to play" aria-label="How to play" onclick="helpMenu()">❓</button>
+  <button id="homeTopBtn" class="tutTop homeTop" title="Save and go back to the start screen" aria-label="Save and go back to the start screen" onclick="homeAsk()">🏠</button>
   <div class="stat"><small>${CLOUD.on()&&canCloud(s)?`<span id="cloudIco" class="cloudIco ${CLOUD.state}" title="${esc((CLOUD_TXT[CLOUD.state]||['',''])[1])}" onclick="cloudIcoClick()">${(CLOUD_TXT[CLOUD.state]||[''])[0]}</span> `:''}${esc(s.name)} · age ${G.age()}</small><b>${G.dateStr()}</b></div>
   <div class="stat" style="cursor:help" onmouseenter="happyTip(this)" onmouseleave="nwTipHide()"><small>${s.happiness>75?'😄':s.happiness>40?'🙂':'😩'} Happiness ⓘ</small><div class="hbar"><i style="width:${s.happiness}%;background-position:${-90+s.happiness*0.9}px 0"></i></div></div>
   <div class="lvl" style="cursor:help" onmouseenter="lvlTip(this)" onmouseleave="nwTipHide()">⭐ L${lvl} ${LEVEL_NAMES[lvl-1]}${next?`<div style="font-size:11px;font-weight:400">next: ${money(next)}</div>`:''}</div>
