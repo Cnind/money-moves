@@ -43,10 +43,16 @@ input,select{font-family:inherit}
 .tagline{font-size:22px;color:var(--mut);margin:10px 0 30px;text-align:center}
 .teacherBtn{display:block;width:50%;margin:12px 0 0 auto;background:linear-gradient(180deg,#8a8fa3,#6b7087)!important;color:#fff;border:1px solid #9aa0b6;font-size:14px;padding:8px 12px;box-shadow:none}
 .teacherBtn:hover{filter:brightness(1.1)}
-#teacherHome .tItem{margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+/* teacher start screen (#teacher): smaller title and tighter spacing so it all fits without scrolling */
+#startScreen:has(#teacherHome:not(.hidden)) .logo{font-size:clamp(34px,min(6vw,7.5vh),76px)}
+#startScreen:has(#teacherHome:not(.hidden)) .tagline{font-size:clamp(15px,2.4vh,20px);margin:6px 0 clamp(8px,2vh,18px)}
+#teacherHome{padding:clamp(14px,2.4vh,24px) 24px}
+#teacherHome h3{margin-bottom:clamp(6px,1.2vh,12px)}
+#teacherHome .tItem{margin:0 0 clamp(8px,1.4vh,14px);padding-bottom:clamp(8px,1.4vh,14px);border-bottom:1px solid var(--line)}
+#teacherHome .tItem .btn.big{padding-top:clamp(8px,1.4vh,14px);padding-bottom:clamp(8px,1.4vh,14px)}
 #teacherHome .tItem:last-of-type{border-bottom:none;margin-bottom:0;padding-bottom:0}
 #teacherHome .tItem .btn{display:block;width:100%;text-align:center;text-decoration:none;box-sizing:border-box;margin-bottom:6px}
-#teacherHome .tItem .mut{font-size:14px;line-height:1.4}
+#teacherHome .tItem .mut{font-size:clamp(13px,1.9vh,14px);line-height:1.35}
 .startBox{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;width:min(460px,92vw);backdrop-filter:blur(8px);z-index:2}
 .startBox h3{margin:0 0 10px}
 .startBox input{width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:var(--txt);font-size:18px;margin:8px 0}
