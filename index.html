@@ -4226,12 +4226,12 @@ function teacherLogin(){
   const s=G.state; s.code=null; s.teacher=true; s.alloc={...PRESETS.balanced.alloc}; s.maths=MATHS.gen(G);
   const C=CAR_LIST.find(c=>c.name==='Lamborghini Aventador SVJ');
   const car={uid:uid(),id:C.id,color:'#ff7a00',mods:{paint:'#ff7a00',rims:'black'},rust:false,value:C.price}; s.cars.push(car); s.display.car=car.uid;   // orange Lambo
-  const M=HOUSE_LIST.find(h=>h.name==='Hogwarts Castle'); const mh={uid:uid(),id:M.id,renos:{jetty:true},color:M.color,value:M.price,loan:0,repay:0,startLoan:0,interestPaid:0}; s.houses.push(mh); s.display.home=mh.uid;
+  const M=HOUSE_LIST.find(h=>h.name==='Riverfront mansion'); const mh={uid:uid(),id:M.id,renos:{jetty:true},color:M.color,value:M.price,loan:0,repay:0,startLoan:0,interestPaid:0}; s.houses.push(mh); s.display.home=mh.uid;
   for(const n of ['Mega Crusher Monster Truck (fully kitted)']){ const V=CAR_LIST.find(c=>c.name===n); if(V) s.cars.push({uid:uid(),id:V.id,color:V.color,mods:{},rust:false,value:V.price}); }
-  for(const n of ['Rocket car','Jet ski']){ const id=Object.keys(STUFF).find(k=>STUFF[k].name===n); if(id) s.stuff.push(id); }   /* rocket car on the lawn, jet ski at the Hogwarts jetty */
+  for(const n of ['Rocket car','Jet ski']){ const id=Object.keys(STUFF).find(k=>STUFF[k].name===n); if(id) s.stuff.push(id); }   /* rocket car on the lawn, jet ski at the riverfront jetty */
   s.cash=2100000; G.buyAsset('BYTE',100000,true);   /* leaves $2,000,000 cash + $100,000 in crypto */
   s.nwHist=[Math.round(G.netWorth())]; s.level=G.calcLevel(); G.markMilestonesSeen();   // starting wealth isn't a milestone to celebrate
-  G.log('🎓 Teacher login – ready-made game with Hogwarts Castle (with a jetty), a Lamborghini, a monster truck, a rocket car, a jet ski, cash and crypto.','good');
+  G.log('🎓 Teacher login – ready-made game with a Riverfront mansion (with a jetty), a Lamborghini, a monster truck, a rocket car, a jet ski, cash and crypto.','good');
   CLOUD.start(G.state); G.save(); enterGame(false); }
 async function loadGame(){ if(loadGame.busy) return; const n=$('loadName').value.trim(), c=($('loadCode').value||'').trim();
   if(!n){ $('loadErr').textContent='Type your avatar name.'; return; }
