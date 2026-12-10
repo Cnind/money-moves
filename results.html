@@ -71,7 +71,11 @@ tbody tr.sel td{border-bottom-color:rgba(255,84,112,.45)}
 @media(prefers-reduced-motion:reduce){tbody tr.sel{animation:none;box-shadow:inset 0 0 0 2px var(--red)}}
 td.tick,th.tick{width:36px;padding-right:0;cursor:pointer}
 .tick input{width:20px;height:20px;accent-color:var(--red);cursor:pointer;vertical-align:middle}
+tbody tr.cheat{background:rgba(200,20,40,.42)} tbody tr.cheat:hover{background:rgba(200,20,40,.55)} tbody tr.cheat td{border-bottom-color:rgba(255,60,80,.6)} tbody tr.cheat td:first-child{box-shadow:inset 5px 0 0 #ff2d4a} tbody tr.cheat .nw,tbody tr.cheat b{color:#ffb3bd}
+@media print{tbody tr.cheat{background:#ffd6dc!important}}
 tr.hid td{opacity:.55} tr.hid.sel td{opacity:1}
+.tag.warn{background:rgba(255,170,40,.18);border-color:#ffaa28;color:#ffcf7a;font-weight:700;cursor:help}
+.why{display:block;font-size:12px;color:#ffcf7a;margin-top:2px;white-space:normal;max-width:240px;line-height:1.3}
 .tag{font-size:12px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:1px 7px;margin-left:6px;color:var(--mut);font-weight:400}
 .chk{display:flex;align-items:center;gap:6px;font-size:15px;cursor:pointer;user-select:none}
 .chk input{width:18px;height:18px;accent-color:var(--gold)}
@@ -124,6 +128,7 @@ tr.hid td{opacity:.55} tr.hid.sel td{opacity:1}
       <option value="7">Played in the last 7 days</option>
       <option value="30">Played in the last 30 days</option>
     </select>
+    <label class="chk hidden" id="flagWrap" title="Games that look like they were cheated"><input type="checkbox" id="onlyFlag" onchange="draw()"> <span id="flagTxt"></span></label>
     <label class="chk hidden" id="hidWrap" title="Students you removed from the scoreboard"><input type="checkbox" id="showHid" onchange="draw()"> <span id="hidTxt"></span></label>
     <span class="mut" id="count"></span>
     <span id="selBar"></span>
@@ -170,9 +175,14 @@ async function fetchRows(code){
   if(r.status==='no_teacher') return 'No teacher code has been set up in Supabase yet.';
   return 'Something went wrong. Try again.';
 }
+// ⚠️ fair play: marks the game put on the save, plus a check of numbers the game can never reach
+const FAIR_WHY={edited:'Save was changed outside the game', console:'Money or maths changed without playing', maths:'More Money Maths answers than the game allows', noinvest:'Never invested anything (the game makes you invest every month)', jump:'Money jumped up more than the game allows'};
+function fairWhy(x){ const fp=(x.fp&&typeof x.fp==='object')?x.fp:{}, w=Object.keys(fp).filter(k=>FAIR_WHY[k]);
+  if(!w.includes('maths') && (+x.mathsRight||0)>7*((+x.months||0)+1)) w.push('maths');
+  return w.map(k=>FAIR_WHY[k]); }
 function prep(x){
-  const c=CAREERS[x.career]||null, mt=+x.mathsTotal||0, mr=+x.mathsRight||0;
-  return {...x, key:x.key||String(x.name||'').trim().toLowerCase(), hidden:!!x.hidden, careerTxt:c?c[0]+' '+c[1]:(x.career||''), mathsPct:mt?mr/mt:null, levelN:+x.level||1, nameKey:String(x.name||'').toLowerCase()};
+  const c=CAREERS[x.career]||null, mt=+x.mathsTotal||0, mr=+x.mathsRight||0, why=fairWhy(x);
+  return {...x, why, flagN:why.length, key:x.key||String(x.name||'').trim().toLowerCase(), hidden:!!x.hidden, careerTxt:c?c[0]+' '+c[1]:(x.career||''), mathsPct:mt?mr/mt:null, levelN:+x.level||1, nameKey:String(x.name||'').toLowerCase()};
 }
 
 async function unlock(){
@@ -196,7 +206,7 @@ let idleT; function idle(){ clearTimeout(idleT); idleT=setTimeout(()=>{ if(CODE)
 
 const COLS=[
   {k:'rank',l:'#',cls:'rank',nosort:true},
-  {k:'nameKey',l:'Student',f:x=>`<b>${esc(x.name)}</b>${x.hidden?'<span class="tag">🙈 hidden</span>':''}`},
+  {k:'nameKey',l:'Student',f:x=>`<b>${esc(x.name)}</b>${x.hidden?'<span class="tag">🙈 hidden</span>':''}${x.flagN?`<span class="tag warn" title="${esc(x.why.join(' · '))}">⚠️ Check</span><span class="why">${esc(x.why.join(' · '))}</span>`:''}`},
   {k:'netWorth',l:'Net worth',cls:'num',f:x=>`<span class="nw">${money(x.netWorth)}</span>`},
   {k:'levelN',l:'Level',f:x=>`⭐ ${x.levelN} ${LEVEL_NAMES[x.levelN-1]||''}`},
   {k:'months',l:'Months played',cls:'num',f:x=>x.months==null?'–':x.months},
@@ -213,8 +223,8 @@ function sortBy(k){ if(SORT.k===k) SORT.dir*=-1; else SORT={k,dir:(k==='nameKey'
 function shown(){
   const q=$('q').value.trim().toLowerCase(), w=$('when').value; let from=0;
   if(w==='today'){ const d=new Date(); d.setHours(0,0,0,0); from=d.getTime(); } else if(+w) from=Date.now()-(+w)*864e5;
-  const sh=$('showHid').checked;
-  const list=ROWS.filter(x=>(sh||!x.hidden)&&(!q||x.nameKey.includes(q))&&(!from||(x.lastPlayed||0)>=from));
+  const sh=$('showHid').checked, of=$('onlyFlag').checked;
+  const list=ROWS.filter(x=>(sh||!x.hidden)&&(!of||x.flagN)&&(!q||x.nameKey.includes(q))&&(!from||(x.lastPlayed||0)>=from));
   const k=SORT.k, d=SORT.dir;
   list.sort((a,b)=>{ const A=a[k], B=b[k]; if(A==null&&B==null) return 0; if(A==null) return 1; if(B==null) return -1; return (typeof A==='string'?A.localeCompare(B):A-B)*d || a.nameKey.localeCompare(b.nameKey); });
   return list;
@@ -225,11 +235,12 @@ function draw(){
   $('head').innerHTML=(picking?`<th class="tick" title="Select every student shown"><input type="checkbox" ${allOn?'checked':''} onclick="event.stopPropagation();pickAll(this.checked)"></th>`:'')
     +COLS.map(c=>`<th class="${c.cls||''} ${SORT.k===c.k?'on':''}" ${c.nosort?'':`onclick="sortBy('${c.k}')"`}>${c.l}${SORT.k===c.k?(SORT.dir<0?' ▼':' ▲'):''}</th>`).join('');
   $('body').innerHTML=list.length?list.map((x,i)=>{ const on=SEL.has(x.key);
-      return `<tr class="${on?'sel':''} ${x.hidden?'hid':''}" data-k="${esc(x.key)}" onclick="pick(this.dataset.k)">${picking?`<td class="tick"><input type="checkbox" ${on?'checked':''} aria-label="Select ${esc(x.name)}" onclick="event.stopPropagation();pick(this.closest('tr').dataset.k)"></td>`:''}${COLS.map(c=>`<td class="${c.cls||''}">${c.k==='rank'?i+1:c.f(x)}</td>`).join('')}</tr>`; }).join('')
+      return `<tr class="${on?'sel':''} ${x.hidden?'hid':''} ${x.flagN?'cheat':''}" data-k="${esc(x.key)}" onclick="pick(this.dataset.k)">${picking?`<td class="tick"><input type="checkbox" ${on?'checked':''} aria-label="Select ${esc(x.name)}" onclick="event.stopPropagation();pick(this.closest('tr').dataset.k)"></td>`:''}${COLS.map(c=>`<td class="${c.cls||''}">${c.k==='rank'?i+1:c.f(x)}</td>`).join('')}</tr>`; }).join('')
     :`<tr><td class="empty mut" colspan="${COLS.length+(picking?1:0)}">${ROWS.length?'No students match. Try a different name or time.':'No games have been saved online yet.'}</td></tr>`;
   const vis=ROWS.filter(x=>!x.hidden).length, nh=ROWS.length-vis, total=$('showHid').checked?ROWS.length:vis;
   $('count').textContent=list.length===total?`${total} student${total===1?'':'s'}`:`Showing ${list.length} of ${total} students`;
   $('hidWrap').classList.toggle('hidden',!nh); $('hidTxt').textContent=`Show hidden students (${nh})`; if(!nh) $('showHid').checked=false;
+  { const nf=ROWS.filter(x=>x.flagN&&($('showHid').checked||!x.hidden)).length; $('flagWrap').classList.toggle('hidden',!nf); $('flagTxt').textContent=`Only show ⚠️ games to check (${nf})`; if(!nf) $('onlyFlag').checked=false; }
   $('selBar').innerHTML=picking?`${SEL.size} selected · <a href="#" class="back" onclick="SEL.clear();draw();return false">clear</a>`:'';
   const nws=list.map(x=>x.netWorth).filter(v=>v!=null), mt=list.reduce((t,x)=>t+(+x.mathsTotal||0),0), mr=list.reduce((t,x)=>t+(+x.mathsRight||0),0);
   const top=[...list].filter(x=>x.netWorth!=null).sort((a,b)=>b.netWorth-a.netWorth)[0];
@@ -254,7 +265,7 @@ function removeAsk(){
     ${one?'':`<div class="names">${p.map(x=>esc(x.name)).join(', ')}</div>`}
     <div class="mut" style="margin-top:6px">What would you like to do?</div>
     <button class="btn red choice" onclick="removeGameAsk()">🚪 Remove from game<small>Deletes their online game and sends them back to the home screen. This can't be undone.</small></button>
-    ${anyShown?`<button class="btn choice" onclick="doRemove('hide')">🙈 Remove from scoreboard<small>They keep playing as normal, but don't show up in the results. You can show them again later.</small></button>`:''}
+    ${anyShown?`<button class="btn choice" onclick="doRemove('hide')">🙈 Remove from scoreboard<small>They keep playing as normal, but don't show up in the results. They come back on the scoreboard the next time they log in to their game.</small></button>`:''}
     ${anyHid?`<button class="btn green choice" onclick="doRemove('show')">👁️ Put back on scoreboard<small>Show ${one?'them':'the hidden ones'} in the results again.</small></button>`:''}
     <button class="btn ghost choice" onclick="closeAsk()">Cancel</button>
     <div id="askErr" class="neg" style="margin-top:10px;min-height:20px"></div>`);
@@ -288,9 +299,9 @@ async function doRemove(action){
 
 function downloadCSV(){
   const list=shown(); const q=v=>{ let s=String(v==null?'':v); if(/^[=+\-@]/.test(s)) s="'"+s; return '"'+s.replace(/"/g,'""')+'"'; };
-  const head=['Rank','Student','Net worth','Level','Level name','Months played','Invested','Cash','Maths right','Maths answered','Maths %','Best maths streak','Career','Last played'];
+  const head=['Rank','Student','Net worth','Level','Level name','Months played','Invested','Cash','Maths right','Maths answered','Maths %','Best maths streak','Career','Last played','Fair play check'];
   const lines=[head.map(q).join(',')].concat(list.map((x,i)=>[i+1,x.name,Math.round(x.netWorth||0),x.levelN,LEVEL_NAMES[x.levelN-1]||'',x.months,x.invested==null?'':Math.round(x.invested),x.cash==null?'':Math.round(x.cash),
-    x.mathsRight||0,x.mathsTotal||0,x.mathsPct==null?'':Math.round(x.mathsPct*100),x.bestStreak||0,x.careerTxt.replace(/^\S+\s/,''),x.lastPlayed?new Date(x.lastPlayed).toLocaleString('en-AU'):''].map(q).join(',')));
+    x.mathsRight||0,x.mathsTotal||0,x.mathsPct==null?'':Math.round(x.mathsPct*100),x.bestStreak||0,x.careerTxt.replace(/^\S+\s/,''),x.lastPlayed?new Date(x.lastPlayed).toLocaleString('en-AU'):'',x.why.join('; ')].map(q).join(',')));
   const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'}); const a=document.createElement('a');
   a.href=URL.createObjectURL(blob); a.download='money-moves-results-'+new Date().toISOString().slice(0,10)+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }

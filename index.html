@@ -43,6 +43,10 @@ input,select{font-family:inherit}
 .tagline{font-size:22px;color:var(--mut);margin:10px 0 30px;text-align:center}
 .teacherBtn{display:block;width:50%;margin:12px 0 0 auto;background:linear-gradient(180deg,#8a8fa3,#6b7087)!important;color:#fff;border:1px solid #9aa0b6;font-size:14px;padding:8px 12px;box-shadow:none}
 .teacherBtn:hover{filter:brightness(1.1)}
+#teacherHome .tItem{margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+#teacherHome .tItem:last-of-type{border-bottom:none;margin-bottom:0;padding-bottom:0}
+#teacherHome .tItem .btn{display:block;width:100%;text-align:center;text-decoration:none;box-sizing:border-box;margin-bottom:6px}
+#teacherHome .tItem .mut{font-size:14px;line-height:1.4}
 .startBox{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;width:min(460px,92vw);backdrop-filter:blur(8px);z-index:2}
 .startBox h3{margin:0 0 10px}
 .startBox input{width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:var(--txt);font-size:18px;margin:8px 0}
@@ -853,7 +857,18 @@ body.dock-tr #topbar{padding-right:300px}
   <div class="startBox" id="startMenu">
     <button class="btn gold big" style="width:100%;margin-bottom:12px" onclick="startNew()">✨ Start a New Game</button>
     <button class="btn big" style="width:100%" onclick="showLoad()">📂 Load My Game</button>
-    <div class="tRow"><button class="btn ghost teacherBtn guideBtn" onclick="openGuide()">📖 Instructions</button><button class="btn ghost teacherBtn" onclick="showTeacher()">🎓 Teacher login</button></div>
+    <div class="tRow"><button class="btn ghost teacherBtn guideBtn" onclick="openGuide()">📖 Instructions</button></div>
+  </div>
+  <!-- teacher's start screen: only on the teacher's link  cnind.github.io/money-moves/#teacher -->
+  <div class="startBox hidden" id="teacherHome">
+    <h3 style="margin-top:0">🎓 Teacher</h3>
+    <div class="tItem"><button class="btn big" onclick="openGuide()">📖 Instructions</button>
+      <div class="mut">Show these to the class <b>before they start playing</b>, so everyone knows how the game works.</div></div>
+    <div class="tItem"><button class="btn green big" onclick="showTeacher()">🎓 Teacher login</button>
+      <div class="mut">Type the teacher code to play a ready-made game that already has <b>lots of money and items</b>. It can't be saved.</div></div>
+    <div class="tItem"><a class="btn gold big" href="results.html">📊 See class results</a>
+      <div class="mut">Type the teacher code to <b>track your students' progress</b>. The list may include students from other classes. To take names off the list: click the students' names, press 🗑️ Remove, then choose <b>Remove from scoreboard</b> (<b class="neg">not</b> Remove from game).</div></div>
+    <div style="text-align:center;margin-top:14px"><a href="#" class="mut" style="font-size:13px;color:var(--mut)" onclick="event.preventDefault();showStudentStart()">👩‍🎓 Go to the students' start screen</a></div>
   </div>
   <div class="startBox hidden" id="teacherMenu">
     <h3 id="tHead">🎓 Teacher login</h3>
@@ -863,10 +878,6 @@ body.dock-tr #topbar{padding-right:300px}
     <div style="display:flex;gap:10px">
       <button class="btn green" style="flex:1" onclick="teacherLogin()">▶ Enter</button>
       <button class="btn ghost" onclick="backStart()">Back</button>
-    </div>
-    <div id="tResults" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)">
-      <h3>📊 See students' results online:</h3>
-      <a class="btn gold" href="results.html" style="display:block;text-align:center;text-decoration:none">📊 See results</a>
     </div>
   </div>
   <div class="startBox hidden" id="loadMenu">
@@ -3245,7 +3256,7 @@ const CLOUD={ name:null, base:0, timer:null, busy:false, again:false, blocked:nu
     if(this.blocked) return; this.dirty=true; this.set('saving'); clearTimeout(this.timer); this.timer=setTimeout(()=>this.push(),now?0:1200); },
   async push(force){ if(this.busy){ this.again=true; return; } const st=G.state; if(!canCloud(st)||(this.blocked&&!force)) return;
     const key=st.name.trim().toLowerCase(); if(key!==this.name) return;
-    this.busy=true; this.dirty=false; this.set('saving'); const sa=st.savedAt||0;
+    this.busy=true; this.dirty=false; this.set('saving'); const sa=st.savedAt||0; fairSeal(st);
     try{ const r=await this.rpc('mm_save',{p_name:st.name,p_code:st.code,p_data:st,p_base:this.base,p_force:!!force});
       if(this.name!==key) return;
       if(r.status==='ok'){ this.base=sa; this.blocked=null; this.set(this.dirty?'saving':'ok'); }
@@ -3268,7 +3279,7 @@ function cloudIcoClick(){ const s=CLOUD.state; if(s==='newer') return cloudNewer
 function cloudNewerModal(){ modal(`<h2>☁️ Played on another computer</h2><div class="mut" style="margin:8px 0 14px">Your game <b>${esc(G.state.name)}</b> has been played on another computer since you opened it here. Which one do you want to keep?</div>
   <div style="display:flex;flex-direction:column;gap:10px"><button class="btn green big" onclick="cloudTakeNewer()">⬇️ Get the newer game from the other computer</button>
   <button class="btn ghost" onclick="closeModal();CLOUD.push(true);toast('☁️ Keeping this game – it is now the online copy')">Keep this one (the other computer's progress is lost)</button></div>`); }
-async function cloudTakeNewer(){ const st=G.state; try{ const r=await CLOUD.rpc('mm_load',{p_name:st.name,p_code:st.code}); if(r.status!=='ok') throw 0;
+async function cloudTakeNewer(){ const st=G.state; try{ const r=await CLOUD.rpc('mm_load',{p_name:st.name,p_code:st.code}); if(r.status!=='ok') throw 0; fairCheckLoaded(r.data);
   closeModal(); G.state=r.data; G.migrate(); G.saveLocal(); CLOUD.start(G.state,G.state.savedAt); enterGame(true); }catch(e){ toast('⚠️ Could not get the online game. Check the internet and try again.'); } }
 async function cloudNameFree(n,errId){ if(!CLOUD.on()) return true; try{ if(await CLOUD.rpc('mm_name_taken',{p_name:n})){ $(errId).textContent=`"${n}" is already used by another player online. Pick a different name, or go back and Load that game.`; return false; } }catch(e){} return true; }
 async function saveQuit(){ G.save(); if(CLOUD.on()&&canCloud(G.state)){ toast('☁️ Saving online…'); if(!(await CLOUD.flush())){ modal(`<h2>⚠️ Not saved online</h2><div class="mut" style="margin:8px 0 14px">Your game could not be saved online (is the internet working?). It <b>is</b> saved on this computer.</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn green" onclick="closeModal();saveQuit()">🔁 Try again</button><button class="btn ghost" onclick="CLOUD.dirty=false;CLOUD.blocked='quit';location.reload()">Quit anyway</button></div>`); return; } } location.reload(); }
@@ -3302,7 +3313,7 @@ const G = {
     // pre-generate 24 months of price history so charts have shape
     for(let i=0;i<24;i++){ const m=gauss(); ASSETS.forEach(a=>{ if(a.id==='SAV') return; const z=(a.type==='Bonds'?gauss():0.6*m+0.8*gauss()); const r=stepRet(a,z); prices[a.id]=Math.max(0.05,prices[a.id]*(1+Math.max(-0.5,r))); hist[a.id].push(prices[a.id]); }); }
     ASSETS.forEach(a=>{ if(a.id!=='SAV'){ const k=a.start/prices[a.id]; hist[a.id]=hist[a.id].map(p=>p*k); prices[a.id]=a.start; } });
-    return { ver:1, name, created:Date.now(), month:0, avatar, cash:500, happiness:70,
+    return { ver:1, mcapFrom:0, name, created:Date.now(), month:0, avatar, cash:500, happiness:70,
       investPct:50, alloc:{SAV:20,A200:40,WRLD:40}, holdings:{}, prices, hist, nwHist:[500], drp:true,
       job:{career, level:0, xp:0}, courses:{done:[], cur:null}, activity:'work',
       cars:[], houses:[], clothes:[], stuff:[], trips:[], display:{car:null, home:null, pos:'front'},
@@ -3518,12 +3529,12 @@ const G = {
     return out.slice(0,3); },
   // ---------- save / load ----------
   key(name){ return SAVE_PREFIX+name.trim().toLowerCase(); },
-  save(){ if(!this.state) return; this.state.savedAt=Date.now(); try{ this.state.nwNow=Math.round(this.netWorth()); this.state.invNow=Math.round(this.investTotal()); }catch(e){} this.saveLocal(); CLOUD.queue(); },   // nwNow/invNow are read by the teacher results page
-  saveLocal(){ try{ localStorage.setItem(this.key(this.state.name), JSON.stringify(this.state)); }catch(e){ console.warn('save failed',e); } },
+  save(){ if(!this.state) return; this.state.savedAt=Date.now(); try{ this.state.nwNow=Math.round(this.netWorth()); this.state.invNow=Math.round(this.investTotal()); this.state.salNow=Math.round(this.salary()); fairRules(this.state); }catch(e){} this.saveLocal(); CLOUD.queue(); },   // nwNow/invNow are read by the teacher results page
+  saveLocal(){ fairSeal(this.state); try{ localStorage.setItem(this.key(this.state.name), JSON.stringify(this.state)); }catch(e){ console.warn('save failed',e); } },
   exists(name){ try{ return !!localStorage.getItem(this.key(name)); }catch(e){ return false; } },
-  load(name){ try{ const t=localStorage.getItem(this.key(name)); if(!t) return false; this.state=JSON.parse(t); this.migrate(); return true; }catch(e){ return false; } },
-  migrate(){ const s=this.state; s.seen=s.seen||{}; s.stats=Object.assign({earned:0,tax:0,divs:0,interest:0,autoInv:0,mathsRight:0,mathsTotal:0,streak:0,bestStreak:0,realised:0,spent:0},s.stats||{}); ASSETS.forEach(a=>{ if(s.prices[a.id]==null){ s.prices[a.id]=a.start; s.hist[a.id]=[a.start]; } }); if(!s.maths) s.maths=MATHS.gen(this); if(s.avatar.hair==='shag') s.avatar.hair='boywavy'; s.cars=s.cars.filter(c=>CAR[c.id]); s.houses=s.houses.filter(h=>HOUSE[h.id]); if(s.display.car&&!s.cars.some(c=>c.uid===s.display.car)) s.display.car=null; if(s.display.home&&!s.houses.some(h=>h.uid===s.display.home)) s.display.home=null; },
-  exportSave(){ const blob=new Blob([JSON.stringify(this.state)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`${this.state.name.replace(/[^a-z0-9]/gi,'_')}_MoneyMoves_save.json`; document.body.appendChild(a); a.click(); a.remove(); },
+  load(name){ try{ const t=localStorage.getItem(this.key(name)); if(!t) return false; this.state=JSON.parse(t); fairCheckLoaded(this.state); this.migrate(); return true; }catch(e){ return false; } },
+  migrate(){ const s=this.state; s.seen=s.seen||{}; if(s.mcapFrom==null) s.mcapFrom=s.month||0; s.stats=Object.assign({earned:0,tax:0,divs:0,interest:0,autoInv:0,mathsRight:0,mathsTotal:0,streak:0,bestStreak:0,realised:0,spent:0},s.stats||{}); ASSETS.forEach(a=>{ if(s.prices[a.id]==null){ s.prices[a.id]=a.start; s.hist[a.id]=[a.start]; } }); if(!s.maths) s.maths=MATHS.gen(this); if(s.avatar.hair==='shag') s.avatar.hair='boywavy'; s.cars=s.cars.filter(c=>CAR[c.id]); s.houses=s.houses.filter(h=>HOUSE[h.id]); if(s.display.car&&!s.cars.some(c=>c.uid===s.display.car)) s.display.car=null; if(s.display.home&&!s.houses.some(h=>h.uid===s.display.home)) s.display.home=null; },
+  exportSave(){ fairSeal(this.state); const blob=new Blob([JSON.stringify(this.state)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`${this.state.name.replace(/[^a-z0-9]/gi,'_')}_MoneyMoves_save.json`; document.body.appendChild(a); a.click(); a.remove(); },
 };
 
 // ======================= MONEY MATHS =======================
@@ -3755,9 +3766,16 @@ function initStart(){
 }
 function showScreen(id){ ['startScreen','createScreen','gameScreen','scoresScreen'].forEach(s=>$(s).classList.toggle('hidden',s!==id)); window.scrollTo(0,0); }
 function showLoad(){ $('startMenu').classList.add('hidden'); $('loadMenu').classList.remove('hidden'); $('loadName').focus(); }
-function backStart(){ $('startMenu').classList.remove('hidden'); $('loadMenu').classList.add('hidden'); $('teacherMenu').classList.add('hidden'); }
+function backStart(){ const t=isTeacherLink()&&!STUDENT_VIEW; $('startMenu').classList.toggle('hidden',t); $('teacherHome').classList.toggle('hidden',!t); $('loadMenu').classList.add('hidden'); $('teacherMenu').classList.add('hidden'); }
 let TMODE='game';
-function showTeacher(mode){ TMODE=mode||'game'; $('tHead').textContent=TMODE==='scores'?'🏆 Scores':'🎓 Teacher login'; $('tDesc').textContent=TMODE==='scores'?'Type the teacher code to open the class leaderboard.':'Type the teacher code to jump straight into a ready-made game.'; $('startMenu').classList.add('hidden'); $('teacherMenu').classList.remove('hidden'); $('tCode').value=''; $('tErr').textContent=''; $('tCode').focus(); }
+// The teacher's start screen (Instructions, Teacher login, See class results) only shows on the teacher's link:
+// cnind.github.io/money-moves/#teacher  (bookmark it). Students see the normal Start / Load screen.
+let STUDENT_VIEW=false;
+function isTeacherLink(){ return /teacher/i.test(location.hash+location.search); }
+function showStudentStart(){ STUDENT_VIEW=true; backStart(); }
+function teacherLinkCheck(){ STUDENT_VIEW=false; if($('teacherMenu').classList.contains('hidden')&&$('loadMenu').classList.contains('hidden')) backStart(); }
+teacherLinkCheck(); window.addEventListener('hashchange',teacherLinkCheck);
+function showTeacher(mode){ TMODE=mode||'game'; $('tHead').textContent=TMODE==='scores'?'🏆 Scores':'🎓 Teacher login'; $('tDesc').textContent=TMODE==='scores'?'Type the teacher code to open the class leaderboard.':'Type the teacher code to jump straight into a ready-made game.'; $('startMenu').classList.add('hidden'); $('teacherHome').classList.add('hidden'); $('teacherMenu').classList.remove('hidden'); $('tCode').value=''; $('tErr').textContent=''; $('tCode').focus(); }
 // teacher's fixed look: a cool dude in a snapback, shades and a leather jacket
 function teacherAvatar(){ const av=baseAvatar('fashion','m',2); av.hair='quiff'; av.hairColor='#2b1a10'; av.facialColor='#2b1a10'; av.facial='stubble';
   const f=n=>(CLOTHES.find(c=>c.g==='m'&&c.name===n)||{}).id||null;
@@ -3785,6 +3803,45 @@ function lockMsg(ms){ const s=Math.ceil(ms/1000); return `Too many wrong tries. 
 function failTry(k,free){ try{ const o=JSON.parse(localStorage.getItem(triesKey(k))||'{}'); o.n=(o.n||0)+1; if(o.n>=free){ o.until=Date.now()+Math.min(900000,30000*Math.pow(2,o.n-free)); } localStorage.setItem(triesKey(k),JSON.stringify(o)); }catch(e){} }
 function clearTries(k){ try{ localStorage.removeItem(triesKey(k)); }catch(e){} }
 function teacherOK(code){ if(lockLeft('teacher')) return null; if(makeTeacherHash(code)===TEACHER_HASH){ clearTries('teacher'); return true; } failTry('teacher',5); return false; }
+// ======================= FAIR PLAY =======================
+// 1) Every save carries a "seal": a scrambled fingerprint of the money, maths and items in it. If a save is edited
+//    outside the game (in the browser's storage, or in a downloaded save file) the seal no longer matches.
+// 2) A watcher notices money, maths answers or investments jumping up when nobody clicked or typed in the game
+//    (for example a command typed into the browser's developer console).
+// 3) Numbers the game can never reach are spotted: more than 2 correct Money Maths answers a month, or nothing
+//    invested after 2+ months without ever selling (the game makes you invest at least 50% of your pay each month).
+//    The online save server runs these checks again, plus a check that money didn't jump more than the game allows.
+// Any of these puts a mark (fp) on the game. The mark stays with the game, and the teacher results page shows ⚠️.
+// Nothing here is unbreakable – someone who studies this code can get round it – but casual cheats get caught.
+const FAIR_SALT='mm-fair-v1';
+const SEAL_FROM=Date.parse('2026-12-12T00:00:00+08:00');   // saves made after this must carry a seal (older ones are sealed the first time they load)
+const FAIR_WHY={edited:'Save was changed outside the game', console:'Money or maths changed without playing (browser console)', maths:'More Money Maths answers than the game allows', noinvest:'Never invested anything (the game makes you invest every month)', jump:'Money jumped up more than the game allows'};
+function fairSealOf(st){ const S=st.stats||{}, j=st.job||{}, H={}; for(const [k,h] of Object.entries(st.holdings||{})) H[k]=h?h.u:null;
+  const ids=a=>(Array.isArray(a)?a:[]).map(x=>x&&typeof x==='object'?x.id:x).join(',');
+  return sha256hex(FAIR_SALT+JSON.stringify([st.name,st.created,st.code||null,!!st.teacher,st.month,st.cash,st.level,j.career,j.level,S.mathsRight,S.mathsTotal,S.mathsEarned||0,S.bestStreak,st.mcapFrom==null?null:st.mcapFrom,H,ids(st.houses),ids(st.cars),ids(st.biz),st.fp||null])); }
+function fairSeal(st){ try{ if(st) st._seal=fairSealOf(st); }catch(e){} }
+function fairFlag(st,why){ if(!st||st.teacher) return; st.fp=st.fp||{}; if(st.fp[why]) return; st.fp[why]=Date.now(); FAIR.tell=true; }
+function fairMathsMax(st){ const m=(st.month||0)+1, f=Math.min(m,Math.max(0,st.mcapFrom==null?m:st.mcapFrom)); return 7*f+3*(m-f); }   /* 2 a month now (+1 spare); older games had up to 6 a month before the cap */
+function fairRules(st){ const S=st.stats||{}; if((S.mathsRight||0)>fairMathsMax(st)) fairFlag(st,'maths');
+  if((st.month||0)>=2 && !Object.keys(st.holdings||{}).length && st.lastSellM==null && !S.realised) fairFlag(st,'noinvest'); }
+// check a save straight after it is read from this computer, a save file or the internet (before the game touches it)
+function fairCheckLoaded(st,fromFile){ try{ if(!st||typeof st!=='object'||st.teacher) return;
+    if(st._seal){ if(st._seal!==fairSealOf(st)) fairFlag(st,'edited'); }
+    else if((st.savedAt||0)>=SEAL_FROM || (fromFile && Date.now()>SEAL_FROM+14*864e5)) fairFlag(st,'edited');
+    fairRules(st); }catch(e){} }
+const FAIR={obj:null,v:null,act:0,tell:false};
+function fairVals(st){ const S=st.stats||{}, H={}; for(const [k,h] of Object.entries(st.holdings||{})) H[k]=+(h&&h.u)||0;
+  const n=['houses','cars','biz','stuff'].reduce((t,k)=>t+(Array.isArray(st[k])?st[k].length:0),0);
+  return {cash:+st.cash||0, month:st.month||0, mr:S.mathsRight||0, mt:S.mathsTotal||0, jl:(st.job||{}).level||0, n, H}; }
+function fairGain(a,b){ if(b.cash>a.cash+1||b.month>a.month||b.mr>a.mr||b.mt>a.mt||b.jl>a.jl||b.n>a.n) return true;
+  for(const k in b.H) if(b.H[k]>(a.H[k]||0)*1.000001+1e-6) return true; return false; }
+function fairWatch(){ const st=G.state; if(!st||st.teacher){ FAIR.obj=null; return; }
+  if(st!==FAIR.obj){ FAIR.obj=st; FAIR.v=fairVals(st); return; }
+  const v=fairVals(st); if(Date.now()-FAIR.act>2500 && fairGain(FAIR.v,v)){ fairFlag(st,'console'); G.save(); } FAIR.v=v; fairTell(); }
+function fairTell(){ if(!FAIR.tell||!G.state||$('gameScreen').classList.contains('hidden')) return; FAIR.tell=false;
+  toast('⚠️ <b>This game was changed outside the game</b>, so it is now marked for your teacher. The mark stays on this game.',9000); }
+['pointerdown','click','keydown','input','change','touchstart'].forEach(t=>window.addEventListener(t,e=>{ if(!e.isTrusted) return; fairWatch(); FAIR.act=Date.now(); },true));
+setInterval(fairWatch,1000);
 function teacherLogin(){
   { const w=lockLeft('teacher'); if(w){ $('tErr').textContent=lockMsg(w); return; } }
   if(!teacherOK($('tCode').value)){ const w=lockLeft('teacher'); $('tErr').textContent=w?lockMsg(w):'That code is not right.'; $('tCode').select(); return; }
@@ -3811,7 +3868,7 @@ async function loadGame(){ if(loadGame.busy) return; const n=$('loadName').value
   let cloud=null, net='', clash=false;
   if(CLOUD.on()){ loadGame.busy=true; $('loadErr').innerHTML='<span class="mut">☁️ Looking for your game online…</span>';
     try{ const r=await CLOUD.rpc(tc?'mm_teacher_load':'mm_load', tc?{p_name:n,p_teacher:tc}:{p_name:n,p_code:c}); $('loadErr').textContent='';
-      if(r.status==='ok'&&r.data&&r.data.name) cloud=r.data;
+      if(r.status==='ok'&&r.data&&r.data.name){ cloud=r.data; fairCheckLoaded(cloud); }
       else if(r.status==='locked'){ $('loadErr').textContent=lockMsg(r.wait||30000); return; }
       else if(r.status==='wrong_code'){ if(!G.exists(n)){ $('loadErr').textContent='That name and code do not match. Check your code, or ask your teacher to unlock it.'; return; } clash=true; }
       else if(r.status==='wrong_teacher'||r.status==='no_teacher') net='teacher';
@@ -3840,7 +3897,7 @@ async function loadGame(){ if(loadGame.busy) return; const n=$('loadName').value
   enterGame(true);
   if(clash) setTimeout(()=>toast(`⚠️ Another player already uses the name <b>${esc(G.state.name)}</b> online, so this game is only saved on this computer. Ask your teacher.`,9000),600);
   else if(net==='offline') setTimeout(()=>toast('⚠️ No internet – loaded the copy saved on this computer. It will save online when the internet is back.',7000),600); }
-function importSave(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const st=JSON.parse(r.result); if(!st.name||!st.avatar) throw 0; G.state=st; G.migrate(); CLOUD.start(G.state, st.savedAt||0); G.save(); enterGame(true); }catch(err){ $('loadErr').textContent='That file is not a Money Moves save file.'; } }; r.readAsText(f); }
+function importSave(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const st=JSON.parse(r.result); if(!st.name||!st.avatar) throw 0; fairCheckLoaded(st,true); G.state=st; G.migrate(); CLOUD.start(G.state, st.savedAt||0); G.save(); enterGame(true); }catch(err){ $('loadErr').textContent='That file is not a Money Moves save file.'; } }; r.readAsText(f); }
 
 // ======================= CREATOR =======================
 let CR=null;
@@ -4309,9 +4366,10 @@ function mathsCard(compact){ const s=G.state,q=s.maths; if(!q) return '';
   : `<div style="display:flex;gap:8px"><input id="mathsAns" placeholder="Your answer${q.unit==='$'?' ($)':q.unit==='weeks'?' (weeks)':''}" style="flex:1;padding:10px;border-radius:10px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:#fff;font-size:17px"><button class="btn gold" onclick="submitMaths()">Check</button></div>
      <div class="mut" style="margin-top:6px;font-size:14px">Bonus if correct: <b class="pos">${money(G.mathsBonus())}</b>${s.stats.streak+1>=2?` · <b style="color:#ff9a1f">🔥 hot streak ×${G.mathsMult(s.stats.streak+1)}</b>`:' · get 2 right in a row for a streak bonus!'}</div>`}
   </div>`; }
-function submitMaths(){ const v=$('mathsAns')?.value; if(v==null||v.trim()==='') return; const s=G.state; const ok=G.answerMaths(v); s.lastMathsOk=ok; G.save(); if(ok){ const n=s.stats.streak, got=s.lastMathsBonus||G.mathsBonus(), more=(s.mathsExtraN||0)<5;
-    UI.queueAnim({type:'celebrate',title:n>=2?`🔥 ${n} in a row!`:'Maths whiz! 🧠',sub:n>=2?`Hot streak ×${G.mathsMult(n)} – +${money(got)} bonus`:`Correct! +${money(got)} bonus`, btn: more? {label:`🧮 Answer another maths question for ${money(got)}`, js:`mathsAnother(${got})`} : null}); } render(); UI.playQueue(); }
-function mathsAnother(amount){ const s=G.state; s.mathsExtraN=(s.mathsExtraN||0)+1; s.mathsExtra=amount; s.maths=MATHS.gen(G); s.mathsDone=false; s.lastMathsOk=null; G.save(); goDo('home',null,'mathsAns'); setTimeout(()=>{ const e=$('mathsAns'); if(e) e.focus(); },300); }
+function submitMaths(){ const v=$('mathsAns')?.value; if(v==null||v.trim()==='') return; const s=G.state; const ok=G.answerMaths(v); s.lastMathsOk=ok; G.save(); if(ok){ const n=s.stats.streak, got=s.lastMathsBonus||G.mathsBonus(), more=(s.mathsExtraN||0)<MATHS_EXTRA_MAX;
+    UI.queueAnim({type:'celebrate',title:n>=2?`🔥 ${n} in a row!`:'Maths whiz! 🧠',sub:n>=2?`Hot streak ×${G.mathsMult(n)} – +${money(got)} bonus`:`Correct! +${money(got)} bonus`, btn: more? {label:`🧮 Answer another maths question for ${money(got)}`, js:`mathsAnother()`} : null}); } render(); UI.playQueue(); }
+const MATHS_EXTRA_MAX=1;   /* at most 2 Money Maths questions a month: this month's question + 1 bonus question */
+function mathsAnother(){ const s=G.state; if(!s||(s.mathsExtraN||0)>=MATHS_EXTRA_MAX||!s.mathsDone||!s.lastMathsOk) return; const amount=s.lastMathsBonus||G.mathsBonus(); s.mathsExtraN=(s.mathsExtraN||0)+1; s.mathsExtra=amount; s.maths=MATHS.gen(G); s.mathsDone=false; s.lastMathsOk=null; G.save(); goDo('home',null,'mathsAns'); setTimeout(()=>{ const e=$('mathsAns'); if(e) e.focus(); },300); }
 function tabMaths(){ const s=G.state, st=s.stats; return `<div class="twoCol"><div>${mathsCard(false)}
   <div class="card"><h3>📊 Your maths stats</h3><div class="row"><span>Correct</span><b>${st.mathsRight} / ${st.mathsTotal} (${st.mathsTotal?Math.round(st.mathsRight/st.mathsTotal*100):0}%)</b></div><div class="row"><span>Current streak</span><b>🔥 ${st.streak}</b></div><div class="row"><span>Best streak</span><b>${st.bestStreak}</b></div></div>
   </div>
