@@ -1101,7 +1101,7 @@ const CAR_LIST = [
  ['Thunderstomp Monster Truck','truck',440000,'#e8302f',{rims:'black',decal:'claw'}],
  ['Apocalypse Titan Monster Truck (fully kitted)','truck',1000000,'#7a2be2',{mods:{finish:'pearl',rims:'gold',kit:'carbon',decal:'flames',glow:'#29d3ff',tint:'limo',gear:'full',gearcol:'chrome'}}],
  ['Ferrari 458','f458',250000,'#e8177f',{rims:'black'}],
- ['Red Comet Racer','mcq',500000,'#e3141b',{spoiler:'gt'}],
+ ['Lightning McQueen','mcq',500000,'#e3141b',{spoiler:'gt'}],
  ["Brian's Toyota Supra",'ffsupra',350000,'#ff6a10',{spoiler:'gt',rims:'chrome',kit:'street'}],
  ['Optimus Prime','optimus',800000,'#1a3fa6',{rims:'chrome'}],
  ['Tesla Cybertruck','cyber',150000,'#b9c0c7',{rims:'black'}],
@@ -2518,7 +2518,7 @@ function driverG(o,x,y,sc,P){ return o.driver? `<g transform="translate(${x} ${y
 function bodyBase(C){ const B=BODIES[C.body]; return (B&&B.base)||C.body; }
 /* livery & details for the movie / game cars (drawn over the body, inside its squash transform) */
 function sigCarArt(B,u,m){ let s=''; const CL=x=>`<g clip-path="url(#cl${u})">${x}</g>`;
-  if(B.mcq){ /* Red Comet Racer (original design): white & gold side swoosh, #27 roundel, coin sponsor, headlight eyes, smiley grille */
+  if(B.mcq){ /* Lightning McQueen (original design): white & gold side swoosh, #27 roundel, coin sponsor, headlight eyes, smiley grille */
     s+=CL(`<path d="M40 112 Q120 92 210 100 Q290 106 382 92 L384 102 Q292 118 208 110 Q124 104 44 122 Z" fill="#fff" stroke="#e0a800" stroke-width="2.4" stroke-linejoin="round"/><path d="M46 117 Q124 99 208 106 Q292 113 382 97" stroke="#ffc21a" stroke-width="2.6" fill="none"/>`);
     s+=`<circle cx="200" cy="96" r="16" fill="#fff" stroke="#111" stroke-width="2"/><text x="200" y="104" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="20" fill="#111">27</text>`;
     s+=`<text x="44" y="90" font-family="Arial Black,Arial" font-weight="900" font-size="8.5" fill="#fff" stroke="#7a0008" stroke-width=".6" paint-order="stroke">MONEY MOVES</text>`;
