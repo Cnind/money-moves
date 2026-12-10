@@ -93,6 +93,10 @@ tbody tr.idle td:first-child{box-shadow:inset 5px 0 0 #ff9a3c}
 tbody tr.idle td{color:#ffd9b0}
 .tag.idle{background:rgba(255,154,60,.22);border-color:#ff9a3c;color:#ffc58a;font-weight:600}
 .key{display:inline-block;width:12px;height:12px;border-radius:3px;background:#ff9a3c;vertical-align:-1px;margin-right:4px}
+/* cheating pop-up */
+.cheatRow{display:flex;gap:10px;align-items:flex-start;background:rgba(200,20,40,.25);border:1px solid rgba(255,60,80,.6);border-radius:12px;padding:10px 12px;cursor:pointer}
+.cheatRow .why{max-width:none;font-size:14px}
+.cheatRow input{width:20px;height:20px;accent-color:var(--red);margin-top:2px;flex:none}
 /* tutorial */
 .tut h2{margin:0 0 4px}
 .tut ol{margin:12px 0 4px;padding:0;list-style:none;display:grid;gap:10px;counter-reset:t}
@@ -281,12 +285,12 @@ async function unlock(){
   if(e){ $('err').textContent=e; $('code').select(); return; }
   CODE=code; $('code').value=''; $('err').textContent='';
   $('lock').classList.add('hidden'); $('res').classList.remove('hidden'); draw();
-  if(!tutSeen()) tutShow();
+  TUT_PENDING=!tutSeen(); if(!cheatCheck()) tutNext();
 }
 async function refresh(){
   if(!CODE) return lockPage(); const b=$('refreshBtn'); b.disabled=true; b.textContent='⏳ Loading…';
   const e=await fetchRows(CODE); b.disabled=false; b.textContent='🔄 Refresh';
-  if(e){ alertBox(e); return; } draw();
+  if(e){ alertBox(e); return; } draw(); cheatCheck();
 }
 function alertBox(m){ $('count').innerHTML='<span class="neg">⚠️ '+esc(m)+'</span>'; }
 function lockPage(){ podClose(); POD=null; CODE=null; ROWS=[]; SEL.clear(); closeAsk(); $('body').innerHTML=''; $('res').classList.add('hidden'); $('lock').classList.remove('hidden'); $('code').focus(); }
@@ -350,7 +354,9 @@ function pick(k){ if(POD) return podPick(k); if(SEL.has(k)) SEL.delete(k); else 
 function pickAll(on){ shown().forEach(x=>on?SEL.add(x.key):SEL.delete(x.key)); draw(); }
 function picked(){ return ROWS.filter(x=>SEL.has(x.key)); }
 function openAsk(html){ $('ovBox').innerHTML=html; $('ov').classList.remove('hidden'); }
-function closeAsk(){ $('ov').classList.add('hidden'); $('ovBox').innerHTML=''; $('ovBox').classList.remove('tutBox'); }
+function closeAsk(){ $('ov').classList.add('hidden'); $('ovBox').innerHTML=''; $('ovBox').classList.remove('tutBox');
+  if(CHEAT){ CHEAT=null; if(SEL.size){ SEL.clear(); draw(); } }
+  setTimeout(()=>{ if(CODE&&!cheatCheck()) tutNext(); },250); }
 document.addEventListener('keydown',e=>{
   if($('pod')){ if(e.key==='Escape') podClose(); else if([' ','Enter','ArrowRight','PageDown'].includes(e.key)&&!e.repeat){ e.preventDefault(); podNext(); } return; }
   if(e.key==='Escape'){ if(!$('ov').classList.contains('hidden')) closeAsk(); else if(POD){ POD=null; draw(); } } });
@@ -375,7 +381,7 @@ function removeGameAsk(){
     <div class="neg" style="margin:8px 0">This can't be undone.</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
       <button class="btn red" id="goRemove" onclick="doRemove('remove')">Yes, remove ${one?'this game':p.length+' games'}</button>
-      <button class="btn ghost" onclick="removeAsk()">⬅ Back</button></div>
+      <button class="btn ghost" onclick="${CHEAT?'cheatShow()':'removeAsk()'}">⬅ Back</button></div>
     <div id="askErr" class="neg" style="margin-top:10px;min-height:20px"></div>`);
 }
 async function doRemove(action){
@@ -393,6 +399,39 @@ async function doRemove(action){
   const msg=action==='remove'?`🚪 Removed ${s} from the game.`:action==='hide'?`🙈 ${s} ${n===1?'is':'are'} hidden from the scoreboard.`:`👁️ ${s} ${n===1?'is':'are'} back on the scoreboard.`;
   await refresh(); $('selBar').innerHTML=`<span class="pos">${msg}</span>`;
 }
+
+// ---------- ⚠️ pop-up when a student comes up as cheating ----------
+// Shows when the page is opened and, while it stays open, when a new check finds one (every minute).
+// Each student (and each new reason) pops up once on this computer; Cancel or Remove stops it popping up again.
+let CHEAT=null, TUT_PENDING=false;
+function cheatSig(x){ return x.key+'|'+(x.started||'')+'|'+[...x.why].sort().join(','); }
+function cheatSeen(){ try{ return JSON.parse(localStorage.getItem('mm_cheat_seen')||'[]'); }catch(e){ return []; } }
+function cheatMark(list){ try{ const s=cheatSeen(); list.forEach(x=>{ const k=cheatSig(x); if(!s.includes(k)) s.push(k); }); localStorage.setItem('mm_cheat_seen',JSON.stringify(s.slice(-400))); }catch(e){} }
+function busy(){ return !$('ov').classList.contains('hidden')||!!$('pod'); }
+function cheatCheck(){
+  if(!CODE||busy()) return false; const seen=cheatSeen();
+  const list=ROWS.filter(x=>x.flagN&&!seen.includes(cheatSig(x))); if(!list.length) return false;
+  CHEAT={list,keys:new Set(list.map(x=>x.key))}; cheatShow(); return true;
+}
+function cheatShow(){
+  if(!CHEAT) return; const L=CHEAT.list, one=L.length===1;
+  openAsk(`<h2>⚠️ ${one?'A student':L.length+' students'} may be cheating</h2>
+    <div class="mut" style="margin:6px 0 10px">${one?'This game':'These games'} did things the game doesn't allow. ${one?'It is':'They are'} shown in red in the results.</div>
+    <div style="display:grid;gap:8px;max-height:42vh;overflow:auto">${L.map(x=>`<label class="cheatRow">${one?'':`<input type="checkbox" ${CHEAT.keys.has(x.key)?'checked':''} onchange="cheatTick('${esc(x.key)}',this.checked)">`}<div><b>${esc(x.name)}</b> <span class="mut">· ${money(x.netWorth)}</span><span class="why">${esc(x.why.join(' · '))}</span></div></label>`).join('')}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+      <button class="btn red" id="cheatGo" onclick="cheatRemove()" ${CHEAT.keys.size?'':'disabled'}>🚪 Remove ${one?'student':'students'} from game</button>
+      <button class="btn ghost" onclick="cheatCancel()">Cancel</button></div>`);
+}
+function cheatTick(k,on){ if(on) CHEAT.keys.add(k); else CHEAT.keys.delete(k); const b=$('cheatGo'); if(b) b.disabled=!CHEAT.keys.size; }
+function cheatCancel(){ if(CHEAT) cheatMark(CHEAT.list); closeAsk(); }
+function cheatRemove(){ if(!CHEAT||!CHEAT.keys.size) return; cheatMark(CHEAT.list); SEL=new Set(CHEAT.keys); draw(); removeGameAsk(); }
+function tutNext(){ if(TUT_PENDING&&!busy()){ TUT_PENDING=false; tutShow(); } }
+async function cheatPoll(){
+  if(!CODE||document.hidden||busy()||POD||SEL.size) return;
+  const e=await fetchRows(CODE); if(e||!CODE) return; if(!busy()&&!POD&&!SEL.size) draw(); cheatCheck();
+}
+setInterval(cheatPoll,60*1000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) cheatPoll(); });
 
 // ---------- quick guide ----------
 function tutSeen(){ try{ return localStorage.getItem('mm_results_tut')==='1'; }catch(e){ return true; } }
