@@ -1897,8 +1897,8 @@ const TOY_CUST={
 /* extra options (PR: every vehicle gets at least 5 things to customise besides paint).
    flag:[poleX,bottomY,topY,width,dir] trail:[x,y,dx,dy,size,'spray'?] lights:[outline path,[red,green],[white]] guns/rockets:[x,y,scale,dir] */
 const _TX={
- 'Batmobile':{guns:[180,141,.4,1],rockets:[106,103,.36,1],add:['weapons']},
- 'Motorbike (sports)':{wing:[20,74,32,.65],trail:[14,156,-.15,-1,.8],add:['spoiler','trail']},
+ 'Batmobile':{wpArt:batWeapons,add:['weapons']},   /* big roof turret + rocket pods on the side (not over the windscreen) */
+ 'Motorbike (sports)':{bikeKit:1,kitOpts:[['Stock','none',0],['Belly Pan','street',5000],['Winglets + Belly Pan','aero',9000],['Full Carbon Race Kit','caero',20000]],trail:[14,156,-.15,-1,.8],add:['kit','trail']},   /* no spoiler on bikes (Chris): body kit instead */
  'Dirt bike':{flag:[36,90,46,18,-1],trail:[16,156,-.15,-1,.8],add:['flag','trail']},
  'Enduro dirt bike':{flag:[14,82,40,18,1],trail:[14,158,-.15,-1,.8],add:['flag','trail']},
  'Harley-Davidson':{flag:[24,104,56,18,-1],trail:[10,156,-.15,-1,.8],add:['flag','trail']},
@@ -1921,7 +1921,7 @@ function toyName(T,k){ return (T.names&&T.names[k])||CAR_MODS[k].name; }
 function toyOpts(T,k){ let o=CAR_MODS[k].opts;
   if(k==='paint') o=[['Stock colour','stock',0],...o.filter(x=>!SPECIAL_PAINT[x[1]])];
   if(k==='rims') o=[['Stock','stock',0],...o];
-  if(k==='decal') o=o.filter(x=>TOY_DEC.includes(x[1])); if(k==='spoiler') o=o.filter(x=>TOY_SPOIL.includes(x[1])); if(k==='kit') o=o.filter(x=>TOY_KIT.includes(x[1]));
+  if(k==='decal') o=o.filter(x=>TOY_DEC.includes(x[1])); if(k==='spoiler') o=o.filter(x=>TOY_SPOIL.includes(x[1])); if(k==='kit') o=T.kitOpts||o.filter(x=>TOY_KIT.includes(x[1]));
   if(k==='flame'&&T.flameDef) o=o.map(x=>x[1]===T.flameDef?[x[0],x[1],0]:x[1]==='orange'?[x[0],x[1],3000]:x);
   return o; }
 function toyPrice(T,k,v){ const o=toyOpts(T,k).find(x=>x[1]===v); return o?o[2]:0; }
@@ -1951,6 +1951,27 @@ function toyWing(W,type,P,u){ const [x,y,w,k]=W, wc='#151515'; let s='';
   s+=plate(y-h); if(type==='twin') s+=plate(y-h-7*k);
   const ep=type==='gt'?8:12; s+=`<path d="M${x-3} ${y-h-(type==='twin'?7*k:0)-t-2} L${x} ${y-h-(type==='twin'?7*k:0)-t-2} L${x} ${y-h+ep*k*.5} L${x-3} ${y-h+ep*k*.5} Z" fill="${type==='gt'?wc:(P==='stock'?'#e8302f':P)}" stroke="#000" stroke-width=".6"/>`;
   return s; }
+/* sports bike body kit: belly pan / + fairing winglets (canards) / + carbon tank, tail and belly pan */
+function bikeKit(type,u,P){ const cb=type==='caero', fill=cb?`url(#${u}bk)`:shade(P,-.35); let s=cb?`<defs><pattern id="${u}bk" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#1c1d20"/><path d="M0 0 L2 2 M2 2 L4 0 M0 4 L2 2 M2 2 L4 4" stroke="#43464d" stroke-width=".9"/></pattern><linearGradient id="${u}bs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`:'';
+  if(cb){ s+=`<path d="M99 97 Q103 81 118 79 L134 80.5 L137.5 87 L102 99.5 Z" fill="url(#${u}bk)" stroke="#000" stroke-width=".8"/><path d="M104 92 Q108 84 118 82.5 L130 83.5" stroke="url(#${u}bs)" stroke-width="3" fill="none"/>`;
+    s+=`<path d="M22 81 L44 89 L60 99.5 L61.5 103.5 L42 101 L23 90 Z" fill="url(#${u}bk)" stroke="#000" stroke-width=".8"/><path d="M26 84 L46 92" stroke="#fff" stroke-width="1.2" opacity=".35"/>`;
+    s+=`<path d="M117 111 L124 99 L141 95 L136 112 Z" fill="url(#${u}bk)" stroke="#000" stroke-width=".7"/>`; }
+  s+=`<path d="M99 146 L139 142 Q142 146 138 150.5 L124 155 Q110 157 101 153 Z" fill="${fill}" stroke="#000" stroke-width=".9"/><path d="M104 149 L136 145.6" stroke="${cb?'#e8302f':'#fff'}" stroke-width="1" opacity="${cb?.9:.35}"/>`;
+  if(type!=='street'){ const wc=cb?`url(#${u}bk)`:'#141414', ec=cb?'#e8302f':shade(P,-.1), blade=(y)=>`<path d="M150 ${y+3} Q160 ${y-1.5} 170 ${y-1} L171 ${y+1.8} Q160 ${y+1.5} 151 ${y+5.5} Z" fill="${wc}" stroke="#000" stroke-width=".8"/><path d="M152 ${y+3.2} Q160 ${y} 169 ${y}" stroke="${cb?'#e8302f':'#9aa0a8'}" stroke-width=".9" fill="none"/>`;
+    s+=`<path d="M151 98 L171 95 L172 108 L152 109 Z" fill="#000" opacity=".22"/>${blade(95.5)}${blade(102.5)}<path d="M168.5 93.2 L173.5 92.6 L174.5 106 L169.5 106.4 Z" fill="${ec}" stroke="#000" stroke-width=".7"/><path d="M149.5 97 L153 96.5 L153.5 109 L150 109.4 Z" fill="${wc}" stroke="#000" stroke-width=".6"/>`; }
+  return s; }
+/* Batmobile weapons: a big gun turret on the rear deck (barrels above the roof, clear of the windscreen) and rocket pods on the side between the wheels */
+function batWeapons(w,u){ let s='';
+  if(w!=='guns'){ s+=`<path d="M86 141 L92 134 L126 133 L130 140 Z" fill="#2b2d31" stroke="#000" stroke-width=".8"/>`;
+    s+=`<rect x="80" y="124" width="50" height="17" rx="4" fill="#3c4047" stroke="#000" stroke-width="1.2"/><path d="M83 126.5 L127 126.5" stroke="#6a7079" stroke-width="1.4"/>`;
+    [128.5,133,137.5].forEach(y=>{ s+=`<path d="M129 ${y} L141 ${y}" stroke="#e8eaed" stroke-width="3.6" stroke-linecap="round"/><path d="M139 ${y} L145 ${y}" stroke="#d7262e" stroke-width="3.6" stroke-linecap="round"/><path d="M130 ${y-1.4} l-3 -2.2 M130 ${y+1.4} l-3 2.2" stroke="#555" stroke-width="1"/>`; });
+    s+=`<path d="M86 137 L124 137" stroke="#ffd400" stroke-width="1.6" stroke-dasharray="4 3"/>`; }
+  if(w!=='rockets'){
+    s+=`<rect x="58" y="90.5" width="44" height="3.8" rx="1.6" fill="#16171a" stroke="#000" stroke-width=".7"/><rect x="58" y="96" width="44" height="3.8" rx="1.6" fill="#16171a" stroke="#000" stroke-width=".7"/><rect x="99" y="89.6" width="7" height="5.6" rx="1" fill="#2e3136" stroke="#000" stroke-width=".7"/><rect x="99" y="95.1" width="7" height="5.6" rx="1" fill="#2e3136" stroke="#000" stroke-width=".7"/>`;
+    s+=`<circle cx="110" cy="92.4" r="3.4" fill="#ffd23f" opacity=".85" class="glow"/><circle cx="110" cy="97.9" r="3.4" fill="#ffb02e" opacity=".85" class="glow"/>`;
+    s+=`<path d="M24 108 L28 101 L62 101 L66 108 Z" fill="#2b2d31" stroke="#000" stroke-width="1"/><path d="M28 102 Q30 86 44 84 L54 84 Q66 86 67 101 Z" fill="#555a63" stroke="#000" stroke-width="1.3"/><path d="M33 96 Q36 88 45 87 L54 87" stroke="#9aa1ab" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+    s+=`<rect x="46" y="91" width="13" height="5" rx="1.5" fill="#1b1c1f"/><circle cx="51" cy="93.5" r="1.6" fill="#ff2a2a" class="glow"/><path d="M30 104.5 L60 104.5" stroke="#ffd400" stroke-width="1.8" stroke-dasharray="3.5 2.5"/><path d="M40 84 L38 76 M38 76 L44 75" stroke="#2b2d31" stroke-width="1.6" stroke-linecap="round"/>`; }
+  return s; }
 function toyDress(T,s,u,m){ m=m||{}; const map=[];
   if(m.paint&&m.paint!=='stock'&&T.paint) for(const [h,a] of T.paint) map.push([h,a?shade(m.paint,a):m.paint]);
   const fd=T.flameDef||'orange', fl=m.flame&&m.flame!==fd&&FLAME_COL[m.flame];
@@ -1961,11 +1982,13 @@ function toyDress(T,s,u,m){ m=m||{}; const map=[];
   if(m.glow&&m.glow!=='none'&&T.glow){ const [x,y,rx,ry]=T.glow; under=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry*1.8}" fill="${m.glow}" opacity=".7" filter="url(#blur6)"/><ellipse cx="${x}" cy="${y}" rx="${rx*.8}" ry="${ry*.6}" fill="${m.glow}" opacity=".85"/>`; }
   if(m.trail&&m.trail!=='none'&&T.trail) under+=trailArt(T.trail,m.trail,u);
   if(m.flag&&m.flag!=='none'&&T.flag) under+=flagArt(m.flag,...T.flag);
-  if(m.weapons&&m.weapons!=='none'){ const sc=(A,f)=>A?`<g transform="translate(${A[0]} ${A[1]}) scale(${A[2]}) translate(${-A[0]} ${-A[1]})">${f(A[0],A[1],A[3])}</g>`:''; if(m.weapons!=='guns') over+=sc(T.rockets,airRockets); if(m.weapons!=='rockets') over+=sc(T.guns,airGuns); }
+  if(m.weapons&&m.weapons!=='none'&&T.wpArt) over+=T.wpArt(m.weapons,u);
+  else if(m.weapons&&m.weapons!=='none'){ const sc=(A,f)=>A?`<g transform="translate(${A[0]} ${A[1]}) scale(${A[2]}) translate(${-A[0]} ${-A[1]})">${f(A[0],A[1],A[3])}</g>`:''; if(m.weapons!=='guns') over+=sc(T.rockets,airRockets); if(m.weapons!=='rockets') over+=sc(T.guns,airGuns); }
   if(m.lights&&m.lights!=='none'&&T.lights) over+=airLights(m.lights,...T.lights,u);
   if(m.laser&&m.laser!=='none'&&T.lasers){ const [dx,dy]=T.laserDir; over+=T.lasers.map(([x,y])=>`<path d="M${x-dx*10} ${y-dy*10} l${dx*10} ${dy*10}" stroke="${m.laser}" stroke-width="2.4" class="glow"/>`+[6,26].map(o=>`<path d="M${x+dx*o} ${y+dy*o} l${dx*14} ${dy*14}" stroke="${m.laser}" stroke-width="5" opacity=".6" filter="url(#blur2)" stroke-linecap="round"/><path d="M${x+dx*o} ${y+dy*o} l${dx*14} ${dy*14}" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`).join('')).join(''); }
   if(m.rims&&m.rims!=='stock'&&T.wheels) over+=T.wheels.map(([x,y,tr,rr])=>(tr?`<circle cx="${x}" cy="${y}" r="${tr}" fill="#111"/><circle cx="${x}" cy="${y}" r="${tr-1}" fill="none" stroke="#2a2a2a" stroke-width="1" stroke-dasharray="1.5 1.5"/>`:'')+rimFace(x,y,rr,m.rims)).join('');
-  if(m.kit&&m.kit!=='none'&&T.kit) over+=toyKit(T.kit,m.kit,u,m.paint&&m.paint!=='stock'?m.paint:T.def);
+  if(m.kit&&m.kit!=='none'&&T.bikeKit) over+=bikeKit(m.kit,u,m.paint&&m.paint!=='stock'?m.paint:T.def);
+  else if(m.kit&&m.kit!=='none'&&T.kit) over+=toyKit(T.kit,m.kit,u,m.paint&&m.paint!=='stock'?m.paint:T.def);
   if(m.decal&&m.decal!=='none'&&T.decal) over+=toyDecal(T.decal,m.decal,u,m.paint);
   if(m.spoiler&&m.spoiler!=='none'&&T.wing) over+=toyWing(T.wing,m.spoiler,m.paint||'stock',u);
   if(fl&&T.engines) over+=T.engines.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r*.75}" fill="${fl[0]}" opacity=".55" filter="url(#blur6)"/><circle cx="${x}" cy="${y}" r="${r*.42}" fill="${fl[0]}" class="glow"/><circle cx="${x}" cy="${y}" r="${r*.18}" fill="${fl[1]}"/>`).join('');
@@ -4129,7 +4152,7 @@ const G = {
   saveLocal(){ if(this.state&&this.state.test) return; fairSeal(this.state); try{ localStorage.setItem(this.key(this.state.name), JSON.stringify(this.state)); }catch(e){ console.warn('save failed',e); } },
   exists(name){ try{ return !!localStorage.getItem(this.key(name)); }catch(e){ return false; } },
   load(name){ try{ const t=localStorage.getItem(this.key(name)); if(!t) return false; this.state=JSON.parse(t); fairCheckLoaded(this.state); this.migrate(); return true; }catch(e){ return false; } },
-  migrate(){ const s=this.state; s.seen=s.seen||{}; if(s.mcapFrom==null) s.mcapFrom=s.month||0; s.stats=Object.assign({earned:0,tax:0,divs:0,interest:0,autoInv:0,mathsRight:0,mathsTotal:0,streak:0,bestStreak:0,realised:0,spent:0},s.stats||{}); ASSETS.forEach(a=>{ if(s.prices[a.id]==null){ s.prices[a.id]=a.start; s.hist[a.id]=[a.start]; } }); if(!s.maths) s.maths=MATHS.gen(this); if(s.avatar.hair==='shag') s.avatar.hair='boywavy'; if((s.stuff||[]).includes('toys_16')){ const F=CAR_LIST.find(c=>c.body==='f458'); s.stuff=s.stuff.filter(x=>x!=='toys_16'); if(s.display.held==='toys_16') s.display.held=null; if(s.display.toy==='toys_16') s.display.toy=null; if(F&&!s.cars.some(c=>c.id===F.id)) s.cars.push({uid:uid(),id:F.id,color:F.color,mods:{},rust:false,value:Math.round(F.price*0.25)}); }   /* the Pink convertible moved from weekend vehicles to Cars as the Ferrari 458 (value starts at the usual 25% floor so net worth doesn't jump) */ s.cars=s.cars.filter(c=>CAR[c.id]); s.cars.forEach(c=>{ if(CAR[c.id].body==='zento'&&c.color==='#1d3f8f') c.color=CAR[c.id].color; });   /* Zentorno changed from blue to grey */ s.houses=s.houses.filter(h=>HOUSE[h.id]); if(s.display.car&&!s.cars.some(c=>c.uid===s.display.car)) s.display.car=null; if(s.display.home&&!s.houses.some(h=>h.uid===s.display.home)) s.display.home=null; },
+  migrate(){ const s=this.state; s.seen=s.seen||{}; if(s.mcapFrom==null) s.mcapFrom=s.month||0; s.stats=Object.assign({earned:0,tax:0,divs:0,interest:0,autoInv:0,mathsRight:0,mathsTotal:0,streak:0,bestStreak:0,realised:0,spent:0},s.stats||{}); ASSETS.forEach(a=>{ if(s.prices[a.id]==null){ s.prices[a.id]=a.start; s.hist[a.id]=[a.start]; } }); if(!s.maths) s.maths=MATHS.gen(this); if(s.avatar.hair==='shag') s.avatar.hair='boywavy'; if((s.stuff||[]).includes('toys_16')){ const F=CAR_LIST.find(c=>c.body==='f458'); s.stuff=s.stuff.filter(x=>x!=='toys_16'); if(s.display.held==='toys_16') s.display.held=null; if(s.display.toy==='toys_16') s.display.toy=null; if(F&&!s.cars.some(c=>c.id===F.id)) s.cars.push({uid:uid(),id:F.id,color:F.color,mods:{},rust:false,value:Math.round(F.price*0.25)}); }   /* the Pink convertible moved from weekend vehicles to Cars as the Ferrari 458 (value starts at the usual 25% floor so net worth doesn't jump) */ Object.entries(s.toyMods||{}).forEach(([id,t])=>{ if(!t||!STUFF[id]||STUFF[id].name!=='Motorbike (sports)') return; t.mods=t.mods||{}; t.owned=t.owned||{}; const sp=t.mods.spoiler, had=(t.owned.spoiler||[]).some(v=>v!=='none'); if((sp&&sp!=='none')||had){ if(!t.mods.kit||t.mods.kit==='none') t.mods.kit='aero'; const ok=t.owned.kit=t.owned.kit||[]; ['none','aero'].forEach(v=>{ if(!ok.includes(v)) ok.push(v); }); } delete t.mods.spoiler; delete t.owned.spoiler; });   /* bikes lost the spoiler: anyone who bought one gets the Winglets + Belly Pan kit instead */ s.cars=s.cars.filter(c=>CAR[c.id]); s.cars.forEach(c=>{ if(CAR[c.id].body==='zento'&&c.color==='#1d3f8f') c.color=CAR[c.id].color; });   /* Zentorno changed from blue to grey */ s.houses=s.houses.filter(h=>HOUSE[h.id]); if(s.display.car&&!s.cars.some(c=>c.uid===s.display.car)) s.display.car=null; if(s.display.home&&!s.houses.some(h=>h.uid===s.display.home)) s.display.home=null; },
   exportSave(){ fairSeal(this.state); const blob=new Blob([JSON.stringify(this.state)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`${this.state.name.replace(/[^a-z0-9]/gi,'_')}_MoneyMoves_save.json`; document.body.appendChild(a); a.click(); a.remove(); },
 };
 
