@@ -86,6 +86,92 @@ tr.hid td{opacity:.55} tr.hid.sel td{opacity:1}
 .choice{display:block;width:100%;text-align:left;margin-top:10px;padding:12px 16px;font-size:17px}
 .choice small{display:block;font-weight:400;font-size:14px;margin-top:3px;opacity:.9}
 .btn.red small,.btn.green small{color:inherit}
+/* students who haven't played for 2 weeks */
+tbody tr.idle{background:rgba(255,154,60,.17)}
+tbody tr.idle:hover{background:rgba(255,154,60,.26)}
+tbody tr.idle td:first-child{box-shadow:inset 5px 0 0 #ff9a3c}
+tbody tr.idle td{color:#ffd9b0}
+.tag.idle{background:rgba(255,154,60,.22);border-color:#ff9a3c;color:#ffc58a;font-weight:600}
+.key{display:inline-block;width:12px;height:12px;border-radius:3px;background:#ff9a3c;vertical-align:-1px;margin-right:4px}
+/* tutorial */
+.tut h2{margin:0 0 4px}
+.tut ol{margin:12px 0 4px;padding:0;list-style:none;display:grid;gap:10px;counter-reset:t}
+.tut li{counter-increment:t;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:16px;line-height:1.35}
+.tut li::before{content:counter(t);width:30px;height:30px;border-radius:50%;background:var(--gold);color:#3a2a00;font-weight:700;display:flex;align-items:center;justify-content:center}
+.tut b{color:#fff}
+.tut .not{color:#ff8da0;font-weight:700}
+.ov .box.tutBox{width:min(640px,96vw)}
+/* podium: picking the top 3 */
+.btn.gold{background:linear-gradient(180deg,#ffe066,#f2b705);color:#3a2a00;box-shadow:0 4px 0 #9a7300}
+.btn.gold:active{box-shadow:0 1px 0 #9a7300}
+.btn.pulseGo{animation:goPulse 1s ease-in-out infinite}
+@keyframes goPulse{0%,100%{transform:scale(1);box-shadow:0 4px 0 #0c7a40,0 0 0 0 rgba(76,240,154,.7)}50%{transform:scale(1.08);box-shadow:0 4px 0 #0c7a40,0 0 0 12px rgba(76,240,154,0)}}
+tbody tr.pk1,tbody tr.pk2,tbody tr.pk3{background:rgba(255,210,63,.16)}
+tbody tr.pk1 td:first-child{box-shadow:inset 5px 0 0 #ffd23f} tbody tr.pk2 td:first-child{box-shadow:inset 5px 0 0 #d7dde8} tbody tr.pk3 td:first-child{box-shadow:inset 5px 0 0 #e09a5a}
+.medal{font-size:22px;line-height:1}
+#podBar{color:var(--gold);font-weight:600}
+/* podium show */
+#pod{position:fixed;inset:0;z-index:80;overflow:hidden;background:radial-gradient(60vw 50vh at 50% 30%,#4a2a9a 0%,transparent 70%),linear-gradient(180deg,#0b0a24,#1d0f45 60%,#2a1150);--z:.55}
+#pod .world{position:absolute;left:0;top:0;width:calc(100vw / var(--z));height:calc(100vh / var(--z));transform-origin:0 0;transform:translateX(calc((100vw - 100vw / var(--z)) / 2));transition:transform 2.8s cubic-bezier(.65,0,.25,1)}
+#pod.zoomed .world{transform:scale(var(--z))}
+#pod .stage{position:absolute;left:calc((100vw / var(--z) - 100vw) / 2);top:0;width:100vw;height:100vh}
+#pod .beam{position:absolute;top:-10vh;width:30vw;height:100vh;background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 80%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);opacity:.0;transition:opacity .8s}
+#pod .beam.on{opacity:1}
+#pod .floor{position:absolute;left:-40vw;right:-40vw;bottom:0;height:10vh;background:linear-gradient(180deg,#2c1a66,#160b38)}
+#pod .title{position:absolute;top:3vh;left:0;right:0;text-align:center;font-size:5.4vh;font-weight:700;letter-spacing:2px;background:linear-gradient(90deg,var(--gold),#ff8a3d,var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;transition:opacity .6s}
+#pod .title.off{opacity:0}
+#pod .spot{position:absolute;bottom:10vh;width:21vw}
+#pod .spot.p1{left:39.5vw} #pod .spot.p2{left:17.5vw} #pod .spot.p3{left:61.5vw}
+#pod .block{position:relative;border-radius:14px 14px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:1.6vh;box-shadow:inset 0 -2vh 3vh rgba(0,0,0,.25),0 0 0 2px rgba(255,255,255,.15) inset}
+#pod .p1 .block{height:26vh;background:linear-gradient(180deg,#ffe36b,#e5a800)} #pod .p2 .block{height:18vh;background:linear-gradient(180deg,#f2f5fa,#a9b3c4)} #pod .p3 .block{height:12vh;background:linear-gradient(180deg,#f3b47a,#b86a2c)}
+#pod .block .num{font-size:9vh;font-weight:700;line-height:1;color:rgba(0,0,0,.28)} #pod .p3 .block .num{font-size:7vh}
+#pod .plate{position:absolute;left:50%;bottom:calc(100% + 42vh);transform:translateX(-50%) scale(.6);opacity:0;white-space:nowrap;text-align:center;transition:all .5s cubic-bezier(.3,1.6,.5,1)}
+#pod .plate.on{opacity:1;transform:translateX(-50%) scale(1)}
+#pod .plate b{display:block;font-size:4.2vh;text-shadow:0 3px 0 rgba(0,0,0,.4)} #pod .plate span{font-size:2.6vh;color:var(--gold);font-weight:600}
+#pod .p1 .plate{bottom:calc(100% + 50vh)} #pod .p1 .plate b{font-size:5.4vh;color:var(--gold)}
+#pod .av{position:absolute;left:50%;bottom:100%;height:40vh;width:30vh;margin-left:-15vh;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+#pod .p1 .av{height:44vh;width:34vh;margin-left:-17vh}
+#pod .av .body{height:100%;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 100%}
+#pod .av svg{height:100%;width:auto;overflow:visible}
+#pod .av .emo{font-size:20vh;line-height:1}
+#pod .av.walkR{animation:walkR 2.4s cubic-bezier(.35,.1,.3,1) forwards} #pod .av.walkL{animation:walkL 2.4s cubic-bezier(.35,.1,.3,1) forwards}
+#pod .av.walkR .body,#pod .av.walkL .body{animation:step .3s ease-in-out infinite}
+@keyframes walkR{0%{transform:translate(55vw,var(--bh))}68%{transform:translate(4vw,var(--bh))}84%{transform:translate(1vw,calc(var(--bh) * .2 - 7vh))}100%{transform:translate(0,0)}}
+@keyframes walkL{0%{transform:translate(-55vw,var(--bh))}68%{transform:translate(-4vw,var(--bh))}84%{transform:translate(-1vw,calc(var(--bh) * .2 - 7vh))}100%{transform:translate(0,0)}}
+@keyframes step{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-1.4vh) rotate(2deg)}}
+#pod .av.leap{animation:leap 1.5s cubic-bezier(.3,.7,.4,1) forwards}
+@keyframes leap{0%{transform:translateY(70vh) scale(.8)}12%{transform:translateY(64vh) scale(1.05,.85)}55%{transform:translateY(-22vh) scale(.95,1.08) rotate(-6deg)}80%{transform:translateY(0) scale(1.12,.86)}90%{transform:translateY(-3vh) scale(.97,1.04)}100%{transform:translateY(0) scale(1)}}
+#pod .av.idle .body{animation:breathe 3.4s ease-in-out infinite}
+#pod .p3 .av.idle .body{animation-delay:-1.3s;animation-duration:3.9s}
+@keyframes breathe{0%,100%{transform:scale(1,1) rotate(0)}25%{transform:scale(1.012,.992) rotate(.9deg)}50%{transform:scale(.996,1.016) rotate(0)}75%{transform:scale(1.01,.995) rotate(-.9deg)}}
+#pod .av.party .body{animation:party .9s ease-in-out infinite}
+@keyframes party{0%,100%{transform:translateY(0) scale(1)}15%{transform:translateY(0) scale(1.06,.92)}45%{transform:translateY(-4vh) scale(.96,1.05) rotate(-3deg)}75%{transform:translateY(0) scale(1.04,.95) rotate(2deg)}}
+#pod .side{position:absolute;opacity:0;transition:opacity 1.2s 1.6s;padding:3vh 2.4vw;display:flex;flex-direction:column;gap:2vh}
+#pod.zoomed .side{opacity:1}
+#pod .side.c2{left:0;top:16vh;width:calc((100vw / var(--z) - 100vw) / 2);height:calc(100vh / var(--z) - 16vh)}
+#pod .side.c3{right:0;top:16vh;width:calc((100vw / var(--z) - 100vw) / 2);height:calc(100vh / var(--z) - 16vh)}
+#pod .side.c1{left:calc((100vw / var(--z) - 100vw) / 2);top:100vh;width:100vw;height:calc(100vh / var(--z) - 100vh);flex-direction:row;padding:2vh 2vw 4vh}
+#pod .side h3{margin:0;font-size:4.6vh;display:flex;align-items:center;gap:1vw}
+#pod .side h3 small{font-size:3vh;color:var(--gold);font-weight:600;margin-left:auto}
+#pod .scene{border-radius:2vh;overflow:hidden;background:#000;border:3px solid rgba(255,255,255,.25);aspect-ratio:1000/540;flex:none;box-shadow:0 2vh 5vh rgba(0,0,0,.5)}
+#pod .scene svg{width:100%;height:100%;display:block} #pod .sceneEditTag{display:none}
+#pod .c1 .scene{width:52%;align-self:flex-start;border-color:var(--gold)}
+#pod .c1 .col{flex:1;display:flex;flex-direction:column;gap:2vh;min-width:0}
+#pod .items{display:grid;grid-template-columns:repeat(2,1fr);gap:1.4vh;overflow:hidden}
+#pod .c1 .items{grid-template-columns:repeat(3,1fr)}
+#pod .it{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:1.6vh;padding:1vh;text-align:center;font-size:2.4vh;line-height:1.15}
+#pod .it .art{height:11vh;display:flex;align-items:center;justify-content:center;font-size:8vh;overflow:hidden}
+#pod .it .art svg{max-height:100%;max-width:100%;width:auto;height:100%}
+#pod .none{font-size:3vh;color:var(--mut)}
+#pod canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#pod .next{position:absolute;right:2.4vw;bottom:3vh;font-size:3.4vh;padding:1.6vh 3.4vw;border-radius:2vh;z-index:3}
+#pod .next.winner{animation:goPulse 1s ease-in-out infinite}
+#pod .close{position:absolute;right:1.6vw;top:2vh;z-index:3;font-size:15px;padding:8px 14px}
+#pod .again{position:absolute;right:2.4vw;bottom:3vh;z-index:3;font-size:15px;padding:8px 14px}
+#pod .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2}
+#pod .msg .box{background:#2a1a55;width:min(560px,92vw)}
+@media(prefers-reduced-motion:reduce){#pod .world{transition-duration:.01s}}
+@media print{#pod{display:none}}
 @media(max-width:600px){.top .logo{display:none}.top h1{font-size:22px}}
 @media print{body{background:#fff;color:#000}.btns,.filters,.note,.tick{display:none}tbody tr.sel{animation:none;background:none;box-shadow:none}.wrap,.tile{border-color:#ccc;background:none}th{background:#eee;color:#000}.nw{color:#000}.logo{display:none}}
 </style>
@@ -112,10 +198,12 @@ tr.hid td{opacity:.55} tr.hid.sel td{opacity:1}
     <h1>📊 Class results</h1>
     <div class="btns">
       <button class="btn ghost" id="refreshBtn" onclick="refresh()">🔄 Refresh</button>
+      <button class="btn gold" id="podBtn" onclick="podBtn()" title="Pick the top 3 students and show them on a podium">🏆 Podium</button>
       <button class="btn red" id="removeBtn" onclick="removeAsk()" title="Click one or more students first">🗑️ Remove</button>
       <a class="btn ghost" href="./" style="text-decoration:none;color:inherit;display:inline-block" title="Back to the game's home screen">🏠 Home</a>
       <button class="btn ghost" onclick="downloadCSV()">⬇️ Download spreadsheet</button>
       <button class="btn ghost" onclick="window.print()">🖨️ Print</button>
+      <button class="btn ghost" onclick="tutShow()" title="A quick guide to this page">❓ How to use</button>
       <button class="btn ghost" onclick="lockPage()">🔒 Lock</button>
     </div>
   </div>
@@ -132,12 +220,13 @@ tr.hid td{opacity:.55} tr.hid.sel td{opacity:1}
     <label class="chk hidden" id="hidWrap" title="Students you removed from the scoreboard"><input type="checkbox" id="showHid" onchange="draw()"> <span id="hidTxt"></span></label>
     <span class="mut" id="count"></span>
     <span id="selBar"></span>
+    <span id="podBar"></span>
   </div>
   <div class="wrap"><table>
     <thead><tr id="head"></tr></thead>
     <tbody id="body"></tbody>
   </table></div>
-  <div class="note mut">Only games saved online are shown (students who picked an avatar name and 2-digit code). Net worth is from each student's last save. Click a column heading to sort. Click a student to select them for 🗑️ Remove. Updated <span id="stamp"></span>.</div>
+  <div class="note mut">Only games saved online are shown (students who picked an avatar name and 2-digit code). Net worth is from each student's last save. Click a column heading to sort. Click a student to select them for 🗑️ Remove. <span class="key"></span><b style="color:#ffc58a">Orange</b> = hasn't played for 2 weeks or more (a good one to remove from the scoreboard). Updated <span id="stamp"></span>.</div>
 </div>
 
 <div id="ov" class="ov hidden" onclick="if(event.target===this)closeAsk()"><div class="box" id="ovBox"></div></div>
@@ -192,6 +281,7 @@ async function unlock(){
   if(e){ $('err').textContent=e; $('code').select(); return; }
   CODE=code; $('code').value=''; $('err').textContent='';
   $('lock').classList.add('hidden'); $('res').classList.remove('hidden'); draw();
+  if(!tutSeen()) tutShow();
 }
 async function refresh(){
   if(!CODE) return lockPage(); const b=$('refreshBtn'); b.disabled=true; b.textContent='⏳ Loading…';
@@ -199,14 +289,14 @@ async function refresh(){
   if(e){ alertBox(e); return; } draw();
 }
 function alertBox(m){ $('count').innerHTML='<span class="neg">⚠️ '+esc(m)+'</span>'; }
-function lockPage(){ CODE=null; ROWS=[]; SEL.clear(); closeAsk(); $('body').innerHTML=''; $('res').classList.add('hidden'); $('lock').classList.remove('hidden'); $('code').focus(); }
+function lockPage(){ podClose(); POD=null; CODE=null; ROWS=[]; SEL.clear(); closeAsk(); $('body').innerHTML=''; $('res').classList.add('hidden'); $('lock').classList.remove('hidden'); $('code').focus(); }
 // lock again after 30 minutes with nothing pressed, in case the computer is left open
 let idleT; function idle(){ clearTimeout(idleT); idleT=setTimeout(()=>{ if(CODE) lockPage(); },30*60*1000); }
 ['click','keydown','mousemove','touchstart'].forEach(ev=>document.addEventListener(ev,idle,{passive:true})); idle();
 
 const COLS=[
   {k:'rank',l:'#',cls:'rank',nosort:true},
-  {k:'nameKey',l:'Student',f:x=>`<b>${esc(x.name)}</b>${x.hidden?'<span class="tag">🙈 hidden</span>':''}${x.flagN?`<span class="tag warn" title="${esc(x.why.join(' · '))}">⚠️ Check</span><span class="why">${esc(x.why.join(' · '))}</span>`:''}`},
+  {k:'nameKey',l:'Student',f:x=>`<b>${esc(x.name)}</b>${x.hidden?'<span class="tag">🙈 hidden</span>':''}${x.flagN?`<span class="tag warn" title="${esc(x.why.join(' · '))}">⚠️ Check</span><span class="why">${esc(x.why.join(' · '))}</span>`:''}${isIdle(x)&&!x.flagN?'<span class="tag idle" title="Hasn\'t played for 2 weeks or more">💤 2+ weeks</span>':''}`},
   {k:'netWorth',l:'Net worth',cls:'num',f:x=>`<span class="nw">${money(x.netWorth)}</span>`},
   {k:'levelN',l:'Level',f:x=>`⭐ ${x.levelN} ${LEVEL_NAMES[x.levelN-1]||''}`},
   {k:'months',l:'Months played',cls:'num',f:x=>x.months==null?'–':x.months},
@@ -216,6 +306,8 @@ const COLS=[
   {k:'careerTxt',l:'Career',f:x=>esc(x.careerTxt)},
   {k:'lastPlayed',l:'Last played',f:x=>when(x.lastPlayed)},
 ];
+const IDLE_DAYS=14;
+function isIdle(x){ return !!x.lastPlayed && Date.now()-x.lastPlayed>=IDLE_DAYS*864e5; }
 function when(ms){ if(!ms) return '–'; const d=new Date(ms), now=new Date(); const t=d.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});
   if(d.toDateString()===now.toDateString()) return 'Today '+t; const y=new Date(now); y.setDate(y.getDate()-1); if(d.toDateString()===y.toDateString()) return 'Yesterday '+t;
   return d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',year:d.getFullYear()===now.getFullYear()?undefined:'numeric'}); }
@@ -235,11 +327,13 @@ function draw(){
   $('head').innerHTML=(picking?`<th class="tick" title="Select every student shown"><input type="checkbox" ${allOn?'checked':''} onclick="event.stopPropagation();pickAll(this.checked)"></th>`:'')
     +COLS.map(c=>`<th class="${c.cls||''} ${SORT.k===c.k?'on':''}" ${c.nosort?'':`onclick="sortBy('${c.k}')"`}>${c.l}${SORT.k===c.k?(SORT.dir<0?' ▼':' ▲'):''}</th>`).join('');
   $('body').innerHTML=list.length?list.map((x,i)=>{ const on=SEL.has(x.key);
-      return `<tr class="${on?'sel':''} ${x.hidden?'hid':''} ${x.flagN?'cheat':''}" data-k="${esc(x.key)}" onclick="pick(this.dataset.k)">${picking?`<td class="tick"><input type="checkbox" ${on?'checked':''} aria-label="Select ${esc(x.name)}" onclick="event.stopPropagation();pick(this.closest('tr').dataset.k)"></td>`:''}${COLS.map(c=>`<td class="${c.cls||''}">${c.k==='rank'?i+1:c.f(x)}</td>`).join('')}</tr>`; }).join('')
+      const pk=POD?POD.indexOf(x.key)+1:0;
+      return `<tr class="${on?'sel':''} ${x.hidden?'hid':''} ${x.flagN?'cheat':isIdle(x)?'idle':''} ${pk?'pk'+pk:''}" data-k="${esc(x.key)}" onclick="pick(this.dataset.k)">${picking?`<td class="tick"><input type="checkbox" ${on?'checked':''} aria-label="Select ${esc(x.name)}" onclick="event.stopPropagation();pick(this.closest('tr').dataset.k)"></td>`:''}${COLS.map(c=>`<td class="${c.cls||''}">${c.k==='rank'?(pk?`<span class="medal" title="${PLACE[pk-1]} place">${MEDAL[pk-1]}</span>`:i+1):c.f(x)}</td>`).join('')}</tr>`; }).join('')
     :`<tr><td class="empty mut" colspan="${COLS.length+(picking?1:0)}">${ROWS.length?'No students match. Try a different name or time.':'No games have been saved online yet.'}</td></tr>`;
   const vis=ROWS.filter(x=>!x.hidden).length, nh=ROWS.length-vis, total=$('showHid').checked?ROWS.length:vis;
   $('count').textContent=list.length===total?`${total} student${total===1?'':'s'}`:`Showing ${list.length} of ${total} students`;
   $('hidWrap').classList.toggle('hidden',!nh); $('hidTxt').textContent=`Show hidden students (${nh})`; if(!nh) $('showHid').checked=false;
+  podDraw();
   { const nf=ROWS.filter(x=>x.flagN&&($('showHid').checked||!x.hidden)).length; $('flagWrap').classList.toggle('hidden',!nf); $('flagTxt').textContent=`Only show ⚠️ games to check (${nf})`; if(!nf) $('onlyFlag').checked=false; }
   $('selBar').innerHTML=picking?`${SEL.size} selected · <a href="#" class="back" onclick="SEL.clear();draw();return false">clear</a>`:'';
   const nws=list.map(x=>x.netWorth).filter(v=>v!=null), mt=list.reduce((t,x)=>t+(+x.mathsTotal||0),0), mr=list.reduce((t,x)=>t+(+x.mathsRight||0),0);
@@ -252,13 +346,16 @@ function draw(){
   $('stamp').textContent=LOADED?new Date(LOADED).toLocaleString('en-AU',{weekday:'short',hour:'numeric',minute:'2-digit'}):'';
 }
 // ---------- picking students and removing them ----------
-function pick(k){ if(SEL.has(k)) SEL.delete(k); else SEL.add(k); draw(); }
+function pick(k){ if(POD) return podPick(k); if(SEL.has(k)) SEL.delete(k); else SEL.add(k); draw(); }
 function pickAll(on){ shown().forEach(x=>on?SEL.add(x.key):SEL.delete(x.key)); draw(); }
 function picked(){ return ROWS.filter(x=>SEL.has(x.key)); }
 function openAsk(html){ $('ovBox').innerHTML=html; $('ov').classList.remove('hidden'); }
-function closeAsk(){ $('ov').classList.add('hidden'); $('ovBox').innerHTML=''; }
-document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeAsk(); });
+function closeAsk(){ $('ov').classList.add('hidden'); $('ovBox').innerHTML=''; $('ovBox').classList.remove('tutBox'); }
+document.addEventListener('keydown',e=>{
+  if($('pod')){ if(e.key==='Escape') podClose(); else if([' ','Enter','ArrowRight','PageDown'].includes(e.key)&&!e.repeat){ e.preventDefault(); podNext(); } return; }
+  if(e.key==='Escape'){ if(!$('ov').classList.contains('hidden')) closeAsk(); else if(POD){ POD=null; draw(); } } });
 function removeAsk(){
+  if(POD){ POD=null; draw(); }
   const p=picked(); if(!p.length){ $('selBar').innerHTML='👆 Click a student first, then press Remove.'; return; }
   const one=p.length===1, who=one?esc(p[0].name):p.length+' students', anyHid=p.some(x=>x.hidden), anyShown=p.some(x=>!x.hidden);
   openAsk(`<h2>🗑️ Remove ${who}?</h2>
@@ -295,6 +392,165 @@ async function doRemove(action){
   const n=p.length, s=n===1?esc(p[0].name):n+' students';
   const msg=action==='remove'?`🚪 Removed ${s} from the game.`:action==='hide'?`🙈 ${s} ${n===1?'is':'are'} hidden from the scoreboard.`:`👁️ ${s} ${n===1?'is':'are'} back on the scoreboard.`;
   await refresh(); $('selBar').innerHTML=`<span class="pos">${msg}</span>`;
+}
+
+// ---------- quick guide ----------
+function tutSeen(){ try{ return localStorage.getItem('mm_results_tut')==='1'; }catch(e){ return true; } }
+function tutShow(){
+  openAsk(`<div class="tut"><h2>👋 How to use the class results</h2>
+    <ol>
+      <li><div>📅 <b>Played today / this week:</b> use the <b>Played any time</b> box to show only the students who played <b>today</b>, in the <b>last 7 days</b> or the last 30 days.</div></li>
+      <li><div>🙈 <b>Take a student off the list:</b> click their name (it flashes), press <b>🗑️ Remove</b>, then pick <b>Remove from scoreboard</b>. <span class="not">Not "Remove from game"</span>, which deletes their game for good.</div></li>
+      <li><div>🟠 <b>Orange students</b> haven't played for 2 weeks or more, so they are the ones you can take off the list. The list can include students from your other classes too.</div></li>
+      <li><div>🏆 <b>Podium:</b> press <b>Podium</b>, click the students who came 1st, 2nd and 3rd, then <b>Confirm podium</b>. Press the button in the bottom-right corner (<b>3rd</b>, <b>2nd</b>, <b>Winner</b>) to bring each one onto the podium. Great on the projector.</div></li>
+      <li><div>📊 <b>Sort and find:</b> click a column heading (like Net worth or Money Maths) to sort, type a name in the search box, and press <b>🔄 Refresh</b> for the latest scores.</div></li>
+    </ol>
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center"><button class="btn green" onclick="tutDone()">👍 Got it</button><span class="mut" style="font-size:14px">Open this again any time with <b>❓ How to use</b>.</span></div></div>`);
+  $('ovBox').classList.add('tutBox');
+}
+function tutDone(){ try{ localStorage.setItem('mm_results_tut','1'); }catch(e){} closeAsk(); }
+
+// ---------- podium: pick the top 3, then show them ----------
+const MEDAL=['🥇','🥈','🥉'], PLACE=['1st','2nd','3rd'];
+let POD=null;   // while picking: [key of 1st, 2nd, 3rd] (null = not picked yet)
+function podBtn(){
+  if(!POD){ SEL.clear(); POD=[null,null,null]; closeAsk(); draw(); return; }
+  if(POD.every(Boolean)) return podStart();
+  const b=$('podBar'); b.style.animation='none'; void b.offsetWidth; b.style.animation='goPulse .5s 2';
+}
+function podPick(k){ const i=POD.indexOf(k); if(i>=0) POD[i]=null; else { const j=POD.indexOf(null); if(j<0) return; POD[j]=k; } draw(); }
+function podDraw(){
+  const b=$('podBtn'); if(!b) return; const full=POD&&POD.every(Boolean), next=POD?POD.indexOf(null):-1;
+  b.className='btn '+(full?'green pulseGo':'gold'); b.textContent=full?'✅ Confirm podium':POD?`🏆 Pick ${PLACE[next]}…`:'🏆 Podium';
+  $('podBar').innerHTML=!POD?'':(full?'All 3 picked! Press ✅ Confirm podium. ':`🏆 Click the student who came <b style="color:#fff">${PLACE[next]}</b>. `)+'<a href="#" class="back" onclick="POD=null;draw();return false">cancel</a>';
+}
+
+// The pictures are drawn by the game itself: it is loaded once, out of sight, and its own avatar/car/home drawing is reused here.
+let ART=null;
+function loadArt(){
+  if(ART) return ART;
+  ART=new Promise((res,rej)=>{
+    const f=document.createElement('iframe'); f.src='./index.html#podium-art'; f.title='hidden'; f.tabIndex=-1; f.setAttribute('aria-hidden','true');
+    f.style.cssText='position:fixed;left:-3000px;top:0;width:1200px;height:800px;border:0;visibility:hidden;pointer-events:none';
+    const t=setTimeout(()=>rej(new Error('slow')),40000);
+    f.onload=()=>{ let n=0; const iv=setInterval(()=>{ let ok=false; const w=f.contentWindow;
+      try{ ok=w.eval('typeof avatarSVG==="function"&&typeof sceneSVG==="function"&&typeof carSVG==="function"&&typeof G==="object"'); }catch(e){}
+      if(ok){ clearInterval(iv); clearTimeout(t); res(w); } else if(++n>150){ clearInterval(iv); clearTimeout(t); rej(new Error('no art')); } },100); };
+    document.body.appendChild(f);
+  });
+  ART.catch(()=>{ ART=null; document.querySelectorAll('iframe[title=hidden]').forEach(f=>f.remove()); });
+  return ART;
+}
+let UNQ=0;
+function uniq(svg){ const p='pd'+(++UNQ)+'_'; return String(svg||'').replace(/\bid="([^"]+)"/g,`id="${p}$1"`).replace(/url\(#([^)]+)\)/g,`url(#${p}$1)`).replace(/href="#([^"]+)"/g,`href="#${p}$1"`); }
+// a student's game, made safe to draw: anything missing or odd falls back to a new game's value
+function podState(w,row,i){
+  const sh=(row&&row.show)||{}, A=Array.isArray, O=v=>v&&typeof v==='object'&&!A(v);
+  let av=O(sh.avatar)&&sh.avatar.outfit?sh.avatar:null;
+  if(!av){ const B=w.eval('BASES'); av=w.baseAvatar(B[i%B.length].id,i%2?'f':'m'); }
+  const st=w.eval('G').newState(row.name||'Student',w.JSON.parse(JSON.stringify(av)),'tech'), CAR=w.eval('CAR'), HOUSE=w.eval('HOUSE'), STUFF=w.eval('STUFF');
+  const cp=v=>w.JSON.parse(JSON.stringify(v));
+  if(A(sh.cars)) st.cars=cp(sh.cars.filter(c=>c&&CAR[c.id]));
+  if(A(sh.houses)) st.houses=cp(sh.houses.filter(h=>h&&HOUSE[h.id]).map(h=>({renos:{},...h})));
+  if(A(sh.stuff)) st.stuff=cp(sh.stuff.filter(id=>STUFF[id]));
+  if(A(sh.biz)) st.biz=cp(sh.biz); if(A(sh.trips)) st.trips=cp(sh.trips);
+  if(O(sh.display)) st.display=cp({...st.display,...sh.display});
+  ['level','month','happiness'].forEach(k=>{ if(typeof sh[k]==='number') st[k]=sh[k]; });
+  return st;
+}
+// draw with the game's drawing code, pretending for a moment that this student's game is open (nothing is saved)
+function withState(w,st,fn){ const G=w.eval('G'), old=G.state, sv=G.save; G.state=st; G.save=()=>{}; try{ return fn(); }catch(e){ console.warn('podium art',e); return ''; } finally{ G.state=old; G.save=sv; } }
+function podArt(w,row,i){
+  const st=podState(w,row,i), CAR=w.eval('CAR'), STUFF=w.eval('STUFF');
+  const av=(pose,expr)=>uniq(withState(w,st,()=>w.avatarSVG(st.avatar,{pose,expr,h:500})));
+  const hasPic=st.houses.length||st.cars.length;
+  const scene=hasPic?uniq(withState(w,st,()=>w.sceneSVG(w.eval('G'),true))):'';
+  const items=[];
+  [...st.cars].sort((a,b)=>CAR[b.id].price-CAR[a.id].price).slice(0,6).forEach(c=>items.push({name:CAR[c.id].name,price:CAR[c.id].price,art:uniq(withState(w,st,()=>w.carSVG(c)))}));
+  const stuff=[...new Set(st.stuff)].map(id=>STUFF[id]).filter(Boolean);
+  stuff.filter(it=>it.cat==='toys').sort((a,b)=>b.price-a.price).slice(0,6).forEach(it=>items.push({name:it.name,price:it.price,art:uniq(withState(w,st,()=>w.stuffArt(it)))}));
+  stuff.filter(it=>it.cat!=='toys'&&it.cat!=='concerts'&&it.cat!=='viral'&&it.price>=3000).sort((a,b)=>b.price-a.price).slice(0,4).forEach(it=>items.push({name:it.name,price:it.price,art:uniq(withState(w,st,()=>w.stuffArt(it)))}));
+  return {name:row.name, netWorth:row.netWorth, stand:av('hips','happy'), walk:av('stand','happy'), wave:av('wave','laugh'), cheer:av('cheer','laugh'), scene, items, avSmall:av('cheer','laugh')};
+}
+// copy the game's little animations (blinking eyes, spinning rotors...) for the classes the pictures use
+function podCSS(w,html){
+  if($('podArtCss')) return; const cls=new Set((html.match(/class="[^"]*"/g)||[]).flatMap(c=>c.slice(7,-1).split(/\s+/)).filter(Boolean)); const anims=new Set(); let css='';
+  try{ for(const sh of w.document.styleSheets){ let rules; try{ rules=sh.cssRules; }catch(e){ continue; }
+    for(const r of rules){ if(r.type!==1||!r.selectorText) continue; const toks=r.selectorText.match(/\.[\w-]+/g); if(!toks||/[#:>]/.test(r.selectorText.replace(/::?[\w-]+(\([^)]*\))?/g,''))) continue;
+      if(toks.every(t=>cls.has(t.slice(1)))&&!toks.some(t=>['hidden','on','sel','btn','box','tag'].includes(t.slice(1)))){ css+='#pod '+r.selectorText.split(',').join(',#pod ')+'{'+r.style.cssText+'}\n'; const a=r.style.animationName||(r.style.animation||'').split(/\s+/)[0]; if(a) anims.add(a); } }
+    for(const sh2 of w.document.styleSheets){ let rs; try{ rs=sh2.cssRules; }catch(e){ continue; } for(const r of rs) if(r.type===7&&anims.has(r.name)) css+=r.cssText+'\n'; } break; } }catch(e){}
+  const st=document.createElement('style'); st.id='podArtCss'; st.textContent=css; document.head.appendChild(st);
+}
+
+let PS=null;   // the show that is on screen
+async function podStart(){
+  const keys=POD.slice(); if(!CODE) return lockPage();
+  const rows0=keys.map(k=>ROWS.find(x=>x.key===k)).filter(Boolean); if(rows0.length<3) return;
+  document.body.insertAdjacentHTML('beforeend',`<div id="pod"><div class="msg"><div class="box" style="text-align:center"><div style="font-size:60px">🏆</div><h2>Getting the podium ready…</h2><div class="mut">Drawing everyone's avatars, cars and homes.</div></div></div><button class="btn ghost close" onclick="podClose()">✖ Close</button></div>`);
+  let r; try{ r=await rpc('mm_teacher_podium',{p_teacher:CODE,p_keys:keys}); }catch(e){ r={status:'net'}; }
+  if(!$('pod')) return;
+  if(r.status==='wrong_teacher'){ podClose(); return lockPage(); }
+  const fail=(h,b)=>{ const m=$('pod').querySelector('.msg'); if(m) m.innerHTML=`<div class="box"><h2>${h}</h2><div class="mut" style="margin:8px 0 14px">${b}</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn gold" onclick="podStartPlain()">🏆 Show the podium anyway</button><button class="btn ghost" onclick="podClose()">Close</button></div></div>`; };
+  let rows=null;
+  if(r.status==='ok'){ const by={}; (r.rows||[]).forEach(x=>by[x.key]=x); rows=keys.map(k=>by[k]||{key:k,name:(ROWS.find(x=>x.key===k)||{}).name}); }
+  else if(r.status==='not_set_up'){ PS={keys,rows:rows0.map(x=>({key:x.key,name:x.name,netWorth:x.netWorth}))}; return fail('One small Supabase step first','To show each student\'s own avatar, cars and boats, run <b>podium-setup.sql</b> once in Supabase (SQL Editor). Until then the podium can still run with stand-in avatars.'); }
+  else if(r.status==='locked'){ podClose(); return alertBox(waitMsg(r.wait)); }
+  else { PS={keys,rows:rows0.map(x=>({key:x.key,name:x.name,netWorth:x.netWorth}))}; return fail('Could not get the podium pictures', r.status==='net'?'Could not reach the internet. Check the connection and try again.':'Something went wrong. You can try again.'); }
+  rows.forEach(x=>{ const o=ROWS.find(y=>y.key===x.key); if(o&&x.netWorth==null) x.netWorth=o.netWorth; });
+  PS={keys,rows}; podBuild();
+}
+function podStartPlain(){ if(PS) podBuild(); }
+async function podBuild(){
+  const pod=$('pod'); if(!pod||!PS) return; let w=null; try{ w=await loadArt(); }catch(e){ w=null; } if(!$('pod')) return;
+  const art=PS.rows.map((row,i)=>{ if(w){ try{ return podArt(w,row,i); }catch(e){ console.warn(e); } } const e=['🧑‍🎤','🧑‍🚀','🧑‍💼'][i]; const em=`<div class="emo">${e}</div>`; return {name:row.name,netWorth:row.netWorth,stand:em,walk:em,wave:em,cheer:em,scene:'',items:[],avSmall:em}; });
+  PS.art=art; PS.step=0;
+  const spot=i=>`<div class="spot p${i+1}"><div class="block"><div class="plate"><b>${MEDAL[i]} ${esc(art[i].name)}</b><span>💎 ${money(art[i].netWorth)}</span></div><div class="av hidden" id="pav${i}"><div class="body"></div></div><div class="num">${i+1}</div></div></div>`;
+  const side=i=>{ const a=art[i]; const its=a.items.length?`<div class="items">${a.items.slice(0,i===0?9:6).map(it=>`<div class="it"><div class="art">${it.art}</div>${esc(it.name)}</div>`).join('')}</div>`:'<div class="none">No cars, boats or bikes yet.</div>';
+    const pic=a.scene?`<div class="scene">${a.scene}</div>`:''; const h=`<h3>${MEDAL[i]} ${esc(a.name)}<small>💎 ${money(a.netWorth)}</small></h3>`;
+    return i===0?`<div class="side c1">${pic}<div class="col">${h}${its}</div></div>`:`<div class="side c${i+1}">${h}${pic}${its}</div>`; };
+  pod.innerHTML=`<div class="world"><div class="stage"><div class="title">🏆 Money Moves Podium 🏆</div><div class="beam" style="left:13vw"></div><div class="beam" style="left:35vw"></div><div class="beam" style="left:57vw"></div><div class="floor"></div>${[1,0,2].map(spot).join('')}</div>${[1,0,2].map(side).join('')}</div>
+    <canvas id="podFx"></canvas><button class="btn ghost close" onclick="podClose()">✖ Close</button><button class="btn ghost again hidden" onclick="podBuild()">↺ Start again</button><button class="btn gold next" id="podNext" onclick="podNext()">3rd</button>`;
+  if(w) podCSS(w,pod.innerHTML);
+  pod.querySelectorAll('.spot').forEach(s=>{ const b=s.querySelector('.block'); s.querySelector('.av').style.setProperty('--bh',b.offsetHeight+'px'); });
+  fxStart();
+}
+function podNext(){
+  if(!PS||!PS.art||!$('pod')) return; const st=PS.step; if(st>2) return; PS.step++;
+  const btn=$('podNext'), i=2-st, av=$('pav'+i), body=av.querySelector('.body'), a=PS.art[i], beams=$('pod').querySelectorAll('.beam');
+  const plate=()=>av.parentElement.querySelector('.plate').classList.add('on');
+  if(i>0){ // 3rd walks in from the right, 2nd from the left, then steps up
+    body.innerHTML=a.walk; av.classList.remove('hidden'); av.classList.add(i===2?'walkR':'walkL'); beams[i===2?2:0].classList.add('on');
+    setTimeout(()=>{ av.classList.remove('walkR','walkL'); body.innerHTML=a.wave; plate(); setTimeout(()=>{ if(!$('pod')) return; body.innerHTML=a.stand; av.classList.add('idle'); },1600); },2400);
+    btn.textContent=i===2?'2nd':'🏆 Winner'; if(i===1) btn.classList.add('winner');
+    btn.disabled=true; setTimeout(()=>{ btn.disabled=false; },2400);
+  } else { // the winner leaps on, party time
+    btn.classList.add('hidden'); body.innerHTML=a.cheer; av.classList.remove('hidden'); av.classList.add('leap'); beams[1].classList.add('on'); setTimeout(()=>{ const t=$('pod')&&$('pod').querySelector('.title'); if(t) t.classList.add('off'); },900);
+    setTimeout(()=>{ if(!$('pod')) return; av.classList.remove('leap'); av.classList.add('party'); plate(); FX.party=true; fxBurst(6); try{ ART&&ART.then(w=>{ try{ w.sound('fanfare'); }catch(e){} }); }catch(e){} },1500);
+    PS.zt=setTimeout(()=>{ const p=$('pod'); if(!p) return; p.classList.add('zoomed'); p.querySelector('.again').classList.remove('hidden'); },1500+3000);
+  }
+}
+function podClose(){ const p=$('pod'); if(p){ if(PS&&PS.zt) clearTimeout(PS.zt); p.remove(); } fxStop(); }
+
+// fireworks and confetti for the winner
+const FX={on:false,party:false,p:[],raf:0,last:0,next:0};
+function fxStart(){ fxStop(); FX.on=true; FX.party=false; FX.p=[]; FX.next=0; const c=$('podFx'); if(!c) return; const loop=t=>{ if(!FX.on||!$('podFx')) return; fxTick(c,t); FX.raf=requestAnimationFrame(loop); }; FX.raf=requestAnimationFrame(loop); }
+function fxStop(){ FX.on=false; FX.party=false; cancelAnimationFrame(FX.raf); FX.p=[]; }
+const FXC=['#ffd23f','#ff4fa3','#29d3ff','#2bd97c','#ff8a3d','#ffffff','#b48cff'];
+function fxBurst(n){ const c=$('podFx'); if(!c) return; const W=c.clientWidth, H=c.clientHeight;
+  for(let k=0;k<n;k++) FX.p.push({type:'rocket',x:W*(.15+Math.random()*.7),y:H,vx:(Math.random()-.5)*2,vy:-(H*.016+Math.random()*H*.006),c:FXC[Math.floor(Math.random()*FXC.length)],t:0,life:38+Math.random()*18});
+  for(let k=0;k<160;k++) FX.p.push({type:'conf',x:Math.random()*W,y:-20-Math.random()*H*.6,vx:(Math.random()-.5)*1.5,vy:1.5+Math.random()*2.5,r:Math.random()*6,vr:(Math.random()-.5)*.3,s:6+Math.random()*7,c:FXC[Math.floor(Math.random()*FXC.length)],t:0,life:600}); }
+function fxTick(c,t){
+  const dpr=Math.min(2,window.devicePixelRatio||1), W=c.clientWidth, H=c.clientHeight; if(c.width!==Math.round(W*dpr)){ c.width=Math.round(W*dpr); c.height=Math.round(H*dpr); }
+  const g=c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  if(FX.party&&t>FX.next){ FX.next=t+900+Math.random()*900; fxBurst(1+Math.floor(Math.random()*2)); if(FX.p.length>1500) FX.p.splice(0,FX.p.length-1500); }
+  const out=[];
+  for(const p of FX.p){ p.t++;
+    if(p.type==='rocket'){ p.x+=p.vx; p.y+=p.vy; p.vy*=.985; g.fillStyle=p.c; g.globalAlpha=1; g.fillRect(p.x-1.5,p.y-1.5,3,8);
+      if(p.t>=p.life){ const n=60+Math.floor(Math.random()*30), sp=2+Math.random()*3; for(let k=0;k<n;k++){ const a=k/n*Math.PI*2, v=sp*(.6+Math.random()*.5); out.push({type:'spark',x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:Math.random()<.25?'#fff':p.c,t:0,life:55+Math.random()*30}); } continue; } }
+    else if(p.type==='spark'){ p.x+=p.vx; p.y+=p.vy; p.vx*=.97; p.vy=p.vy*.97+.06; g.globalAlpha=Math.max(0,1-p.t/p.life); g.fillStyle=p.c; g.beginPath(); g.arc(p.x,p.y,2.2,0,7); g.fill(); }
+    else { p.x+=p.vx+Math.sin((p.t+p.s*9)/18)*.8; p.y+=p.vy; p.r+=p.vr; g.globalAlpha=1; g.save(); g.translate(p.x,p.y); g.rotate(p.r); g.fillStyle=p.c; g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2*Math.abs(Math.cos(p.t/9))+1); g.restore(); if(p.y>H+20) continue; }
+    if(p.t<p.life) out.push(p); }
+  g.globalAlpha=1; FX.p=out;
 }
 
 function downloadCSV(){
