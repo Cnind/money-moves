@@ -1124,7 +1124,7 @@ const CAR_MODS = {
   height:{name:'Suspension', not:['heli','jet','tank'], icon:'⬍', opts:[['Stock','stock',0],['Lowered','low',2500],['Lift Kit','lift',4500]]},
   decal:{name:'Decals', icon:'🔥', opts:[['None','none',0],['Racing Stripes','stripes',800],['Flames','flames',1200],['Side Number','number',600],['Lightning','bolt',900],['Tribal Swoosh','tribal',1000],['Claw Marks','claw',900],['Checkered Flag','checker',1100],['Sponsor Stickers','sponsor',700],['Paint Splash','splash',1300],['Holographic Wrap','holo',9000],['Bone Shark','bonefish',7500],['Cobra Strike','cobra',8500],['Dragon Wrap','dragon',12000]]},
   tint:{name:'Window Tint', not:['heli','jet','tank'], icon:'🕶️', opts:[['Clear','none',0],['Dark Tint','dark',450],['Limo Black','limo',700]]},
-  glow:{name:'Underglow', not:['heli','jet','tank'], icon:'💡', opts:[['None','none',0],['Blue','#29d3ff',1200],['Pink','#ff4fa3',1200],['Green','#2bd97c',1200],['Purple','#9b6bff',1200]]},
+  glow:{name:'Underglow', not:['heli','jet'], icon:'💡', opts:[['None','none',0],['Blue','#29d3ff',1200],['Pink','#ff4fa3',1200],['Green','#2bd97c',1200],['Purple','#9b6bff',1200]]},
   gear:{name:'4x4 Gear', icon:'🧰', opts:[['None','none',0],['Roo Bar','roo',1500],['Bull Bar','bull',2500],['Roof Rack','rack',1500],['Bull Bar + Winch','bullwinch',4500],['Bull Bar + Winch + Roof Rack + Light Bar','full',8000]], only:['ute','box','suv','pickup','wagon','truck','van','hummer']},
   gearcol:{name:'Colour of 4x4 Gear', icon:'🎨', opts:[['Black','black',0],['Chrome','chrome',0]], only:['ute','box','suv','pickup','wagon','truck','van','hummer']},
   livery:{name:'Livery Stripe', icon:'〰️', only:['heli','jet'], opts:[['Stock','stock',0],['Gold','#d4a52a',6000],['Red','#d7262e',3000],['Black','#141414',3000],['White','#f4f4f4',3000],['Blue','#1b4fbf',3000],['Orange','#ff7a00',3000]]},
@@ -1132,6 +1132,15 @@ const CAR_MODS = {
   lights:{name:'Lights', icon:'💡', only:['heli','jet'], opts:[['Stock','none',0],['Nav Lights','nav',2000],['Flashing Strobes','strobe',4000],['Neon Glow','neon',6000]]},
   weapons:{name:'Turret Guns & Rockets', icon:'🚀', only:['heli','jet'], opts:[['None','none',0],['Turret Guns','guns',15000],['Rocket Pods','rockets',20000],['Guns + Rockets','both',30000]]},
   skids:{name:'Skids & Wheels', icon:'🦿', only:['heli'], opts:[['Black','black',0],['Chrome','chrome',5000],['Gold','gold',8000]]},
+  camo:{name:'Camo Pattern', icon:'🪖', only:['tank'], opts:[['Woodland (stock)','wood',0],['No Camo','plain',2000],['Desert','desert',8000],['Arctic Snow','arctic',8000],['Urban Grey','urban',8000],['Digital Pixel','digital',12000],['Tiger Stripes','tiger',12000],['Neon Cyber','cyber',20000]]},
+  barrel:{name:'Main Gun', icon:'💥', only:['tank'], opts:[['Standard Cannon','std',0],['Heavy Cannon','heavy',15000],['Twin Cannons','twin',30000],['Golden Cannon','gold',40000],['Plasma Railgun','rail',50000]]},
+  armour:{name:'Armour', icon:'🛡️', only:['tank'], opts:[['Stock','none',0],['Side Skirts','skirts',15000],['Reactive Armour Blocks','reactive',25000],['Spiked Dozer Blade','blade',20000],['Full Battle Armour','full',50000]]},
+  turret:{name:'Turret Extras', icon:'📡', only:['tank'], opts:[['None','none',0],['Machine Gun','mg',10000],['Missile Launcher','missile',30000],['Radar Dish','radar',8000],['Smoke Launchers','smoke',6000],['Battle Pack (gun + missiles + smoke)','pack',40000]]},
+  tracks:{name:'Wheels & Tracks', icon:'⚙️', only:['tank'], opts:[['Stock','stock',0],['Chrome','chrome',8000],['Gold','gold',15000],['Neon Blue','neon',12000]]},
+  flag:{name:'Flag', icon:'🚩', only:['tank'], opts:[['None','none',0],['Australian Flag','aus',1000],['Pirate Flag','pirate',1500],['Chequered Flag','checker',1500],['Rainbow Flag','rainbow',1500]]},
+  trail:{name:'Smoke Trail', icon:'💨', only:['_toy'], opts:[['None','none',0],['White','#f4f4f4',1500],['Red','#d7262e',2000],['Blue','#2f8bff',2000],['Green','#2bd97c',2000],['Pink','#ff4fa3',2000],['Purple','#9b6bff',2000],['Rainbow','rainbow',5000]]},
+  droid:{name:'Astromech Droid', icon:'🤖', only:['_toy'], opts:[['Blue (stock)','blue',0],['Red','#d7262e',3000],['Orange','#ff7a00',3000],['Green','#1f8a3a',3000],['Pink','#ff4fa3',3000],['Black','#141414',3000],['Gold','#d4a52a',6000]]},
+  laser:{name:'Laser Cannons', icon:'⚡', only:['_toy'], opts:[['Off','none',0],['Red Lasers','#ff2a2a',8000],['Green Lasers','#2bd97c',8000],['Blue Lasers','#29d3ff',8000],['Purple Lasers','#b06bff',8000]]},
   flame:{name:'Flame Colour', icon:'🔥', only:['_toy'], opts:[['Orange','orange',0],['Blue','blue',3000],['Green','green',3000],['Purple','purple',3000],['Pink','pink',3000],['White Hot','white',4000]]},
   exhaust:{name:'Exhaust Pipes', icon:'💨', only:['_toy'], opts:[['Stock','stock',0],['Black','black',800],['Chrome','chrome',1500],['Gold','gold',3000]]},
 };
@@ -1885,9 +1894,29 @@ const TOY_CUST={
  'Speedboat':{vb:'0 50 200 110',def:'#ff2a2a',paint:[['#ff2a2a',0]],decal:[40,113,60,11],glow:[100,134,92,6],groups:['paint','decal','glow'],names:{paint:'Stripe Colour'}},
  'Luxury yacht':{vb:'0 10 200 150',def:'#0b2a5c',paint:[['#0b2a5c',0]],decal:[150,106,20,12],glow:[100,146,96,6],groups:['paint','decal','glow'],names:{paint:'Stripe Colour'}},
 };
+/* extra options (PR: every vehicle gets at least 5 things to customise besides paint).
+   flag:[poleX,bottomY,topY,width,dir] trail:[x,y,dx,dy,size,'spray'?] lights:[outline path,[red,green],[white]] guns/rockets:[x,y,scale,dir] */
+const _TX={
+ 'Batmobile':{guns:[180,141,.4,1],rockets:[106,103,.36,1],add:['weapons']},
+ 'Motorbike (sports)':{wing:[20,74,32,.65],trail:[14,156,-.15,-1,.8],add:['spoiler','trail']},
+ 'Dirt bike':{flag:[36,90,46,18,-1],trail:[16,156,-.15,-1,.8],add:['flag','trail']},
+ 'Enduro dirt bike':{flag:[14,82,40,18,1],trail:[14,158,-.15,-1,.8],add:['flag','trail']},
+ 'Harley-Davidson':{flag:[24,104,56,18,-1],trail:[10,156,-.15,-1,.8],add:['flag','trail']},
+ 'Jet ski':{wing:[164,95,26,1.35],flag:[140,84,50,18,-1],trail:[182,100,.2,0,1,'spray'],lights:['M4 110 Q2 100 14 98 L60 92 L86 86 L98 92 L176 94 Q192 96 194 106 L194 114 Q120 118 6 116 Z',[[8,104],[190,100]],[[108,58],[160,66]]],add:['spoiler','flag','lights','trail'],names:{trail:'Spray Colour'}},
+ 'X-wing':{droid:'#2f6fd6',lasers:[[188,38.4],[212,90.4],[50,146.4],[76,198.4]],laserDir:[.928,.371],trail:[64,104,-.93,-.37,1],lights:['M66 84 L92 74 L168 120 Q178 128 170 136 L160 140 L74 112 Z',[[152,24],[14,132]],[[176,76],[40,184]]],add:['droid','laser','lights','trail']},
+ 'Oppressor Mk II':{guns:[172,124,.42,1],rockets:[104,129,.38,1],glow:[100,172,72,5],trail:[-4,98,-.35,-.9,.8],lights:['M22 92 L44 96 L70 104 L96 104 Q108 88 130 86 L150 88 Q174 92 188 106 L192 116 Q172 126 140 128 L60 128 Q34 126 26 112 Z',[[26,100],[188,110]],[[164,70],[48,140]]],add:['weapons','glow','lights','trail']},
+ 'Remote-control car':{flag:[60,98,52,18,-1],trail:[30,150,-.2,-1,.8],lights:['M28 134 L30 108 Q34 96 50 94 L80 82 Q100 74 124 76 L146 92 Q170 96 178 104 L180 134 Z',[[30,110],[178,112]],[[124,78]]],add:['flag','lights','trail']},
+ 'Go-kart':{flag:[58,100,57,16,-1],trail:[30,94,-.3,-.95,.7],add:['flag','trail']},
+ 'Quad bike':{flag:[24,84,44,18,1],trail:[12,150,-.15,-1,.9],lights:['M14 112 Q40 92 70 98 L130 98 Q160 92 190 112',[[16,108],[184,106]],[[182,98]]],add:['flag','lights','trail']},
+ 'Camper trailer':{glow:[100,150,80,6],flag:[30,58,41,16,1],lights:['M20 98 L170 98 L170 134 L20 134 Z',[[22,104],[176,108]],[[26,58],[88,58],[148,58]]],add:['glow','flag','lights'],names:{lights:'Party Lights'}},
+ 'Ski boat':{flag:[22,104,66,20,1],trail:[16,118,-.12,0,1,'spray'],lights:['M12 106 L174 100 Q196 100 192 112 L176 132 L26 134 Q12 126 12 106 Z',[[16,112],[188,106]],[[88,52]]],add:['flag','lights','trail'],names:{trail:'Spray Colour'}},
+ 'Speedboat':{wing:[16,104,26,.8],flag:[76,98,62,18,1],trail:[14,116,-.12,0,1,'spray'],lights:['M10 108 L150 98 Q190 96 198 108 L180 130 L22 134 Q8 124 10 108 Z',[[14,110],[192,104]],[[118,80]]],add:['spoiler','flag','lights','trail'],names:{trail:'Spray Colour'}},
+ 'Luxury yacht':{flag:[14,110,74,22,1],trail:[14,124,-.12,0,1.2,'spray'],lights:['M6 112 L186 104 Q198 104 196 114 L170 142 L26 144 Q8 132 6 112 Z',[[12,116],[188,110]],[[104,20],[164,98]]],add:['flag','lights','trail'],names:{trail:'Spray Colour'}},
+};
+for(const [n,X] of Object.entries(_TX)){ const T=TOY_CUST[n]; const {add,names,...rest}=X; Object.assign(T,rest); T.groups=[...T.groups,...add.filter(g=>!T.groups.includes(g))]; if(names) T.names={...(T.names||{}),...names}; }
 function custToys(s){ return [...new Set((s&&s.stuff)||[])].filter(id=>STUFF[id]&&TOY_CUST[STUFF[id].name]); }
 function toyModsOf(s,id){ return (s&&s.toyMods&&s.toyMods[id]&&s.toyMods[id].mods)||{}; }
-function toyDef(T,k){ return {paint:'stock',rims:'stock',spoiler:'none',kit:'none',decal:'none',glow:'none',flame:T.flameDef||'orange',exhaust:'stock',livery:'stock',tail:'same',lights:'none',weapons:'none'}[k]; }
+function toyDef(T,k){ return {paint:'stock',rims:'stock',spoiler:'none',kit:'none',decal:'none',glow:'none',flame:T.flameDef||'orange',exhaust:'stock',livery:'stock',tail:'same',lights:'none',weapons:'none',flag:'none',trail:'none',droid:'blue',laser:'none'}[k]; }
 function toyName(T,k){ return (T.names&&T.names[k])||CAR_MODS[k].name; }
 function toyOpts(T,k){ let o=CAR_MODS[k].opts;
   if(k==='paint') o=[['Stock colour','stock',0],...o.filter(x=>!SPECIAL_PAINT[x[1]])];
@@ -1927,8 +1956,14 @@ function toyDress(T,s,u,m){ m=m||{}; const map=[];
   const fd=T.flameDef||'orange', fl=m.flame&&m.flame!==fd&&FLAME_COL[m.flame];
   if(fl&&T.flame) T.flame.forEach(([h,i])=>map.push([h,fl[i]]));
   if(m.exhaust&&m.exhaust!=='stock'&&T.exhaust) T.exhaust.forEach(h=>map.push([h,EXH_COL[m.exhaust]]));
+  if(m.droid&&m.droid!=='blue'&&T.droid) map.push([T.droid,m.droid]);
   s=recol(s,map); let under='', over='';
   if(m.glow&&m.glow!=='none'&&T.glow){ const [x,y,rx,ry]=T.glow; under=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry*1.8}" fill="${m.glow}" opacity=".7" filter="url(#blur6)"/><ellipse cx="${x}" cy="${y}" rx="${rx*.8}" ry="${ry*.6}" fill="${m.glow}" opacity=".85"/>`; }
+  if(m.trail&&m.trail!=='none'&&T.trail) under+=trailArt(T.trail,m.trail,u);
+  if(m.flag&&m.flag!=='none'&&T.flag) under+=flagArt(m.flag,...T.flag);
+  if(m.weapons&&m.weapons!=='none'){ const sc=(A,f)=>A?`<g transform="translate(${A[0]} ${A[1]}) scale(${A[2]}) translate(${-A[0]} ${-A[1]})">${f(A[0],A[1],A[3])}</g>`:''; if(m.weapons!=='guns') over+=sc(T.rockets,airRockets); if(m.weapons!=='rockets') over+=sc(T.guns,airGuns); }
+  if(m.lights&&m.lights!=='none'&&T.lights) over+=airLights(m.lights,...T.lights,u);
+  if(m.laser&&m.laser!=='none'&&T.lasers){ const [dx,dy]=T.laserDir; over+=T.lasers.map(([x,y])=>`<path d="M${x-dx*10} ${y-dy*10} l${dx*10} ${dy*10}" stroke="${m.laser}" stroke-width="2.4" class="glow"/>`+[6,26].map(o=>`<path d="M${x+dx*o} ${y+dy*o} l${dx*14} ${dy*14}" stroke="${m.laser}" stroke-width="5" opacity=".6" filter="url(#blur2)" stroke-linecap="round"/><path d="M${x+dx*o} ${y+dy*o} l${dx*14} ${dy*14}" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`).join('')).join(''); }
   if(m.rims&&m.rims!=='stock'&&T.wheels) over+=T.wheels.map(([x,y,tr,rr])=>(tr?`<circle cx="${x}" cy="${y}" r="${tr}" fill="#111"/><circle cx="${x}" cy="${y}" r="${tr-1}" fill="none" stroke="#2a2a2a" stroke-width="1" stroke-dasharray="1.5 1.5"/>`:'')+rimFace(x,y,rr,m.rims)).join('');
   if(m.kit&&m.kit!=='none'&&T.kit) over+=toyKit(T.kit,m.kit,u,m.paint&&m.paint!=='stock'?m.paint:T.def);
   if(m.decal&&m.decal!=='none'&&T.decal) over+=toyDecal(T.decal,m.decal,u,m.paint);
@@ -3048,20 +3083,70 @@ function jetSVG(car,o={}){
   return s+'</svg>';
 }
 // ---------- tank ----------
+const TANK_CAMO={desert:['#c9a66b','#8a6a3a','#e6d3a3','#6b4f2a'],arctic:['#e9eef2','#9aa4ad','#ffffff','#5f6870'],urban:['#80858b','#3a3d42','#b9bec4','#1f2124'],digital:['#4d5d34','#2a3320','#7d8f55','#1a1f14'],tiger:['#d98a1e','#141414'],cyber:['#1b1030','#ff2bd6','#29d3ff','#7f00fe']};
+function tankCamo(type,u){ const c=TANK_CAMO[type]; let s='', r=7; const rnd=()=>(r=(r*16807)%2147483647)/2147483647, f=v=>v.toFixed(1);
+  if(type==='tiger'){ for(let i=0;i<15;i++){ const x=34+i*24+rnd()*8; s+=`<path d="M${f(x)} 48 Q${f(x+10)} 70 ${f(x-4)} 88 Q${f(x+12)} 100 ${f(x+2)} 114 L${f(x+8)} 114 Q${f(x+19)} 100 ${f(x+6)} 88 Q${f(x+17)} 70 ${f(x+7)} 48 Z" fill="${c[1]}" opacity=".9"/>`; } }
+  else if(type==='digital'||type==='cyber'){ const q=6; for(let y=48;y<114;y+=q) for(let x=30;x<374;x+=q){ const v=rnd(); if(v<.45) s+=`<rect x="${x}" y="${y}" width="${q}" height="${q}" fill="${c[1+Math.floor(v/.15)]}"${type==='cyber'?' opacity=".9"':''}/>`; } }
+  else for(let i=0;i<40;i++){ const x=30+rnd()*344, y=48+rnd()*66; s+=`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(8+rnd()*12)}" ry="${f(4+rnd()*6)}" transform="rotate(${Math.round(rnd()*60-30)} ${f(x)} ${f(y)})" fill="${c[1+i%3]}" opacity=".88"/>`; }
+  return `<g clip-path="url(#tc${u})">${s}</g>`; }
+function starPath(cx,cy,r,n=5,k=.45){ let d=''; for(let i=0;i<n*2;i++){ const a=-Math.PI/2+i*Math.PI/n, rr=i%2?r*k:r; d+=(i?'L':'M')+(cx+Math.cos(a)*rr).toFixed(1)+' '+(cy+Math.sin(a)*rr).toFixed(1)+' '; } return d+'Z'; }
+/* a flag on a pole: pole at x from yb (bottom) up to yt (top); w = flag width; dir 1 = flag flies to the right */
+function flagArt(type,x,yb,yt,w,dir=1){ if(!type||type==='none') return ''; const h=w*.62, x0=dir>0?x:x-w, y=yt+1; let f='';
+  const R=(a,b,c,d,col)=>`<rect x="${(x0+a*w).toFixed(1)}" y="${(y+b*h).toFixed(1)}" width="${(c*w).toFixed(1)}" height="${(d*h).toFixed(1)}" fill="${col}"/>`;
+  if(type==='aus'){ f=R(0,0,1,1,'#012169'); const ux=dir>0?x0:x0+w/2; f+=`<rect x="${ux}" y="${y}" width="${w/2}" height="${h/2}" fill="#012169"/><path d="M${ux} ${y} L${ux+w/2} ${y+h/2} M${ux+w/2} ${y} L${ux} ${y+h/2}" stroke="#fff" stroke-width="${h*.1}"/><path d="M${ux} ${y} L${ux+w/2} ${y+h/2} M${ux+w/2} ${y} L${ux} ${y+h/2}" stroke="#c8102e" stroke-width="${h*.04}"/><path d="M${ux+w/4} ${y} V${y+h/2} M${ux} ${y+h/4} H${ux+w/2}" stroke="#fff" stroke-width="${h*.14}"/><path d="M${ux+w/4} ${y} V${y+h/2} M${ux} ${y+h/4} H${ux+w/2}" stroke="#c8102e" stroke-width="${h*.08}"/>`;
+    f+=`<path d="${starPath(ux+w/4,y+h*.76,h*.13,7)}" fill="#fff"/>`; const sx=dir>0?x0+w*.75:x0+w*.25; [[0,.2],[-.13,.45],[.13,.4],[0,.8]].forEach(([a,b])=>f+=`<path d="${starPath(sx+a*w,y+b*h,h*.07,7)}" fill="#fff"/>`); }
+  else if(type==='pirate'){ const cx=x0+w/2, cy=y+h*.45; f=R(0,0,1,1,'#111')+`<path d="M${cx-w*.22} ${cy+h*.32} L${cx+w*.22} ${cy-h*.02} M${cx+w*.22} ${cy+h*.32} L${cx-w*.22} ${cy-h*.02}" stroke="#fff" stroke-width="${h*.09}" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="${h*.2}" fill="#fff"/><rect x="${cx-h*.11}" y="${cy+h*.12}" width="${h*.22}" height="${h*.13}" fill="#fff"/><circle cx="${cx-h*.08}" cy="${cy-h*.02}" r="${h*.055}" fill="#111"/><circle cx="${cx+h*.08}" cy="${cy-h*.02}" r="${h*.055}" fill="#111"/>`; }
+  else if(type==='checker'){ for(let r=0;r<3;r++) for(let c=0;c<5;c++) f+=R(c/5,r/3,1/5,1/3,(r+c)%2?'#111':'#fff'); }
+  else if(type==='rainbow'){ ['#e40303','#ff8c00','#ffed00','#008026','#004dff','#750787'].forEach((c,i)=>f+=R(0,i/6,1,1/6,c)); }
+  const wave=`<path d="M${x0} ${y} q${w/4} ${h*.12} ${w/2} 0 t${w/2} 0 v${h} q${-w/4} ${h*.12} ${-w/2} 0 t${-w/2} 0 Z" fill="#000" opacity=".12"/>`;
+  return `<path d="M${x} ${yb} V${yt-2}" stroke="#2a2a2a" stroke-width="${Math.max(1,w*.06)}" stroke-linecap="round"/><circle cx="${x}" cy="${yt-2}" r="${Math.max(1,w*.06)}" fill="#d4a52a"/><g stroke="#111" stroke-width="${w*.02}">${f}</g>${wave}<rect x="${x0}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#111" stroke-width="${Math.max(.5,w*.025)}"/>`; }
+/* smoke puffs (or a water plume) streaming out behind a vehicle. [x,y,dx,dy,k,'spray'] */
+const RAINBOW=['#ff3b3b','#ff9f1c','#ffe14d','#3ddc84','#29b6f6','#8a5cff','#ff4fd8'];
+function trailArt(Tr,col,u){ if(!col||col==='none'||!Tr) return ''; const [x,y,dx,dy,k=1,kind]=Tr; const C=i=>col==='rainbow'?RAINBOW[i%7]:col; let s='';
+  if(kind==='spray'){ for(let i=0;i<7;i++){ const t=i/6; const px=x+dx*(4+t*22)*k, py=y-(6+t*t*0+t*40)*k; s+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${((3+t*7)*k).toFixed(1)}" fill="${C(i)}" opacity="${(.85-t*.4).toFixed(2)}"/>`; }
+    s=`<path d="M${x} ${y} Q${x+dx*18*k} ${y-14*k} ${x+dx*26*k} ${y-46*k}" stroke="${C(0)}" stroke-width="${6*k}" fill="none" opacity=".55" stroke-linecap="round"/>`+s; return `<g>${s}</g>`; }
+  for(let i=0;i<6;i++){ const px=x+dx*(6+i*10)*k, py=y+dy*(6+i*10)*k-i*i*.9*k, r=(3+i*2.2)*k; s+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r.toFixed(1)}" fill="${C(i)}" opacity="${(.9-i*.11).toFixed(2)}"/>`; }
+  return `<g filter="url(#blur2)">${s}</g><g opacity=".55">${s}</g>`; }
+function tankGun(gun,color){ const B=shade(color,-.3);
+  if(gun==='heavy') return `<rect x="250" y="64" width="132" height="13" rx="4" fill="${B}" stroke="#111"/><rect x="306" y="61" width="28" height="19" rx="6" fill="${shade(color,-.15)}" stroke="#111"/><rect x="378" y="59" width="22" height="23" rx="3" fill="#222"/><path d="M384 61 V80 M392 61 V80" stroke="#555" stroke-width="2"/>`;
+  if(gun==='twin') return [58,73].map(y=>`<rect x="250" y="${y}" width="142" height="8" rx="3" fill="${B}" stroke="#111"/><rect x="386" y="${y-2}" width="14" height="12" rx="3" fill="#222"/>`).join('')+`<rect x="292" y="56" width="10" height="28" rx="2" fill="#2a2a2a"/>`;
+  if(gun==='gold') return `<rect x="250" y="66" width="150" height="9" rx="3" fill="url(#g_gold)" stroke="#6b4a00"/><rect x="382" y="62" width="18" height="17" rx="3" fill="url(#g_gold)" stroke="#6b4a00"/><rect x="300" y="64" width="8" height="13" rx="2" fill="#a0740a"/>`;
+  if(gun==='rail') return `<rect x="262" y="66" width="136" height="9" fill="#29d3ff" opacity=".7" filter="url(#blur6)"/><rect x="262" y="68" width="134" height="5" fill="#bff4ff" class="glow"/><rect x="250" y="60" width="148" height="6" rx="2" fill="#2a2d31" stroke="#111"/><rect x="250" y="75" width="148" height="6" rx="2" fill="#2a2d31" stroke="#111"/>${[270,300,330,360].map(x=>`<rect x="${x}" y="58" width="6" height="25" rx="2" fill="#4a4f57" stroke="#111"/>`).join('')}<circle cx="398" cy="70.5" r="5" fill="#e8fbff" class="glow"/>`;
+  return `<rect x="250" y="66" width="150" height="9" rx="3" fill="${B}" stroke="#111"/><rect x="384" y="63" width="16" height="15" rx="3" fill="#222"/>`; }
+function tankTop(t,color){ let s=''; const has=k=>t===k||(t==='pack'&&k!=='radar');
+  if(has('missile')) s+=`<path d="M160 52 L162 44" stroke="#222" stroke-width="4"/><rect x="138" y="26" width="44" height="20" rx="3" fill="${shade(color,-.25)}" stroke="#111" stroke-width="1.4"/>${[30,36,42].map(y=>`<path d="M178 ${y} l10 0" stroke="#ccd0d5" stroke-width="4" stroke-linecap="round"/><path d="M186 ${y} l4 0" stroke="#d7262e" stroke-width="4" stroke-linecap="round"/>`).join('')}`;
+  if(has('mg')) s+=`<rect x="226" y="42" width="10" height="11" fill="#2a2a2a"/><rect x="224" y="34" width="24" height="9" rx="2" fill="#1d1d1d" stroke="#000"/><rect x="214" y="35" width="10" height="8" rx="1" fill="${shade(color,-.2)}" stroke="#111"/><path d="M248 38.5 L284 38.5" stroke="#111" stroke-width="3" stroke-linecap="round"/><path d="M284 38.5 l4 0" stroke="#ffb02e" stroke-width="2.5"/>`;
+  if(has('smoke')) s+=[0,1,2].map(i=>`<rect x="${264+i*7}" y="${52+i*3}" width="6" height="12" rx="2" fill="#2d3326" stroke="#111" transform="rotate(-35 ${267+i*7} ${58+i*3})"/>`).join('');
+  if(t==='radar') s+=`<path d="M170 52 V26" stroke="#333" stroke-width="3"/><g transform="rotate(-20 170 22)"><ellipse cx="170" cy="22" rx="16" ry="6" fill="#d9dde2" stroke="#333" stroke-width="1.4"/><path d="M170 22 L170 12" stroke="#333" stroke-width="1.6"/></g><circle cx="170" cy="11" r="2.4" fill="#ff2a2a" class="glow"/>`;
+  return s; }
 function tankSVG(car,o={}){
-  const C=CAR[car.id]; const color=(car.mods&&car.mods.paint)||car.color||C.color; const u='t'+(++UID);
-  let s=`<svg viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg" ${o.w?`width="${o.w}"`:''} shape-rendering="geometricPrecision"><defs><linearGradient id="tb${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(color,.3)}"/><stop offset=".6" stop-color="${color}"/><stop offset="1" stop-color="${shade(color,-.5)}"/></linearGradient></defs>`;
+  const C=CAR[car.id], M=car.mods||{}; const camo=M.camo||'wood', CP=TANK_CAMO[camo];
+  const color=M.paint||(CP?CP[0]:null)||car.color||C.color; const u='t'+(++UID);
+  const arm=M.armour||'none', trk=M.tracks||'stock', glow=M.glow&&M.glow!=='none'?M.glow:null, dec=M.decal&&M.decal!=='none'?M.decal:null;
+  const HULL='M30 112 L56 88 L340 88 L372 112 Z', TUR='M136 92 L156 58 Q160 52 170 52 L260 52 Q272 52 278 60 L296 92 Z';
+  let s=`<svg viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg" ${o.w?`width="${o.w}"`:''} shape-rendering="geometricPrecision"><defs><linearGradient id="tb${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(color,.3)}"/><stop offset=".6" stop-color="${color}"/><stop offset="1" stop-color="${shade(color,-.5)}"/></linearGradient><clipPath id="tc${u}"><path d="${HULL}"/><path d="${TUR}"/></clipPath></defs>`;
+  if(glow) s+=`<ellipse cx="200" cy="150" rx="186" ry="12" fill="${glow}" opacity=".7" filter="url(#blur6)"/><ellipse cx="200" cy="151" rx="160" ry="4" fill="${glow}" opacity=".85"/>`;
   s+=`<ellipse cx="200" cy="152" rx="185" ry="8" fill="url(#carShadow)"/>`;
-  s+=`<rect x="250" y="66" width="150" height="9" rx="3" fill="${shade(color,-.3)}" stroke="#111"/><rect x="384" y="63" width="16" height="15" rx="3" fill="#222"/>`;
+  s+=flagArt(M.flag,72,88,20,34,-1);
+  s+=tankGun(M.barrel||'std',color);
   if(o.driver) s+=driverG(o,180,14,0.22);
-  s+=`<path d="M136 92 L156 58 Q160 52 170 52 L260 52 Q272 52 278 60 L296 92 Z" fill="url(#tb${u})" stroke="#111" stroke-width="1.5"/>`;
+  s+=`<path d="${TUR}" fill="url(#tb${u})" stroke="#111" stroke-width="1.5"/>`;
   s+=`<rect x="186" y="44" width="34" height="10" rx="4" fill="${shade(color,-.2)}" stroke="#111"/><rect x="183" y="56" width="40" height="5" rx="2" fill="#222"/>`;
-  s+=`<path d="M30 112 L56 88 L340 88 L372 112 Z" fill="url(#tb${u})" stroke="#111" stroke-width="1.5"/><rect x="40" y="92" width="320" height="22" fill="url(#p_camo)" opacity=".45"/>`;
+  s+=`<path d="${HULL}" fill="url(#tb${u})" stroke="#111" stroke-width="1.5"/>${camo==='wood'?`<rect x="40" y="92" width="320" height="22" fill="url(#p_camo)" opacity=".45"/>`:''}`;
+  if(CP) s+=tankCamo(camo,u)+`<path d="${TUR}" fill="none" stroke="#111" stroke-width="1.5"/><path d="${HULL}" fill="none" stroke="#111" stroke-width="1.5"/><rect x="183" y="56" width="40" height="5" rx="2" fill="#222"/>`;
+  if(arm==='reactive'||arm==='full'){ const bc=shade(color,-.12); for(let i=0;i<14;i++) s+=`<rect x="${66+i*19}" y="91" width="16" height="11" rx="1.5" fill="${bc}" stroke="#111" stroke-width="1"/><circle cx="${74+i*19}" cy="96.5" r="1.3" fill="#111" opacity=".5"/>`; for(let i=0;i<5;i++) s+=`<rect x="${168+i*16}" y="70" width="14" height="14" rx="1.5" fill="${bc}" stroke="#111" stroke-width="1"/>`; }
+  if(dec) s+=toyDecal([150,90,120,13],dec,u,color);
   s+=`<rect x="20" y="108" width="364" height="42" rx="21" fill="#1c1c1c"/>`;
-  s+=`<g class="treadMove">${Array.from({length:30},(_,i)=>`<rect x="${24+i*12}" y="108" width="6" height="4" fill="#3a3a3a"/><rect x="${24+i*12}" y="146" width="6" height="4" fill="#3a3a3a"/>`).join('')}</g>`;
-  for(let i=0;i<7;i++){ const x=58+i*48; s+=`<g ${o.spin?'class="wheelSpin"':''}><circle cx="${x}" cy="129" r="15" fill="#3d3d3d" stroke="#111"/><circle cx="${x}" cy="129" r="6" fill="#777"/><path d="M${x-12} 129 H${x+12} M${x} 117 V141" stroke="#555" stroke-width="2"/></g>`; }
-  s+=`<circle cx="36" cy="129" r="11" fill="#555"/><circle cx="368" cy="129" r="11" fill="#555"/>`;
+  const tc=trk==='neon'?'#29d3ff':trk==='gold'?'#d4a52a':trk==='chrome'?'#c9ced4':'#3a3a3a';
+  s+=`<g class="treadMove">${Array.from({length:30},(_,i)=>`<rect x="${24+i*12}" y="108" width="6" height="4" fill="${tc}"/><rect x="${24+i*12}" y="146" width="6" height="4" fill="${tc}"/>`).join('')}</g>`;
+  const WF={stock:['#3d3d3d','#777','#555'],chrome:['url(#g_chromeR)','#f4f6f8','#8a9097'],gold:['url(#g_gold)','#fff3b0','#a0740a'],neon:['#141820','#7ee8ff','#29d3ff']}[trk]||['#3d3d3d','#777','#555'];
+  for(let i=0;i<7;i++){ const x=58+i*48; s+=`<g ${o.spin?'class="wheelSpin"':''}><circle cx="${x}" cy="129" r="15" fill="${WF[0]}" stroke="${trk==='neon'?'#29d3ff':'#111'}" ${trk==='neon'?'stroke-width="2" class="glow"':''}/><circle cx="${x}" cy="129" r="6" fill="${WF[1]}"/><path d="M${x-12} 129 H${x+12} M${x} 117 V141" stroke="${WF[2]}" stroke-width="2"/></g>`; }
+  s+=`<circle cx="36" cy="129" r="11" fill="${trk==='stock'?'#555':WF[0]}"/><circle cx="368" cy="129" r="11" fill="${trk==='stock'?'#555':WF[0]}"/>`;
+  if(trk==='neon') s+=`<rect x="20" y="108" width="364" height="42" rx="21" fill="none" stroke="#29d3ff" stroke-width="2" opacity=".8" class="glow"/>`;
+  if(arm==='skirts'||arm==='full'){ const sc=shade(color,-.18); s+=`<path d="M40 104 L352 104 L366 112 L362 122 L44 122 Z" fill="${sc}" stroke="#111" stroke-width="1.4"/>${Array.from({length:8},(_,i)=>`<circle cx="${60+i*40}" cy="113" r="1.8" fill="#111" opacity=".6"/>`).join('')}<path d="M44 108 L352 108" stroke="${shade(color,.2)}" stroke-width="1" opacity=".6"/>`; if(CP) s+=`<g opacity=".8">${tankCamo(camo,u+'s').replace(`url(#tc${u}s)`,`url(#ts${u})`)}</g><clipPath id="ts${u}"><path d="M40 104 L352 104 L366 112 L362 122 L44 122 Z"/></clipPath>`; }
+  if(arm==='blade'||arm==='full') s+=`<path d="M352 104 L378 112" stroke="#2a2a2a" stroke-width="6"/><path d="M372 94 L390 90 Q400 118 392 150 L372 148 Q380 120 372 94 Z" fill="#5a5e64" stroke="#111" stroke-width="1.5"/>${[100,112,124,136].map(y=>`<path d="M${392+(y-118)*(y>118?-.05:.05)} ${y} l8 3 l-8 3 Z" fill="#c9ced4" stroke="#111" stroke-width=".8"/>`).join('')}`;
   s+=`<text x="90" y="105" font-size="12" font-weight="700" fill="#e8e0c0" font-family="Arial" opacity=".8">★ 01</text>`;
+  s+=tankTop(M.turret||'none',color);
   return s+'</svg>';
 }
 
@@ -3687,7 +3772,7 @@ const GLOBAL_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hi
 <linearGradient id="g_rose" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe0d6"/><stop offset=".5" stop-color="#d9907a"/><stop offset="1" stop-color="#f6c2b0"/></linearGradient>
 <linearGradient id="g_bluem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd4ff"/><stop offset=".5" stop-color="#1b4fbf"/><stop offset="1" stop-color="#9b6bff"/></linearGradient>
 <pattern id="p_buzz" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#000"/><circle cx="3" cy="3" r=".6" fill="#fff"/></pattern>
-<filter id="blur6"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="blur6"><feGaussianBlur stdDeviation="6"/></filter><filter id="blur2"><feGaussianBlur stdDeviation="2"/></filter>
 <radialGradient id="tyreG"><stop offset=".6" stop-color="#2a2a2a"/><stop offset=".85" stop-color="#151515"/><stop offset="1" stop-color="#050505"/></radialGradient>
 <radialGradient id="rimSteel" cx="40%" cy="35%"><stop offset="0" stop-color="#c9ced3"/><stop offset="1" stop-color="#6d737b"/></radialGradient>
 <linearGradient id="rimAlloy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#c3cad1"/><stop offset="1" stop-color="#7b838b"/></linearGradient>
@@ -5090,12 +5175,12 @@ function tabGarage(){ const s=G.state; { const ct=custToys(s), sk=String(SUB.sel
   if(!SUB.pend||SUB.pend.uid!==sel.uid) SUB.pend={uid:sel.uid,mods:{}};
   const pend=SUB.pend.mods, view={...sel, mods:{...sel.mods,...pend}};
   const mods=Object.entries(CAR_MODS).filter(([k,m])=>(!m.only||m.only.includes(bodyBase(C)))&&(!m.not||!m.not.includes(bodyBase(C))));
-  const optBtns=(k,m)=>m.opts.filter(o=>(!o[3]||o[3].includes(bodyBase(CAR[sel.id])))&&!(k==='decal'&&['heli','jet'].includes(C.body)&&!TOY_DEC.includes(o[1]))).map(([lbl,val,price])=>{ const on=(sel.mods[k]||defaultMod(sel,k))===val, tr=pend[k]===val, had=modOwned(sel,k,val)||!price; const oc=`modClick('${sel.uid}','${k}','${val}',${price},'${esc(lbl).replace(/'/g,'')}')`;
+  const optBtns=(k,m)=>m.opts.filter(o=>(!o[3]||o[3].includes(bodyBase(CAR[sel.id])))&&!(k==='decal'&&['heli','jet','tank'].includes(C.body)&&!TOY_DEC.includes(o[1]))).map(([lbl,val,price])=>{ const on=(sel.mods[k]||defaultMod(sel,k))===val, tr=pend[k]===val, had=modOwned(sel,k,val)||!price; const oc=`modClick('${sel.uid}','${k}','${val}',${price},'${esc(lbl).replace(/'/g,'')}')`;
       return k==='paint'? `<button class="swatch ${on&&!pend[k]?'sel':''} ${tr?'trySw':''} ${had&&!on?'hadSw':''}" title="${lbl}${had?' (yours)':' '+money(price)}" style="background:${SPECIAL_SW[val]||val}" onclick="${oc}"></button>`
         : `<button class="opt ${on&&!pend[k]?'sel':''} ${tr?'tryOpt':''}" onclick="${oc}">${lbl}${on&&!pend[k]?'':had&&price?` <small class="pos">✓ yours</small>`:price?` <small class="goldT">${money(price)}</small>`:''}</button>`; }).join('')
       + (pend[k]? `<button id="buyMod_${k}" class="btn gold small pulseBuy" onclick="modBuyAsk('${sel.uid}','${k}')">Buy now ${money(modPrice(k,pend[k]))}</button>`:'');
   const row=([k,m])=>`<div class="label">${m.icon} ${m.name}</div><div class="optRow">${optBtns(k,m)}</div>`;
-  const top=mods.filter(([k])=>k==='paint'||k==='finish'), rest=mods.filter(([k])=>k!=='paint'&&k!=='finish');
+  const top=mods.filter(([k])=>k==='paint'||k==='finish'), rest=mods.filter(([k])=>k!=='paint'&&k!=='finish'); if(C.body==='tank'){ const O=['camo','barrel','armour','turret','tracks','flag','decal','glow']; rest.sort((a,b)=>O.indexOf(a[0])-O.indexOf(b[0])); }
   const pk=Object.keys(pend), total=pk.reduce((t,k)=>t+modPrice(k,pend[k]),0);
   return `<div class="garTop"><div class="thumbRow">${s.cars.map(c=>`<div class="thumb ${c.uid===sel.uid?'sel':''}" onclick="garSel('${c.uid}')">${carSVG(c)}<b>${esc(CAR[c.id].name)}</b>${c.uid===s.display.car?'<br><span class="pos">🅿️ In driveway</span>':''}</div>`).join('')}${toyThumbs(null)}</div>
     ${top.length?`<div class="card garPaint">${top.map(row).join('')}</div>`:''}</div>
@@ -5108,7 +5193,7 @@ function tabGarage(){ const s=G.state; { const ct=custToys(s), sk=String(SUB.sel
    ${rest.map(row).join('')}</div></div>`; }
 function modPrice(k,val){ const o=CAR_MODS[k].opts.find(o=>o[1]===val); return o?o[2]:0; }
 function modLabel(k,val){ const o=CAR_MODS[k].opts.find(o=>o[1]===val); return o?o[0]:val; }
-function defaultMod(car,k){ const C=CAR[car.id]; if(C.extra.mods&&C.extra.mods[k]) return C.extra.mods[k]; return {paint:car.color||C.color, finish:'gloss', rims:C.extra.rims||(C.price<20000?'steel':'alloy'), spoiler:C.extra.spoiler||'none', kit:C.extra.kit||'none', height:C.extra.lift?'lift':'stock', decal:C.extra.flames?'flames':C.extra.stripes?'stripes':'none', tint:'none', glow:'none', extras:'none', livery:'stock', tail:'same', lights:'none', skids:'black', weapons:'none', gear:C.extra.bullbar?'bull':C.extra.roofrack?'rack':'none', gearcol:'black'}[k]; }
+function defaultMod(car,k){ const C=CAR[car.id]; if(C.extra.mods&&C.extra.mods[k]) return C.extra.mods[k]; return {paint:car.color||C.color, finish:'gloss', rims:C.extra.rims||(C.price<20000?'steel':'alloy'), spoiler:C.extra.spoiler||'none', kit:C.extra.kit||'none', height:C.extra.lift?'lift':'stock', decal:C.extra.flames?'flames':C.extra.stripes?'stripes':'none', tint:'none', glow:'none', extras:'none', camo:'wood', barrel:'std', armour:'none', turret:'none', tracks:'stock', flag:'none', livery:'stock', tail:'same', lights:'none', skids:'black', weapons:'none', gear:C.extra.bullbar?'bull':C.extra.roofrack?'rack':'none', gearcol:'black'}[k]; }
 function modOwned(car,k,val){ return (car.mods[k]||defaultMod(car,k))===val || !!(car.owned&&car.owned[k]&&car.owned[k].includes(val)); }
 function modClick(u,k,val,price,lbl){ const car=G.state.cars.find(c=>c.uid===u); if(!SUB.pend||SUB.pend.uid!==u) SUB.pend={uid:u,mods:{}};
   if((car.mods[k]||defaultMod(car,k))===val){ delete SUB.pend.mods[k]; render(); return; }
