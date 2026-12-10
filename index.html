@@ -1101,7 +1101,7 @@ const CAR_LIST = [
  ['Thunderstomp Monster Truck','truck',440000,'#e8302f',{rims:'black',decal:'claw'}],
  ['Apocalypse Titan Monster Truck (fully kitted)','truck',1000000,'#7a2be2',{mods:{finish:'pearl',rims:'gold',kit:'carbon',decal:'flames',glow:'#29d3ff',tint:'limo',gear:'full',gearcol:'chrome'}}],
  ['Ferrari 458','f458',250000,'#e8177f',{rims:'black'}],
- ['Lightning McQueen','mcq',500000,'#e3141b',{spoiler:'duck'}],
+ ['Lightning McQueen','mcq',500000,'#e3141b',{spoiler:'gt'}],
  ["Brian's Toyota Supra",'ffsupra',350000,'#ff6a10',{spoiler:'gt',rims:'chrome',kit:'street'}],
  ['Optimus Prime','optimus',800000,'#1a3fa6',{rims:'chrome'}],
  ['Tesla Cybertruck','cyber',150000,'#b9c0c7',{rims:'black'}],
@@ -2518,13 +2518,13 @@ function driverG(o,x,y,sc,P){ return o.driver? `<g transform="translate(${x} ${y
 function bodyBase(C){ const B=BODIES[C.body]; return (B&&B.base)||C.body; }
 /* livery & details for the movie / game cars (drawn over the body, inside its squash transform) */
 function sigCarArt(B,u,m){ let s=''; const CL=x=>`<g clip-path="url(#cl${u})">${x}</g>`;
-  if(B.mcq){ /* Lightning McQueen: big yellow bolt, 95 on the door, eye in the windscreen, grin on the bumper */
-    s+=CL(`<path d="M58 106 L196 95 L186 103 L306 92 L298 100 L352 97 L268 116 L278 108 L170 118 L180 110 L64 114 Z" fill="#ffd21f" stroke="#c43c00" stroke-width="2.2" stroke-linejoin="round"/><path d="M80 108 L190 100 L184 105 L290 97" stroke="#ff8a00" stroke-width="2.4" fill="none"/>`);
-    s+=`<text x="206" y="119" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-style="italic" font-size="30" fill="#ffd21f" stroke="#8a0a0a" stroke-width="1.6" paint-order="stroke">95</text>`;
-    s+=`<text x="64" y="93" font-family="Arial" font-weight="700" font-size="8.5" fill="#fff" opacity=".9">RUST-EZE</text>`;
-    s+=`<g clip-path="url(#wcl${u})"><ellipse cx="229" cy="71" rx="15" ry="11.5" fill="#fff" stroke="#222" stroke-width="1.2"/><circle cx="235" cy="72" r="7.2" fill="#2f86e8"/><circle cx="236" cy="72" r="3.6" fill="#0b0b0b"/><circle cx="233.5" cy="69.5" r="1.6" fill="#fff"/><path d="M213 66 Q228 56 246 64" stroke="#a80e14" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>`;
-    s+=`<path d="M326 108 Q352 124 386 112 Q356 116 326 108 Z" fill="#3a0a0a" stroke="#1a0000" stroke-width="1.2"/><path d="M334 111 Q354 117 378 113" stroke="#fff" stroke-width="2.4" fill="none" opacity=".9"/>`;
-    s+=`<path d="M352 92 Q366 90 376 96 L372 100 Q362 98 352 98 Z" fill="#fff3a0" stroke="#7a5a00" stroke-width="1"/>`; }
+  if(B.mcq){ /* Lightning McQueen (original design): white & gold side swoosh, #27 roundel, coin sponsor, headlight eyes, smiley grille */
+    s+=CL(`<path d="M40 112 Q120 92 210 100 Q290 106 382 92 L384 102 Q292 118 208 110 Q124 104 44 122 Z" fill="#fff" stroke="#e0a800" stroke-width="2.4" stroke-linejoin="round"/><path d="M46 117 Q124 99 208 106 Q292 113 382 97" stroke="#ffc21a" stroke-width="2.6" fill="none"/>`);
+    s+=`<circle cx="200" cy="96" r="16" fill="#fff" stroke="#111" stroke-width="2"/><text x="200" y="104" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="20" fill="#111">27</text>`;
+    s+=`<text x="44" y="90" font-family="Arial Black,Arial" font-weight="900" font-size="8.5" fill="#fff" stroke="#7a0008" stroke-width=".6" paint-order="stroke">MONEY MOVES</text>`;
+    s+=`<circle cx="290" cy="86" r="7" fill="url(#g_gold)" stroke="#8a6400" stroke-width="1"/><text x="290" y="89.5" text-anchor="middle" font-family="Arial" font-weight="900" font-size="9" fill="#6b4a00">$</text>`;
+    s+=`<ellipse cx="362" cy="95" rx="9" ry="7.5" fill="#fff" stroke="#222" stroke-width="1.2"/><circle cx="365" cy="95.5" r="4.4" fill="#22b04b"/><circle cx="365.5" cy="95.5" r="2.2" fill="#0b0b0b"/><circle cx="363.8" cy="93.8" r="1" fill="#fff"/><path d="M352 88 Q362 84 372 89" stroke="#7a0008" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    s+=`<path d="M346 110 Q362 121 384 113" stroke="#1a0000" stroke-width="3.2" fill="none" stroke-linecap="round"/>`; }
   if(B.ff){ /* Brian's Supra: dark grey 'tribal' side graphic with silver edge */
     s+=CL(`<path d="M352 98 L300 103 L314 94 L248 105 L262 96 L192 107 L206 98 L118 109 L132 100 L44 107 L56 114 L150 113 L138 120 L232 111 L222 118 L292 109 L284 116 L346 104 Z" fill="#2c2c30" stroke="#d8dde2" stroke-width="1.6" stroke-linejoin="round"/>`);
   }
@@ -2811,7 +2811,7 @@ function carSVG(car, o={}){
         ${[200,225,250,270,290,315,340].map(d=>{ const a=d*Math.PI/180, rr=(R0+R1)/2; return `<circle cx="${(x+Math.cos(a)*rr).toFixed(1)}" cy="${(b+Math.sin(a)*rr*0.97).toFixed(1)}" r="1.4" fill="${CARB?'#9aa0a6':'#d8dde2'}" stroke="#333" stroke-width=".5"/>`; }).join('')}`; }
     else if(B.flare) s+=`<path d="M${x-wr-10} ${ay2} A${wr+10} ${wr+10} 0 0 1 ${x+wr+10} ${ay2}" stroke="${bodyBase(C)==='box'?'#1a1a1a':bodyFill}" stroke-width="7" fill="none"/>`;
     s+=tyreAndRim(x,wy,wr,rims,B.calipers||C.price>150000,o.spin,u);
-    if(B.mcq) s+=`<circle cx="${x}" cy="${wy}" r="${wr*0.8}" fill="none" stroke="#f4f4f4" stroke-width="${wr*0.13}" stroke-dasharray="${wr*0.18} ${wr*0.08}" opacity=".7"/>${m.rims?'':`<circle cx="${x}" cy="${wy}" r="${wr*0.5}" fill="#d0121a" stroke="#7a0008" stroke-width="1.5"/><circle cx="${x}" cy="${wy}" r="${wr*0.16}" fill="url(#g_silver)"/>`}`;
+    if(B.mcq) s+=`<circle cx="${x}" cy="${wy}" r="${wr*0.82}" fill="none" stroke="#f4f4f4" stroke-width="${wr*0.12}" opacity=".85"/>${m.rims?'':`<circle cx="${x}" cy="${wy}" r="${wr*0.5}" fill="#d0121a" stroke="#7a0008" stroke-width="1.5"/><circle cx="${x}" cy="${wy}" r="${wr*0.16}" fill="url(#g_silver)"/>`}`;
   }
   s+=`<g transform="translate(0 ${dy})"><g transform="${sq}">`;
   { const fx=B.front[0], fy=B.front[1], by=B.wy+3;
