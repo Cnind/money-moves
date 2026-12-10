@@ -3096,23 +3096,23 @@ function houseExtras(h,o={}){ HX_BAD=[];
     ${[0,1,2,3,4,5].map(k=>`<rect x="${150+k*90}" y="216" width="45" height="144" fill="#fff" opacity=".05"/>`).join('')}
     <path d="M118 210 L1000 210 L1000 216 L114 216 Z" fill="#8fd16a"/>${[[122,.8],[515,1.1],[585,.9]].map(([x,sc])=>`<g transform="translate(${x} 214) scale(${sc})"><rect x="-4" y="-34" width="8" height="34" fill="#5a3a1a"/><circle cx="0" cy="-46" r="20" fill="#3f8a3a"/><circle cx="-8" cy="-52" r="9" fill="#fff" opacity=".12"/></g>`).join('')}`;
   if(t==='stark'){ const k=h.id; /* Malibu hills: hazy brown-green mountains, dry scrubby hillside, palms */
-    if(!o.bg) back+=`<defs><linearGradient id="ssk${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb6c8"/><stop offset="1" stop-color="#dfe3dc"/></linearGradient><linearGradient id="smf${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8c8a70"/><stop offset="1" stop-color="#a9a88e"/></linearGradient><linearGradient id="smn${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f6d4c"/><stop offset="1" stop-color="#5a6040"/></linearGradient></defs>
+    if(!o.bg) back+=`<defs><linearGradient id="ssk${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb6c8"/><stop offset="1" stop-color="#dfe3dc"/></linearGradient><linearGradient id="smf${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8c8a70"/><stop offset="1" stop-color="#a9a88e"/></linearGradient><linearGradient id="smn${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f7040"/><stop offset="1" stop-color="#44603a"/></linearGradient></defs>
       <rect x="-400" y="-200" width="1400" height="420" fill="url(#ssk${k})"/>
       <path d="M-400 110 L-300 70 L-200 90 L-90 40 L20 76 L130 30 L250 66 L360 22 L470 60 L560 34 L680 72 L800 40 L1000 80 L1000 300 L-400 300 Z" fill="url(#smf${k})" opacity=".85"/>
-      <path d="M-400 150 L-280 104 L-170 136 L-60 92 L60 130 L170 84 L300 128 L420 90 L540 124 L650 96 L780 132 L900 100 L1000 120 L1000 300 L-400 300 Z" fill="url(#smn${k})"/>
-      ${[[-170,136,-200,190],[-60,92,-90,170],[170,84,140,170],[420,90,450,180],[650,96,620,180],[60,130,90,190],[900,100,860,190]].map(([a,b,c,d])=>`<path d="M${a} ${b} Q${(a+c)/2+12} ${(b+d)/2} ${c} ${d}" stroke="#4e5436" stroke-width="3" fill="none" opacity=".45"/>`).join('')}
+      <path d="M-400 150 L-300 40 L-210 96 L-120 10 L-20 80 L60 -10 L160 60 L260 -30 L360 50 L450 -6 L560 70 L660 0 L760 64 L860 -16 L1000 70 L1000 300 L-400 300 Z" fill="url(#smn${k})"/>${[[-300,40],[-120,10],[60,-10],[260,-30],[450,-6],[660,0],[860,-16]].map(([x,y])=>`<path d="M${x} ${y} L${x-26} ${y+90} L${x-8} ${y+150} M${x} ${y} L${x+22} ${y+80} L${x+10} ${y+170} M${x} ${y} L${x-4} ${y+120}" stroke="#3a4a2a" stroke-width="3" fill="none" opacity=".35"/>`).join('')}
+      ${[[-210,96,-240,190],[-20,80,-50,170],[160,60,130,170],[360,50,390,180],[560,70,530,180],[760,64,790,190]].map(([a,b,c,d])=>`<path d="M${a} ${b} Q${(a+c)/2+12} ${(b+d)/2} ${c} ${d}" stroke="#4e5436" stroke-width="3" fill="none" opacity=".45"/>`).join('')}
       <path d="M-300 178 L-200 166 L-120 176 L-40 160 L40 170 M300 150 L380 140 L440 150 L520 136 L600 146" stroke="#d8cdb0" stroke-width="2" fill="none" opacity=".7"/>
       <rect x="-400" y="-200" width="1400" height="420" fill="#fff" opacity=".12"/>
-      <path d="M-400 200 Q-200 184 0 196 Q200 206 400 190 Q700 178 1000 196 L1000 300 L-400 300 Z" fill="#7d8650"/>
+      <path d="M-400 200 Q-200 184 0 196 Q200 206 400 190 Q700 178 1000 196 L1000 300 L-400 300 Z" fill="#5f8a44"/>
       ${Array.from({length:22},(_,i)=>`<circle cx="${-390+i*66}" cy="${196+(i*37)%14}" r="${10+(i*13)%9}" fill="${i%3?'#3f5a32':'#4d6a3a'}"/>`).join('')}
       ${[[-330,.6],[-250,.5],[650,.55],[740,.65],[880,.5]].map(([x,sc])=>`<g transform="translate(${x} 214) scale(${sc})"><path d="M0 0 Q10 -90 4 -190" stroke="#6b5a3a" stroke-width="9" fill="none"/>${[0,1,2,3,4,5].map(i=>`<path d="M4 -190 q${-56+i*22} ${-22+Math.abs(i-2.5)*12} ${-76+i*30} ${22+Math.abs(i-2.5)*10}" stroke="#3c6b34" stroke-width="9" fill="none" stroke-linecap="round"/>`).join('')}</g>`).join('')}
-      <path d="M-400 250 Q-200 232 -40 252 Q40 262 80 300 L-400 300 Z" fill="#8a8048"/>`;
-    back+=`<defs><linearGradient id="shl${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c9a56"/><stop offset=".5" stop-color="#857a44"/><stop offset="1" stop-color="#6e5e38"/></linearGradient></defs>
+      <path d="M-400 250 Q-200 232 -40 252 Q40 262 80 300 L-400 300 Z" fill="#6a8a46"/>`;
+    back+=`<defs><linearGradient id="shl${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fca62"/><stop offset=".5" stop-color="#78b852"/><stop offset="1" stop-color="#62a244"/></linearGradient></defs>
       <path d="M118 212 L1000 212 L1000 360 L-60 360 Q-20 330 10 312 Q40 296 58 284 Q74 262 92 246 Q104 230 118 212 Z" fill="url(#shl${k})"/>
       <path d="M118 212 Q104 230 92 246 Q74 262 58 284 Q40 296 10 312 Q-20 330 -60 360 L-20 360 Q8 334 40 316 Q70 298 84 276 Q100 254 118 236 Z" fill="#6a5434" opacity=".7"/>
-      ${Array.from({length:26},(_,i)=>{ const x=130+((i*97)%860), y=226+((i*53)%120); return `<ellipse cx="${x}" cy="${y}" rx="${14+(i*7)%12}" ry="${8+(i*5)%6}" fill="${['#5f6b34','#7a7a3e','#4f5c2e','#8a6e40'][i%4]}" opacity=".85"/>`; }).join('')}
-      ${Array.from({length:30},(_,i)=>{ const x=125+((i*61)%880), y=222+((i*41)%130); return `<path d="M${x} ${y} l-4 -8 M${x} ${y} l0 -10 M${x} ${y} l4 -8" stroke="#c9b46a" stroke-width="1.5" opacity=".6"/>`; }).join('')}
-      <path d="M118 210 L1000 210 L1000 215 L114 215 Z" fill="#a9a860"/>
+      ${Array.from({length:26},(_,i)=>{ const x=130+((i*97)%860), y=226+((i*53)%120); return `<ellipse cx="${x}" cy="${y}" rx="${14+(i*7)%12}" ry="${8+(i*5)%6}" fill="${['#4f8a3a','#5e9c44','#3f7a32','#6aaa4c'][i%4]}" opacity=".8"/>`; }).join('')}
+      ${Array.from({length:30},(_,i)=>{ const x=125+((i*61)%880), y=222+((i*41)%130); return `<path d="M${x} ${y} l-4 -8 M${x} ${y} l0 -10 M${x} ${y} l4 -8" stroke="#a6dc80" stroke-width="1.5" opacity=".7"/>`; }).join('')}
+      <path d="M118 210 L1000 210 L1000 215 L114 215 Z" fill="#a4d872"/>
       <defs><linearGradient id="ssw${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa6c9"/><stop offset="1" stop-color="#1f6f9a"/></linearGradient></defs>
       <path d="M-400 240 Q-200 236 0 242 Q70 244 112 236 L118 212 Q122 240 124 262 Q128 300 140 336 Q150 362 162 386 L-400 386 Z" fill="#e3cf9a"/>
       <path d="M-400 244 Q-200 240 0 246 Q70 248 110 242 Q116 262 118 280 Q122 312 132 340 Q140 360 146 374 L-400 374 Z" fill="url(#ssw${k})"/>
@@ -3148,11 +3148,15 @@ function houseExtras(h,o={}){ HX_BAD=[];
     if(!o.bg) back+=`<defs><linearGradient id="hgs${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f9fb4"/><stop offset=".45" stop-color="#bcc8c6"/><stop offset=".8" stop-color="#f1dcac"/><stop offset="1" stop-color="#f6e6c0"/></linearGradient></defs>
       <rect x="-400" y="-200" width="1400" height="460" fill="url(#hgs${k})"/>
       ${cl(-260,40,1.2)+cl(-40,110,1)+cl(440,50,1.3)+cl(620,140,1)+cl(840,60,1.2)+cl(200,-10,.9)}
+      <path d="M-400 200 L-330 120 L-280 150 L-200 70 L-130 130 L-60 90 L20 150 L100 80 L180 140 L260 60 L340 120 L420 70 L500 140 L580 90 L660 150 L740 64 L820 120 L900 80 L1000 130 L1000 260 L-400 260 Z" fill="#8a8c8e" opacity=".75"/>
+      <path d="M-400 236 L-320 170 L-250 196 L-170 130 L-100 180 L-40 150 L30 196 L600 196 L660 150 L720 180 L790 120 L860 170 L930 140 L1000 176 L1000 260 L-400 260 Z" fill="#6b6762"/>${[[-170,130],[790,120],[-320,170],[930,140],[660,150]].map(([x,y])=>`<path d="M${x} ${y} L${x-14} ${y+40} L${x-4} ${y+70} M${x} ${y} L${x+16} ${y+34}" stroke="#4e4a46" stroke-width="3" fill="none" opacity=".6"/><path d="M${x} ${y} L${x+22} ${y+30} L${x+4} ${y+44} L${x-12} ${y+24} Z" fill="#9a958c" opacity=".55"/>`).join('')}
+      <rect x="-400" y="190" width="1400" height="40" fill="#e8e2d2" opacity=".35"/>
       <path d="M-400 232 Q-260 200 -120 220 Q-40 206 0 224 L0 260 L-400 260 Z M600 222 Q720 196 860 214 Q940 204 1000 218 L1000 260 L600 260 Z" fill="#5f6a5c"/>`;
     back+=`<defs><linearGradient id="hgl${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d9098"/><stop offset="1" stop-color="#4b5d68"/></linearGradient></defs><rect x="-400" y="250" width="1400" height="114" fill="url(#hgl${k})"/>${Array.from({length:24},(_,i)=>`<path d="M${-380+((i*97)%1360)} ${262+((i*29)%96)} h${24+(i%3)*12}" stroke="#d8e2e2" stroke-width="2" opacity=".45"/>`).join('')}
       <path d="M-400 280 L-300 246 L-200 262 L-110 236 L-30 258 L0 300 L-400 300 Z M600 300 L640 250 L720 240 L820 262 L900 244 L1000 262 L1000 300 Z" fill="#6f695c"/>
       <path d="M-400 362 Q0 358 400 363 Q700 366 1000 361 L1000 386 L-400 386 Z" fill="#5d6450"/><path d="M-400 362 Q0 358 400 363 Q520 364 560 364" stroke="#c9c2a4" stroke-width="3" fill="none"/>
-      <path d="M548 386 Q556 330 600 306 Q640 290 700 292 L1000 292 L1000 386 Z" fill="#6f7a5a"/><path d="M548 386 Q556 330 600 306 Q640 290 700 292 L1000 292" stroke="#c9c2a4" stroke-width="4" fill="none"/>${Array.from({length:22},(_,i)=>`<path d="M${600+((i*53)%400)} ${304+((i*31)%76)} l-3 -6 M${600+((i*53)%400)} ${304+((i*31)%76)} l0 -8 M${600+((i*53)%400)} ${304+((i*31)%76)} l3 -6" stroke="#4f5a3e" stroke-width="1.4" opacity=".7"/>`).join('')}`; }
+      <path d="M540 386 L548 344 L1000 344 L1000 386 Z" fill="#7b7466"/>${[356,370].map(y=>`<path d="M${546-(y-344)*0.2} ${y} L1000 ${y}" stroke="#5f594e" stroke-width="1.5"/>`).join('')}${Array.from({length:24},(_,i)=>`<path d="M${560+i*19+((i%2)*9)} ${i%2?356:344} l0 ${i%2?14:12} M${566+i*19} ${370} l0 16" stroke="#5f594e" stroke-width="1.5"/>`).join('')}
+      <path d="M548 344 Q552 314 596 300 Q640 290 700 292 L1000 292 L1000 344 Z" fill="#76875c"/><path d="M548 344 Q552 314 596 300 Q640 290 700 292 L1000 292" stroke="#c9c2a4" stroke-width="3" fill="none"/><path d="M548 344 L1000 344" stroke="#4f5a3e" stroke-width="3"/>${Array.from({length:18},(_,i)=>`<path d="M${610+((i*53)%380)} ${300+((i*31)%40)} l-3 -6 M${610+((i*53)%380)} ${300+((i*31)%40)} l0 -8 M${610+((i*53)%380)} ${300+((i*31)%40)} l3 -6" stroke="#4f5a3e" stroke-width="1.4" opacity=".7"/>`).join('')}`; }
   if(t==='taj') back+=`<rect x="-400" y="292" width="1400" height="60" fill="#e7dcc2"/>${[[-30,1],[630,-1]].map(([x,d])=>`<g><rect x="${x-(d>0?0:120)}" y="190" width="120" height="110" fill="#b5523b" stroke="#7a3222"/>${[0,1,2].map(i=>`<path d="M${x-(d>0?0:120)+14+i*36} 300 L${x-(d>0?0:120)+14+i*36} 248 Q${x-(d>0?0:120)+26+i*36} 230 ${x-(d>0?0:120)+38+i*36} 248 L${x-(d>0?0:120)+38+i*36} 300 Z" fill="#5a2418" stroke="#e8d8c0" stroke-width="2"/>`).join('')}<path d="M${x+d*60-26} 190 Q${x+d*60} 150 ${x+d*60+26} 190 Z" fill="#f4f1ea" stroke="#ccc"/><rect x="${x-(d>0?0:120)}" y="186" width="120" height="6" fill="#e8d8c0"/></g>`).join('')}`;
   if(t==='buckingham') back+=`<rect x="-400" y="292" width="1400" height="60" fill="#d9d2c0"/>${[-20,30,570,620].map((x,i)=>`<g><rect x="${x-5}" y="230" width="10" height="70" fill="#5a4030"/><circle cx="${x}" cy="${206-i%2*14}" r="${48-i%2*8}" fill="#3d6b35"/><circle cx="${x-14}" cy="${196-i%2*14}" r="20" fill="#4f8a44" opacity=".8"/></g>`).join('')}`;
   if(t==='castle'&&!o.scene) back+=`<rect x="-400" y="262" width="1400" height="18" fill="#14b8c4"/><path d="M-400 270 ${Array.from({length:36},()=>'q20 -3 40 0').join(' ')}" stroke="#fff" stroke-width="1.4" fill="none" opacity=".5" class="wave"/><rect x="-400" y="278" width="1400" height="4" fill="#c9b98a"/><rect x="-400" y="282" width="1400" height="46" fill="#a9a59c"/>${Array.from({length:36},(_,i)=>`<path d="M${-400+i*40} 282 L${-400+i*40} 328" stroke="#8d897f" stroke-width="1.2"/>`).join('')}<path d="M-400 297 L1000 297 M-400 312 L1000 312" stroke="#8d897f" stroke-width="1.2"/><rect x="-400" y="326" width="1400" height="4" fill="#c9b98a"/><rect x="-400" y="330" width="1400" height="30" fill="#14b8c4"/><path d="M-400 336 ${Array.from({length:36},()=>'q20 -3 40 0').join(' ')}" stroke="#fff" stroke-width="1.4" fill="none" opacity=".5" class="wave"/>`;
@@ -3220,7 +3224,9 @@ let SCENE_BG=null, MOVE_MODE=false, MOVE_SEL=null, SCENE_ZOOM={};
 /* pixels per metre of each house drawing (measured from its front door), so the avatar, cars and toys are drawn to the same scale as the house */
 const PPM_H={tent:44,caravan:46,treehouse:42,shack:45,cottage:44,brick:42,hamptons:39,modern:36,farm:32,beach:42,penthouse:30,glass:32,chalet:39,mansion:28,cityview:32,island:27,castle:19,skytower:22,palace:22,antilia:20,buckingham:14,taj:12,stark:30,pineapple:34,simpsons:38,cinderella:15,hogwarts:9};
 /* own lawn colours for homes with their own background */
-const LAWN_H={stark:['#948c4e','#6e6038'],pineapple:['#efe4bf','#d6c796'],cinderella:['#8fd176','#5fae4c'],hogwarts:['#6d7458','#4f5640']};
+/* homes where the avatar, cars, toys and pets stand higher up the yard, closer to the house */
+const STAND_Y={stark:372,hogwarts:384}; let SCENE_GND=436;
+const LAWN_H={stark:['#7fbf5a','#5f9c44'],pineapple:['#efe4bf','#d6c796'],cinderella:['#8fd176','#5fae4c'],hogwarts:['#6d7458','#4f5640']};
 function sceneScale(H){ const hp=H?(PPM_H[H.type]||36)*(H.opts.big&&H.type!=='beach'?0.9:1):42; return {hp, fp:Math.max(26,hp*1.6)}; }
 function sceneSVG(g,mini){
   const st=g.state; const home=st.houses.find(h=>h.uid===st.display.home); const car0=st.cars.find(c=>c.uid===st.display.car); const bigAir=car0&&['heli','jet'].includes(CAR[car0.id].body); const c2g=bigAir&&st.display.car2&&st.cars.find(c=>c.uid===st.display.car2); const car=bigAir?(c2g&&!['heli','jet'].includes(CAR[c2g.id].body)?c2g:null):car0;   /* aircraft park in the background; a 2nd ground vehicle then stands next to you */
@@ -3257,7 +3263,7 @@ function sceneSVG(g,mini){
   const HBEACH=!!(H&&((H.type==='beach'&&H.opts.big)||H.opts.beach)), HRIVER=!!(H&&H.opts.river&&!HBEACH), HLAKE=!!(H&&H.opts.lake); const WY=HBEACH?330:HRIVER?346:HLAKE?1:sceneWaterY(H,BGx), JET=!!(home&&home.renos&&home.renos.jetty&&WY); if(JET&&!HBEACH&&!HRIVER&&!HLAKE) s+=sceneJetty(st,WY);
   let CRT='', CRTY=300;
   s+=sceneToys(st,true,false,JET); const RECTS=[]; if(!JET) s+='<!--TRAILERS-->';
-  const HXS=H&&LAKE_COVE[H.type]?LAKE_COVE[H.type][0]:0; let DRIVE=null, DRV='', GATE='', FOOT=[190,490]; { const hb=houseBox(home||{id:'parents',renos:{},color:'#d9b48c'}); FOOT=[hb[0]+40+HXS+(OFF.house||0), hb[1]+40+HXS+(OFF.house||0)]; if(H&&H.type==='castle') FOOT=[300,700]; if(H&&H.type==='hogwarts') FOOT=[40,600]; } if(!H||(!['castle','treehouse','palace','taj','hogwarts'].includes(H.type)&&!H.opts.ground&&!H.opts.site)){ const gar=H&&home.renos&&home.renos.garage&&!['penthouse','skytower','tent','antilia','taj','buckingham','palace'].includes(H.type); const hsv=houseSVG(home||{id:'parents',renos:{},color:'#d9b48c'});
+  const HXS=H&&LAKE_COVE[H.type]?LAKE_COVE[H.type][0]:0, SY=H&&STAND_Y[H.type]||0; SCENE_GND=SY||436; let DRIVE=null, DRV='', GATE='', FOOT=[190,490]; { const hb=houseBox(home||{id:'parents',renos:{},color:'#d9b48c'}); FOOT=[hb[0]+40+HXS+(OFF.house||0), hb[1]+40+HXS+(OFF.house||0)]; if(H&&H.type==='castle') FOOT=[300,700]; if(H&&H.type==='hogwarts') FOOT=[40,600]; } if(!H||(!['castle','treehouse','palace','taj','hogwarts'].includes(H.type)&&!H.opts.ground&&!H.opts.site)){ const gar=H&&home.renos&&home.renos.garage&&!['penthouse','skytower','tent','antilia','taj','buckingham','palace'].includes(H.type); const hsv=houseSVG(home||{id:'parents',renos:{},color:'#d9b48c'});
     /* house coordinates: the driveway starts at the front door (or garage) and runs straight down to the road */
     const cvg=H&&H.type==='cityview', dw=cvg?96:gar?112:84, dcx=cvg?546:gar?525:hsv.door[0], yT=(gar||cvg)?300:hsv.door[1]-2, yB=448-60, x0=dcx-dw/2, x1=dcx+dw/2, sp=dw*0.24*(yB-yT)/90; DRIVE=[40+HXS+dcx+(OFF.house||0),dw];
     const bk=H&&H.type==='buckingham', fill=bk?'#d9d2c0':H&&H.type==='pineapple'?'#3d4449':night?'#3a3d44':'#9a9ea6', edge=bk?'#c9c0aa':night?'#555':'#c9ccd1';
@@ -3276,7 +3282,7 @@ function sceneSVG(g,mini){
   const held=heldItem(st);
   const heldTxt=held?`<text x="46" y="214" font-size="48" text-anchor="middle" dominant-baseline="central">${held.emoji}</text>`:'';
   if(!car){
-    const ah=1.75*FP*300/252, aw=ah*200/300, ax=doorPos[0]-aw/2, ay=Math.max(432,doorPos[1]+40)-ah*0.965;
+    const ah=1.75*FP*300/252, aw=ah*200/300, ax=(H&&H.type==='hogwarts'?740:doorPos[0])-aw/2, ay=(SY||Math.max(432,doorPos[1]+40))-ah*0.965;
     RECTS.push([ax+(OFF.avatar||0),ax+aw+(OFF.avatar||0),ay]); s+=MV('avatar',nest(ax,ay,aw,ah,'0 0 200 300',`<g class="bob">${avatarInner(st.avatar,{expr:g.mood(),pose:g.idlePose()})}${heldTxt}</g>`));
   } else {
     // real-life scale: the avatar is a 1.75 m person and the vehicle is drawn at its true size next to them
@@ -3292,7 +3298,7 @@ function sceneSVG(g,mini){
     const sc=R.len*ppm/R.u;                         // px per vehicle viewBox unit
     const ah=1.75*ppm*300/figU, aw=ah*200/300;
     const total=need(ppm), gx=car2? 24 : (H&&H.type==='castle')? Math.min(1000-30-total,570) : (()=>{ if(SIDE==='R') return FOOT[1]+12; if(SIDE==='L') return FOOT[0]-12-total; FRONT=true; return Math.max(30+LW,Math.min(1000-30-total,(1000-total)/2+40)); })();
-    if(car2&&gx+total>FOOT[0]) FRONT=true; if(FRONT) GROUND=446;
+    if(car2&&gx+total>FOOT[0]) FRONT=true; if(FRONT) GROUND=446; if(SY) GROUND=SY;
     const ax=gx-46/200*aw, ay=GROUND-ah*0.965;
     const cx=gx+avW(ppm)+0.5*ppm-R.x0*sc;
     const inner=carSVG(car,{}).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
@@ -3305,7 +3311,7 @@ function sceneSVG(g,mini){
     const TAKEN=[...GBAD.map(r=>[r[0],r[1],3]), ...RECTS.map(r=>[r[0],r[1],4])]; if(DRIVE) TAKEN.push([DRIVE[0]-DRIVE[1]/2-10,DRIVE[0]+DRIVE[1]/2+10,1]);
     /* free ground nearest where it would normally stand; if nothing is fully free, the spot that overlaps least (a driveway is better than a pool or the car) */
     const spot=(w,prefer)=>{ const half=w/2; let best=prefer,bc=1e18; for(let x=half+6;x<=994-half;x+=4){ let ov=0; for(const [a,b,k] of TAKEN){ const o=Math.min(x+half+6,b)-Math.max(x-half-6,a); if(o>0) ov+=o*k; } const c=ov*1000+Math.abs(x-prefer); if(c<bc){bc=c;best=x;} } TAKEN.push([best-half,best+half,4]); return best; };
-    s+=MV('toy',sceneToys(st,false,!!car2,JET,spot))+scenePets(st,FP,436,car2?265:930,(i,h)=>{ if(OFF['pet'+i]==null&&OFF.pets) OFF['pet'+i]=OFF.pets; return MV('pet'+i,h); },spot); }
+    s+=MV('toy',sceneToys(st,false,!!car2,JET,spot))+scenePets(st,FP,SCENE_GND,car2?265:930,(i,h)=>{ if(OFF['pet'+i]==null&&OFF.pets) OFF['pet'+i]=OFF.pets; return MV('pet'+i,h); },spot); }
   if(!MOVE_MODE) s+=`<g class="sceneEditTag"><rect x="12" y="12" width="196" height="36" rx="18" fill="#000" opacity=".45"/><text x="110" y="36" text-anchor="middle" font-size="18" font-family="Fredoka,Arial" font-weight="600" fill="#fff">✏️ Click to change</text></g>`;
   s=s.replace('<!--TRAILERS-->',()=>MV('trailer',sceneTrailers(st,CRT?CRTY+66:false,RECTS)));
   s+=`</svg>`;
@@ -3417,7 +3423,7 @@ function sceneCourt(st,o={}){ const owned=courtOwned(st); if(!owned.length||st.d
 function sceneToys(st,far,oneSlot,jetty,spot=null){ const own=[...new Set((st.stuff||[]))].map(id=>STUFF[id]).filter(it=>it&&it.cat==='toys'&&TOY_REAL[it.name]&&!BOAT_LEN[it.name]&&!(jetty&&it.name==='Luxury yacht')&&!(far&&it.name==='Luxury yacht'&&trailerBoats(st).length)).sort((a,b)=>b.price-a.price);
   const dt=st.display.toy; let pick; if(dt==='none') return ''; if(dt&&own.some(it=>it.id===dt)){ const it=STUFF[dt]; pick=(!!TOY_REAL[it.name][3]===!!far)?[it]:[]; } else pick=own.filter(it=>!!TOY_REAL[it.name][3]===!!far).slice(0,far||oneSlot?1:2); let out='';
   pick.forEach((it,i)=>{ const [em,hm,fill]=TOY_REAL[it.name];
-    const SCx=sceneScale(HOUSE[(st.houses.find(h=>h.uid===st.display.home)||{}).id]), ppm=far?Math.min(26,SCx.hp*0.8):SCx.fp*0.88, ground=far?330:436; let cx=far?790:(i===0?75:720); const hpx=hm*ppm;
+    const SCx=sceneScale(HOUSE[(st.houses.find(h=>h.uid===st.display.home)||{}).id]), ppm=far?Math.min(26,SCx.hp*0.8):SCx.fp*0.88, ground=far?330:SCENE_GND; let cx=far?790:(i===0?75:720); const hpx=hm*ppm;
     if(spot&&!far){ const LN={'Remote-control car':0.6,'Dirt bike':2.1,'Quad bike':1.9,'Jet ski':3.3,'Motorbike (sports)':2.1,'Enduro dirt bike':2.2,'Harley-Davidson':2.5,'Batmobile':4.6,'Oppressor Mk II':2.6,'Ski boat':6,'Speedboat':7}[it.name]; const vh=em==='rocket'?70:110; const tw=em==='kart'?hpx*200/90:(em==='rocket'||em==='camper')?hpx*200/vh:TOY_ART[it.name]?(LN?Math.min(480,LN*ppm/0.92):hpx*2)*(LN?1:0.8):hpx/fill*0.9; cx=spot(tw,cx); }
     if(em==='xwing'){ const w=hpx*2.2; out+=`<g class="bob"><svg x="${cx-w/2}" y="${ground-hpx*2.6}" width="${w}" height="${w}" viewBox="0 0 200 200" overflow="visible">${TOY_ART['X-wing']('xw'+(++_SA))}</svg></g>`; return; }
     if(em==='kart'){ const w=hpx*200/90; out+=`<svg x="${cx-w/2}" y="${ground-hpx*1.75}" width="${w}" height="${hpx*1.75}" viewBox="0 40 200 120">${gokartSVG()}</svg>`; return; }
