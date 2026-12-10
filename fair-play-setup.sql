@@ -10,7 +10,8 @@
 --   * A "flags" box for each game that only ever grows. If a student
 --     deletes the mark from their own copy, the online one keeps it.
 --   * The server checks every save itself too, so a student who sends a
---     fake save straight to the internet is still caught: impossible maths,
+--     fake save straight to the internet is still caught: impossible maths
+--     (more than 2 correct a month),
 --     nothing ever invested, or money jumping up more than the game allows.
 --   * The marks are sent to the teacher results page (with the teacher
 --     code only), which shows those students in red.
@@ -26,10 +27,12 @@ create or replace function public.mm_fair(o jsonb, n jsonb) returns jsonb
 language plpgsql set search_path = public, extensions as $$
 declare f jsonb := '{}'::jsonb; t bigint := (extract(epoch from now()) * 1000)::bigint;
   nm numeric := coalesce(public.mm_num(n->'month'), 0); om numeric;
-  nv numeric; ov numeric; oinv numeric; sal numeric;
+  nv numeric; ov numeric; oinv numeric; sal numeric; cap numeric;
 begin
-  -- more correct Money Maths answers than the game allows (at most 6 a month)
-  if coalesce(public.mm_num(n->'stats'->'mathsRight'), 0) > 7 * (nm + 1) then f := f || jsonb_build_object('maths', t); end if;
+  -- more correct Money Maths answers than the game allows: at most 2 a month (older games could do 6 a month
+  -- before the limit, so months before 'mcapFrom' allow 7)
+  cap := least(nm + 1, greatest(0, coalesce(public.mm_num(n->'mcapFrom'), nm + 1)));
+  if coalesce(public.mm_num(n->'stats'->'mathsRight'), 0) > 7 * cap + 3 * (nm + 1 - cap) then f := f || jsonb_build_object('maths', t); end if;
   -- nothing invested at all, never sold anything, after 2+ months (the game makes you invest every month)
   if nm >= 2 and coalesce(public.mm_num(n->'invNow'), 0) < 1 and (n->'holdings' is null or n->'holdings' = '{}'::jsonb)
      and n->'lastSellM' is null and coalesce(public.mm_num(n->'stats'->'realised'), 0) = 0 then f := f || jsonb_build_object('noinvest', t); end if;

@@ -3313,7 +3313,7 @@ const G = {
     // pre-generate 24 months of price history so charts have shape
     for(let i=0;i<24;i++){ const m=gauss(); ASSETS.forEach(a=>{ if(a.id==='SAV') return; const z=(a.type==='Bonds'?gauss():0.6*m+0.8*gauss()); const r=stepRet(a,z); prices[a.id]=Math.max(0.05,prices[a.id]*(1+Math.max(-0.5,r))); hist[a.id].push(prices[a.id]); }); }
     ASSETS.forEach(a=>{ if(a.id!=='SAV'){ const k=a.start/prices[a.id]; hist[a.id]=hist[a.id].map(p=>p*k); prices[a.id]=a.start; } });
-    return { ver:1, name, created:Date.now(), month:0, avatar, cash:500, happiness:70,
+    return { ver:1, mcapFrom:0, name, created:Date.now(), month:0, avatar, cash:500, happiness:70,
       investPct:50, alloc:{SAV:20,A200:40,WRLD:40}, holdings:{}, prices, hist, nwHist:[500], drp:true,
       job:{career, level:0, xp:0}, courses:{done:[], cur:null}, activity:'work',
       cars:[], houses:[], clothes:[], stuff:[], trips:[], display:{car:null, home:null, pos:'front'},
@@ -3533,7 +3533,7 @@ const G = {
   saveLocal(){ fairSeal(this.state); try{ localStorage.setItem(this.key(this.state.name), JSON.stringify(this.state)); }catch(e){ console.warn('save failed',e); } },
   exists(name){ try{ return !!localStorage.getItem(this.key(name)); }catch(e){ return false; } },
   load(name){ try{ const t=localStorage.getItem(this.key(name)); if(!t) return false; this.state=JSON.parse(t); fairCheckLoaded(this.state); this.migrate(); return true; }catch(e){ return false; } },
-  migrate(){ const s=this.state; s.seen=s.seen||{}; s.stats=Object.assign({earned:0,tax:0,divs:0,interest:0,autoInv:0,mathsRight:0,mathsTotal:0,streak:0,bestStreak:0,realised:0,spent:0},s.stats||{}); ASSETS.forEach(a=>{ if(s.prices[a.id]==null){ s.prices[a.id]=a.start; s.hist[a.id]=[a.start]; } }); if(!s.maths) s.maths=MATHS.gen(this); if(s.avatar.hair==='shag') s.avatar.hair='boywavy'; s.cars=s.cars.filter(c=>CAR[c.id]); s.houses=s.houses.filter(h=>HOUSE[h.id]); if(s.display.car&&!s.cars.some(c=>c.uid===s.display.car)) s.display.car=null; if(s.display.home&&!s.houses.some(h=>h.uid===s.display.home)) s.display.home=null; },
+  migrate(){ const s=this.state; s.seen=s.seen||{}; if(s.mcapFrom==null) s.mcapFrom=s.month||0; s.stats=Object.assign({earned:0,tax:0,divs:0,interest:0,autoInv:0,mathsRight:0,mathsTotal:0,streak:0,bestStreak:0,realised:0,spent:0},s.stats||{}); ASSETS.forEach(a=>{ if(s.prices[a.id]==null){ s.prices[a.id]=a.start; s.hist[a.id]=[a.start]; } }); if(!s.maths) s.maths=MATHS.gen(this); if(s.avatar.hair==='shag') s.avatar.hair='boywavy'; s.cars=s.cars.filter(c=>CAR[c.id]); s.houses=s.houses.filter(h=>HOUSE[h.id]); if(s.display.car&&!s.cars.some(c=>c.uid===s.display.car)) s.display.car=null; if(s.display.home&&!s.houses.some(h=>h.uid===s.display.home)) s.display.home=null; },
   exportSave(){ fairSeal(this.state); const blob=new Blob([JSON.stringify(this.state)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`${this.state.name.replace(/[^a-z0-9]/gi,'_')}_MoneyMoves_save.json`; document.body.appendChild(a); a.click(); a.remove(); },
 };
 
@@ -3808,7 +3808,7 @@ function teacherOK(code){ if(lockLeft('teacher')) return null; if(makeTeacherHas
 //    outside the game (in the browser's storage, or in a downloaded save file) the seal no longer matches.
 // 2) A watcher notices money, maths answers or investments jumping up when nobody clicked or typed in the game
 //    (for example a command typed into the browser's developer console).
-// 3) Numbers the game can never reach are spotted: more than 6 correct Money Maths answers a month, or nothing
+// 3) Numbers the game can never reach are spotted: more than 2 correct Money Maths answers a month, or nothing
 //    invested after 2+ months without ever selling (the game makes you invest at least 50% of your pay each month).
 //    The online save server runs these checks again, plus a check that money didn't jump more than the game allows.
 // Any of these puts a mark (fp) on the game. The mark stays with the game, and the teacher results page shows ⚠️.
@@ -3818,10 +3818,11 @@ const SEAL_FROM=Date.parse('2026-12-12T00:00:00+08:00');   // saves made after t
 const FAIR_WHY={edited:'Save was changed outside the game', console:'Money or maths changed without playing (browser console)', maths:'More Money Maths answers than the game allows', noinvest:'Never invested anything (the game makes you invest every month)', jump:'Money jumped up more than the game allows'};
 function fairSealOf(st){ const S=st.stats||{}, j=st.job||{}, H={}; for(const [k,h] of Object.entries(st.holdings||{})) H[k]=h?h.u:null;
   const ids=a=>(Array.isArray(a)?a:[]).map(x=>x&&typeof x==='object'?x.id:x).join(',');
-  return sha256hex(FAIR_SALT+JSON.stringify([st.name,st.created,st.code||null,!!st.teacher,st.month,st.cash,st.level,j.career,j.level,S.mathsRight,S.mathsTotal,S.mathsEarned||0,S.bestStreak,H,ids(st.houses),ids(st.cars),ids(st.biz),st.fp||null])); }
+  return sha256hex(FAIR_SALT+JSON.stringify([st.name,st.created,st.code||null,!!st.teacher,st.month,st.cash,st.level,j.career,j.level,S.mathsRight,S.mathsTotal,S.mathsEarned||0,S.bestStreak,st.mcapFrom==null?null:st.mcapFrom,H,ids(st.houses),ids(st.cars),ids(st.biz),st.fp||null])); }
 function fairSeal(st){ try{ if(st) st._seal=fairSealOf(st); }catch(e){} }
 function fairFlag(st,why){ if(!st||st.teacher) return; st.fp=st.fp||{}; if(st.fp[why]) return; st.fp[why]=Date.now(); FAIR.tell=true; }
-function fairRules(st){ const S=st.stats||{}; if((S.mathsRight||0)>7*((st.month||0)+1)) fairFlag(st,'maths');
+function fairMathsMax(st){ const m=(st.month||0)+1, f=Math.min(m,Math.max(0,st.mcapFrom==null?m:st.mcapFrom)); return 7*f+3*(m-f); }   /* 2 a month now (+1 spare); older games had up to 6 a month before the cap */
+function fairRules(st){ const S=st.stats||{}; if((S.mathsRight||0)>fairMathsMax(st)) fairFlag(st,'maths');
   if((st.month||0)>=2 && !Object.keys(st.holdings||{}).length && st.lastSellM==null && !S.realised) fairFlag(st,'noinvest'); }
 // check a save straight after it is read from this computer, a save file or the internet (before the game touches it)
 function fairCheckLoaded(st,fromFile){ try{ if(!st||typeof st!=='object'||st.teacher) return;
@@ -4365,9 +4366,10 @@ function mathsCard(compact){ const s=G.state,q=s.maths; if(!q) return '';
   : `<div style="display:flex;gap:8px"><input id="mathsAns" placeholder="Your answer${q.unit==='$'?' ($)':q.unit==='weeks'?' (weeks)':''}" style="flex:1;padding:10px;border-radius:10px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:#fff;font-size:17px"><button class="btn gold" onclick="submitMaths()">Check</button></div>
      <div class="mut" style="margin-top:6px;font-size:14px">Bonus if correct: <b class="pos">${money(G.mathsBonus())}</b>${s.stats.streak+1>=2?` · <b style="color:#ff9a1f">🔥 hot streak ×${G.mathsMult(s.stats.streak+1)}</b>`:' · get 2 right in a row for a streak bonus!'}</div>`}
   </div>`; }
-function submitMaths(){ const v=$('mathsAns')?.value; if(v==null||v.trim()==='') return; const s=G.state; const ok=G.answerMaths(v); s.lastMathsOk=ok; G.save(); if(ok){ const n=s.stats.streak, got=s.lastMathsBonus||G.mathsBonus(), more=(s.mathsExtraN||0)<5;
-    UI.queueAnim({type:'celebrate',title:n>=2?`🔥 ${n} in a row!`:'Maths whiz! 🧠',sub:n>=2?`Hot streak ×${G.mathsMult(n)} – +${money(got)} bonus`:`Correct! +${money(got)} bonus`, btn: more? {label:`🧮 Answer another maths question for ${money(got)}`, js:`mathsAnother(${got})`} : null}); } render(); UI.playQueue(); }
-function mathsAnother(amount){ const s=G.state; s.mathsExtraN=(s.mathsExtraN||0)+1; s.mathsExtra=amount; s.maths=MATHS.gen(G); s.mathsDone=false; s.lastMathsOk=null; G.save(); goDo('home',null,'mathsAns'); setTimeout(()=>{ const e=$('mathsAns'); if(e) e.focus(); },300); }
+function submitMaths(){ const v=$('mathsAns')?.value; if(v==null||v.trim()==='') return; const s=G.state; const ok=G.answerMaths(v); s.lastMathsOk=ok; G.save(); if(ok){ const n=s.stats.streak, got=s.lastMathsBonus||G.mathsBonus(), more=(s.mathsExtraN||0)<MATHS_EXTRA_MAX;
+    UI.queueAnim({type:'celebrate',title:n>=2?`🔥 ${n} in a row!`:'Maths whiz! 🧠',sub:n>=2?`Hot streak ×${G.mathsMult(n)} – +${money(got)} bonus`:`Correct! +${money(got)} bonus`, btn: more? {label:`🧮 Answer another maths question for ${money(got)}`, js:`mathsAnother()`} : null}); } render(); UI.playQueue(); }
+const MATHS_EXTRA_MAX=1;   /* at most 2 Money Maths questions a month: this month's question + 1 bonus question */
+function mathsAnother(){ const s=G.state; if(!s||(s.mathsExtraN||0)>=MATHS_EXTRA_MAX||!s.mathsDone||!s.lastMathsOk) return; const amount=s.lastMathsBonus||G.mathsBonus(); s.mathsExtraN=(s.mathsExtraN||0)+1; s.mathsExtra=amount; s.maths=MATHS.gen(G); s.mathsDone=false; s.lastMathsOk=null; G.save(); goDo('home',null,'mathsAns'); setTimeout(()=>{ const e=$('mathsAns'); if(e) e.focus(); },300); }
 function tabMaths(){ const s=G.state, st=s.stats; return `<div class="twoCol"><div>${mathsCard(false)}
   <div class="card"><h3>📊 Your maths stats</h3><div class="row"><span>Correct</span><b>${st.mathsRight} / ${st.mathsTotal} (${st.mathsTotal?Math.round(st.mathsRight/st.mathsTotal*100):0}%)</b></div><div class="row"><span>Current streak</span><b>🔥 ${st.streak}</b></div><div class="row"><span>Best streak</span><b>${st.bestStreak}</b></div></div>
   </div>
