@@ -43,6 +43,10 @@ input,select{font-family:inherit}
 .tagline{font-size:22px;color:var(--mut);margin:10px 0 30px;text-align:center}
 .teacherBtn{display:block;width:50%;margin:12px 0 0 auto;background:linear-gradient(180deg,#8a8fa3,#6b7087)!important;color:#fff;border:1px solid #9aa0b6;font-size:14px;padding:8px 12px;box-shadow:none}
 .teacherBtn:hover{filter:brightness(1.1)}
+#teacherHome .tItem{margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+#teacherHome .tItem:last-of-type{border-bottom:none;margin-bottom:0;padding-bottom:0}
+#teacherHome .tItem .btn{display:block;width:100%;text-align:center;text-decoration:none;box-sizing:border-box;margin-bottom:6px}
+#teacherHome .tItem .mut{font-size:14px;line-height:1.4}
 .startBox{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;width:min(460px,92vw);backdrop-filter:blur(8px);z-index:2}
 .startBox h3{margin:0 0 10px}
 .startBox input{width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:var(--txt);font-size:18px;margin:8px 0}
@@ -853,7 +857,18 @@ body.dock-tr #topbar{padding-right:300px}
   <div class="startBox" id="startMenu">
     <button class="btn gold big" style="width:100%;margin-bottom:12px" onclick="startNew()">✨ Start a New Game</button>
     <button class="btn big" style="width:100%" onclick="showLoad()">📂 Load My Game</button>
-    <div class="tRow"><button class="btn ghost teacherBtn guideBtn" onclick="openGuide()">📖 Instructions</button><button class="btn ghost teacherBtn hidden" id="teacherLoginBtn" onclick="showTeacher()">🎓 Teacher login</button></div>
+    <div class="tRow"><button class="btn ghost teacherBtn guideBtn" onclick="openGuide()">📖 Instructions</button></div>
+  </div>
+  <!-- teacher's start screen: only on the teacher's link  cnind.github.io/money-moves/#teacher -->
+  <div class="startBox hidden" id="teacherHome">
+    <h3 style="margin-top:0">🎓 Teacher</h3>
+    <div class="tItem"><button class="btn big" onclick="openGuide()">📖 Instructions</button>
+      <div class="mut">Show these to the class <b>before they start playing</b>, so everyone knows how the game works.</div></div>
+    <div class="tItem"><button class="btn green big" onclick="showTeacher()">🎓 Teacher login</button>
+      <div class="mut">Type the teacher code to play a ready-made game that already has <b>lots of money and items</b>. It can't be saved.</div></div>
+    <div class="tItem"><a class="btn gold big" href="results.html">📊 See class results</a>
+      <div class="mut">Type the teacher code to <b>track your students' progress</b>. The list may include students from other classes. To take names off the list: click the students' names, press 🗑️ Remove, then choose <b>Remove from scoreboard</b> (<b class="neg">not</b> Remove from game).</div></div>
+    <div style="text-align:center;margin-top:14px"><a href="#" class="mut" style="font-size:13px;color:var(--mut)" onclick="event.preventDefault();showStudentStart()">👩‍🎓 Go to the students' start screen</a></div>
   </div>
   <div class="startBox hidden" id="teacherMenu">
     <h3 id="tHead">🎓 Teacher login</h3>
@@ -863,10 +878,6 @@ body.dock-tr #topbar{padding-right:300px}
     <div style="display:flex;gap:10px">
       <button class="btn green" style="flex:1" onclick="teacherLogin()">▶ Enter</button>
       <button class="btn ghost" onclick="backStart()">Back</button>
-    </div>
-    <div id="tResults" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)">
-      <h3>📊 See students' results online:</h3>
-      <a class="btn gold" href="results.html" style="display:block;text-align:center;text-decoration:none">📊 See results</a>
     </div>
   </div>
   <div class="startBox hidden" id="loadMenu">
@@ -3518,7 +3529,7 @@ const G = {
     return out.slice(0,3); },
   // ---------- save / load ----------
   key(name){ return SAVE_PREFIX+name.trim().toLowerCase(); },
-  save(){ if(!this.state) return; this.state.savedAt=Date.now(); try{ this.state.nwNow=Math.round(this.netWorth()); this.state.invNow=Math.round(this.investTotal()); fairRules(this.state); }catch(e){} this.saveLocal(); CLOUD.queue(); },   // nwNow/invNow are read by the teacher results page
+  save(){ if(!this.state) return; this.state.savedAt=Date.now(); try{ this.state.nwNow=Math.round(this.netWorth()); this.state.invNow=Math.round(this.investTotal()); this.state.salNow=Math.round(this.salary()); fairRules(this.state); }catch(e){} this.saveLocal(); CLOUD.queue(); },   // nwNow/invNow are read by the teacher results page
   saveLocal(){ fairSeal(this.state); try{ localStorage.setItem(this.key(this.state.name), JSON.stringify(this.state)); }catch(e){ console.warn('save failed',e); } },
   exists(name){ try{ return !!localStorage.getItem(this.key(name)); }catch(e){ return false; } },
   load(name){ try{ const t=localStorage.getItem(this.key(name)); if(!t) return false; this.state=JSON.parse(t); fairCheckLoaded(this.state); this.migrate(); return true; }catch(e){ return false; } },
@@ -3755,12 +3766,16 @@ function initStart(){
 }
 function showScreen(id){ ['startScreen','createScreen','gameScreen','scoresScreen'].forEach(s=>$(s).classList.toggle('hidden',s!==id)); window.scrollTo(0,0); }
 function showLoad(){ $('startMenu').classList.add('hidden'); $('loadMenu').classList.remove('hidden'); $('loadName').focus(); }
-function backStart(){ $('startMenu').classList.remove('hidden'); $('loadMenu').classList.add('hidden'); $('teacherMenu').classList.add('hidden'); }
+function backStart(){ const t=isTeacherLink()&&!STUDENT_VIEW; $('startMenu').classList.toggle('hidden',t); $('teacherHome').classList.toggle('hidden',!t); $('loadMenu').classList.add('hidden'); $('teacherMenu').classList.add('hidden'); }
 let TMODE='game';
-// The 🎓 Teacher login button only shows on the teacher's link: cnind.github.io/money-moves/#teacher (bookmark it).
-function teacherLinkCheck(){ const b=$('teacherLoginBtn'); if(b) b.classList.toggle('hidden',!/teacher/i.test(location.hash+location.search)); }
+// The teacher's start screen (Instructions, Teacher login, See class results) only shows on the teacher's link:
+// cnind.github.io/money-moves/#teacher  (bookmark it). Students see the normal Start / Load screen.
+let STUDENT_VIEW=false;
+function isTeacherLink(){ return /teacher/i.test(location.hash+location.search); }
+function showStudentStart(){ STUDENT_VIEW=true; backStart(); }
+function teacherLinkCheck(){ STUDENT_VIEW=false; if($('teacherMenu').classList.contains('hidden')&&$('loadMenu').classList.contains('hidden')) backStart(); }
 teacherLinkCheck(); window.addEventListener('hashchange',teacherLinkCheck);
-function showTeacher(mode){ TMODE=mode||'game'; $('tHead').textContent=TMODE==='scores'?'🏆 Scores':'🎓 Teacher login'; $('tDesc').textContent=TMODE==='scores'?'Type the teacher code to open the class leaderboard.':'Type the teacher code to jump straight into a ready-made game.'; $('startMenu').classList.add('hidden'); $('teacherMenu').classList.remove('hidden'); $('tCode').value=''; $('tErr').textContent=''; $('tCode').focus(); }
+function showTeacher(mode){ TMODE=mode||'game'; $('tHead').textContent=TMODE==='scores'?'🏆 Scores':'🎓 Teacher login'; $('tDesc').textContent=TMODE==='scores'?'Type the teacher code to open the class leaderboard.':'Type the teacher code to jump straight into a ready-made game.'; $('startMenu').classList.add('hidden'); $('teacherHome').classList.add('hidden'); $('teacherMenu').classList.remove('hidden'); $('tCode').value=''; $('tErr').textContent=''; $('tCode').focus(); }
 // teacher's fixed look: a cool dude in a snapback, shades and a leather jacket
 function teacherAvatar(){ const av=baseAvatar('fashion','m',2); av.hair='quiff'; av.hairColor='#2b1a10'; av.facialColor='#2b1a10'; av.facial='stubble';
   const f=n=>(CLOTHES.find(c=>c.g==='m'&&c.name===n)||{}).id||null;
@@ -3793,18 +3808,21 @@ function teacherOK(code){ if(lockLeft('teacher')) return null; if(makeTeacherHas
 //    outside the game (in the browser's storage, or in a downloaded save file) the seal no longer matches.
 // 2) A watcher notices money, maths answers or investments jumping up when nobody clicked or typed in the game
 //    (for example a command typed into the browser's developer console).
-// 3) Numbers the game can never reach (more than 6 correct Money Maths answers a month) are spotted.
+// 3) Numbers the game can never reach are spotted: more than 6 correct Money Maths answers a month, or nothing
+//    invested after 2+ months without ever selling (the game makes you invest at least 50% of your pay each month).
+//    The online save server runs these checks again, plus a check that money didn't jump more than the game allows.
 // Any of these puts a mark (fp) on the game. The mark stays with the game, and the teacher results page shows ⚠️.
 // Nothing here is unbreakable – someone who studies this code can get round it – but casual cheats get caught.
 const FAIR_SALT='mm-fair-v1';
 const SEAL_FROM=Date.parse('2026-12-12T00:00:00+08:00');   // saves made after this must carry a seal (older ones are sealed the first time they load)
-const FAIR_WHY={edited:'Save was changed outside the game', console:'Money or maths changed without playing (browser console)', maths:'More Money Maths answers than the game allows'};
+const FAIR_WHY={edited:'Save was changed outside the game', console:'Money or maths changed without playing (browser console)', maths:'More Money Maths answers than the game allows', noinvest:'Never invested anything (the game makes you invest every month)', jump:'Money jumped up more than the game allows'};
 function fairSealOf(st){ const S=st.stats||{}, j=st.job||{}, H={}; for(const [k,h] of Object.entries(st.holdings||{})) H[k]=h?h.u:null;
   const ids=a=>(Array.isArray(a)?a:[]).map(x=>x&&typeof x==='object'?x.id:x).join(',');
   return sha256hex(FAIR_SALT+JSON.stringify([st.name,st.created,st.code||null,!!st.teacher,st.month,st.cash,st.level,j.career,j.level,S.mathsRight,S.mathsTotal,S.mathsEarned||0,S.bestStreak,H,ids(st.houses),ids(st.cars),ids(st.biz),st.fp||null])); }
 function fairSeal(st){ try{ if(st) st._seal=fairSealOf(st); }catch(e){} }
 function fairFlag(st,why){ if(!st||st.teacher) return; st.fp=st.fp||{}; if(st.fp[why]) return; st.fp[why]=Date.now(); FAIR.tell=true; }
-function fairRules(st){ const S=st.stats||{}; if((S.mathsRight||0)>7*((st.month||0)+1)) fairFlag(st,'maths'); }
+function fairRules(st){ const S=st.stats||{}; if((S.mathsRight||0)>7*((st.month||0)+1)) fairFlag(st,'maths');
+  if((st.month||0)>=2 && !Object.keys(st.holdings||{}).length && st.lastSellM==null && !S.realised) fairFlag(st,'noinvest'); }
 // check a save straight after it is read from this computer, a save file or the internet (before the game touches it)
 function fairCheckLoaded(st,fromFile){ try{ if(!st||typeof st!=='object'||st.teacher) return;
     if(st._seal){ if(st._seal!==fairSealOf(st)) fairFlag(st,'edited'); }

@@ -71,9 +71,11 @@ tbody tr.sel td{border-bottom-color:rgba(255,84,112,.45)}
 @media(prefers-reduced-motion:reduce){tbody tr.sel{animation:none;box-shadow:inset 0 0 0 2px var(--red)}}
 td.tick,th.tick{width:36px;padding-right:0;cursor:pointer}
 .tick input{width:20px;height:20px;accent-color:var(--red);cursor:pointer;vertical-align:middle}
+tbody tr.cheat{background:rgba(200,20,40,.42)} tbody tr.cheat:hover{background:rgba(200,20,40,.55)} tbody tr.cheat td{border-bottom-color:rgba(255,60,80,.6)} tbody tr.cheat td:first-child{box-shadow:inset 5px 0 0 #ff2d4a} tbody tr.cheat .nw,tbody tr.cheat b{color:#ffb3bd}
+@media print{tbody tr.cheat{background:#ffd6dc!important}}
 tr.hid td{opacity:.55} tr.hid.sel td{opacity:1}
 .tag.warn{background:rgba(255,170,40,.18);border-color:#ffaa28;color:#ffcf7a;font-weight:700;cursor:help}
-.why{display:block;font-size:12px;color:#ffcf7a;margin-top:2px}
+.why{display:block;font-size:12px;color:#ffcf7a;margin-top:2px;white-space:normal;max-width:240px;line-height:1.3}
 .tag{font-size:12px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:1px 7px;margin-left:6px;color:var(--mut);font-weight:400}
 .chk{display:flex;align-items:center;gap:6px;font-size:15px;cursor:pointer;user-select:none}
 .chk input{width:18px;height:18px;accent-color:var(--gold)}
@@ -174,7 +176,7 @@ async function fetchRows(code){
   return 'Something went wrong. Try again.';
 }
 // ⚠️ fair play: marks the game put on the save, plus a check of numbers the game can never reach
-const FAIR_WHY={edited:'Save was changed outside the game', console:'Money or maths changed without playing', maths:'More Money Maths answers than the game allows'};
+const FAIR_WHY={edited:'Save was changed outside the game', console:'Money or maths changed without playing', maths:'More Money Maths answers than the game allows', noinvest:'Never invested anything (the game makes you invest every month)', jump:'Money jumped up more than the game allows'};
 function fairWhy(x){ const fp=(x.fp&&typeof x.fp==='object')?x.fp:{}, w=Object.keys(fp).filter(k=>FAIR_WHY[k]);
   if(!w.includes('maths') && (+x.mathsRight||0)>7*((+x.months||0)+1)) w.push('maths');
   return w.map(k=>FAIR_WHY[k]); }
@@ -233,7 +235,7 @@ function draw(){
   $('head').innerHTML=(picking?`<th class="tick" title="Select every student shown"><input type="checkbox" ${allOn?'checked':''} onclick="event.stopPropagation();pickAll(this.checked)"></th>`:'')
     +COLS.map(c=>`<th class="${c.cls||''} ${SORT.k===c.k?'on':''}" ${c.nosort?'':`onclick="sortBy('${c.k}')"`}>${c.l}${SORT.k===c.k?(SORT.dir<0?' ▼':' ▲'):''}</th>`).join('');
   $('body').innerHTML=list.length?list.map((x,i)=>{ const on=SEL.has(x.key);
-      return `<tr class="${on?'sel':''} ${x.hidden?'hid':''}" data-k="${esc(x.key)}" onclick="pick(this.dataset.k)">${picking?`<td class="tick"><input type="checkbox" ${on?'checked':''} aria-label="Select ${esc(x.name)}" onclick="event.stopPropagation();pick(this.closest('tr').dataset.k)"></td>`:''}${COLS.map(c=>`<td class="${c.cls||''}">${c.k==='rank'?i+1:c.f(x)}</td>`).join('')}</tr>`; }).join('')
+      return `<tr class="${on?'sel':''} ${x.hidden?'hid':''} ${x.flagN?'cheat':''}" data-k="${esc(x.key)}" onclick="pick(this.dataset.k)">${picking?`<td class="tick"><input type="checkbox" ${on?'checked':''} aria-label="Select ${esc(x.name)}" onclick="event.stopPropagation();pick(this.closest('tr').dataset.k)"></td>`:''}${COLS.map(c=>`<td class="${c.cls||''}">${c.k==='rank'?i+1:c.f(x)}</td>`).join('')}</tr>`; }).join('')
     :`<tr><td class="empty mut" colspan="${COLS.length+(picking?1:0)}">${ROWS.length?'No students match. Try a different name or time.':'No games have been saved online yet.'}</td></tr>`;
   const vis=ROWS.filter(x=>!x.hidden).length, nh=ROWS.length-vis, total=$('showHid').checked?ROWS.length:vis;
   $('count').textContent=list.length===total?`${total} student${total===1?'':'s'}`:`Showing ${list.length} of ${total} students`;
@@ -263,7 +265,7 @@ function removeAsk(){
     ${one?'':`<div class="names">${p.map(x=>esc(x.name)).join(', ')}</div>`}
     <div class="mut" style="margin-top:6px">What would you like to do?</div>
     <button class="btn red choice" onclick="removeGameAsk()">🚪 Remove from game<small>Deletes their online game and sends them back to the home screen. This can't be undone.</small></button>
-    ${anyShown?`<button class="btn choice" onclick="doRemove('hide')">🙈 Remove from scoreboard<small>They keep playing as normal, but don't show up in the results. You can show them again later.</small></button>`:''}
+    ${anyShown?`<button class="btn choice" onclick="doRemove('hide')">🙈 Remove from scoreboard<small>They keep playing as normal, but don't show up in the results. They come back on the scoreboard the next time they log in to their game.</small></button>`:''}
     ${anyHid?`<button class="btn green choice" onclick="doRemove('show')">👁️ Put back on scoreboard<small>Show ${one?'them':'the hidden ones'} in the results again.</small></button>`:''}
     <button class="btn ghost choice" onclick="closeAsk()">Cancel</button>
     <div id="askErr" class="neg" style="margin-top:10px;min-height:20px"></div>`);
