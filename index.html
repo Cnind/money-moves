@@ -1150,18 +1150,18 @@ const HOUSE_LIST = [
  ['Clifftop glass mega-mansion','glass',7200000,'#ffffff',{balcony:1,pool:1,big:1,cliff:1}],
  ['Tropical island villa','island',9600000,'#fffaf0',{balcony:1,pool:1,ocean:1,bg:'bg16'}],
  ['Medieval-style castle','castle',12000000,'#b8b2a6',{balcony:1,bg:'bg1'}],
- ['Sky-tower penthouse','skytower',14400000,'#cfe0ee',{balcony:1,bg:'bg11',ground:['#a3a7ae','#73777e']}],
+ ['Sky-tower penthouse','skytower',14400000,'#cfe0ee',{balcony:1,bg:'bg11',ground:['#a3a7ae','#73777e'],lake:1}],
  ['Billionaire super-mansion','mansion',20000000,'#ffffff',{balcony:1,pool:1,big:1,heli:1,bg:'bg9',beach:1}],
  ['Private island mega-resort','island',22000000,'#ffffff',{balcony:1,pool:1,ocean:1,big:1,heli:1,bg:'bg16'}],
- ['Golden royal palace','palace',24000000,'#fbf6ea',{balcony:1,big:1,palace:1,bg:'bg9'}],
- ['Skyscraper home','antilia',24500000,'#cdbfa8',{balcony:1,bg:'bg12',ground:['#a3a7ae','#73777e']}],
- ['Buckingham Palace','buckingham',25000000,'#e4dccb',{balcony:1,big:1}],
- ['Taj Mahal','taj',28000000,'#fbfbf8',{big:1}],
- ['Tony Stark\'s Mansion','stark',27000000,'#f1eee6',{balcony:1,pool:1,big:1,cliff:1}],
+ ['Golden royal palace','palace',24000000,'#fbf6ea',{balcony:1,big:1,palace:1,bg:'bg9',lake:1}],
+ ['Skyscraper home','antilia',24500000,'#cdbfa8',{balcony:1,bg:'bg12',ground:['#a3a7ae','#73777e'],lake:1}],
+ ['Buckingham Palace','buckingham',25000000,'#e4dccb',{balcony:1,big:1,lake:1}],
+ ['Taj Mahal','taj',28000000,'#fbfbf8',{big:1,lake:1}],
+ ['Tony Stark\'s Mansion','stark',27000000,'#f1eee6',{balcony:1,pool:1,big:1,cliff:1,lake:1}],
  ['SpongeBob\'s Pineapple House','pineapple',300000,'#f5a032',{}],
  ['The Simpsons\' House','simpsons',500000,'#f6b98e',{}],
- ['Cinderella Castle','cinderella',17000000,'#f4bfcd',{big:1}],
- ['Hogwarts Castle','hogwarts',26000000,'#c3b293',{big:1}],
+ ['Cinderella Castle','cinderella',17000000,'#f4bfcd',{big:1,lake:1}],
+ ['Hogwarts Castle','hogwarts',26000000,'#c3b293',{big:1,lake:1}],
 ].map((h,i)=>({id:'h'+i, name:h[0], type:h[1], price:h[2], color:h[3], opts:h[4]})).sort((a,b)=>a.price-b.price);
 const BIZ_LIST = [
  ['b1','Coffee cart','☕',15000,'#8d5a3b'],
@@ -3112,7 +3112,14 @@ function houseExtras(h,o={}){ HX_BAD=[];
       <path d="M118 212 Q104 230 92 246 Q74 262 58 284 Q40 296 10 312 Q-20 330 -60 360 L-20 360 Q8 334 40 316 Q70 298 84 276 Q100 254 118 236 Z" fill="#6a5434" opacity=".7"/>
       ${Array.from({length:26},(_,i)=>{ const x=130+((i*97)%860), y=226+((i*53)%120); return `<ellipse cx="${x}" cy="${y}" rx="${14+(i*7)%12}" ry="${8+(i*5)%6}" fill="${['#5f6b34','#7a7a3e','#4f5c2e','#8a6e40'][i%4]}" opacity=".85"/>`; }).join('')}
       ${Array.from({length:30},(_,i)=>{ const x=125+((i*61)%880), y=222+((i*41)%130); return `<path d="M${x} ${y} l-4 -8 M${x} ${y} l0 -10 M${x} ${y} l4 -8" stroke="#c9b46a" stroke-width="1.5" opacity=".6"/>`; }).join('')}
-      <path d="M118 210 L1000 210 L1000 215 L114 215 Z" fill="#a9a860"/>`; }
+      <path d="M118 210 L1000 210 L1000 215 L114 215 Z" fill="#a9a860"/>
+      <defs><linearGradient id="ssw${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa6c9"/><stop offset="1" stop-color="#1f6f9a"/></linearGradient></defs>
+      <path d="M-400 240 Q-200 236 0 242 Q70 244 112 236 L118 212 Q122 240 124 262 Q128 300 140 336 Q150 362 162 386 L-400 386 Z" fill="#e3cf9a"/>
+      <path d="M-400 244 Q-200 240 0 246 Q70 248 110 242 Q116 262 118 280 Q122 312 132 340 Q140 360 146 374 L-400 374 Z" fill="url(#ssw${k})"/>
+      <path d="M118 212 Q122 240 124 262 Q128 300 140 336 Q150 362 162 386 L176 386 Q160 352 150 318 Q140 280 136 240 Q130 220 118 212 Z" fill="#7a6440"/>
+      <path d="M-400 246 Q-200 242 0 248 Q70 250 110 244" stroke="#cfe9f2" stroke-width="2" fill="none" opacity=".7"/>
+      ${[[-360,262],[-250,300],[-150,276],[-60,330],[10,290],[60,350],[-300,350],[40,262]].map(([x,y])=>`<path d="M${x} ${y} q10 -3 20 0 t20 0" stroke="#fff" stroke-width="1.8" fill="none" opacity=".55" class="wave"/>`).join('')}
+      <path d="M110 244 Q116 262 118 280 Q122 312 132 340 Q140 360 146 374" stroke="#fff" stroke-width="2.5" fill="none" opacity=".6"/>`; }
   if(t==='pineapple'){ const k=h.id; /* Bikini-Bottom-style seabed: deep blue water, flower-shaped "clouds", rock chimneys, sandy floor */
     const flw=(x,y,r,c)=>`<g opacity=".55">${[0,1,2,3,4].map(i=>`<ellipse cx="${x}" cy="${y-r*0.55}" rx="${r*0.3}" ry="${r*0.55}" transform="rotate(${i*72} ${x} ${y})" fill="${c}" stroke="${shade(c,.35)}" stroke-width="3"/>`).join('')}<circle cx="${x}" cy="${y}" r="${r*0.2}" fill="${shade(c,.2)}"/></g>`;
     if(!o.bg) back+=`<defs><linearGradient id="uw${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fd0c8"/><stop offset=".55" stop-color="#2a92d2"/><stop offset="1" stop-color="#1f5cb6"/></linearGradient></defs>
@@ -3142,9 +3149,9 @@ function houseExtras(h,o={}){ HX_BAD=[];
       <rect x="-400" y="-200" width="1400" height="460" fill="url(#hgs${k})"/>
       ${cl(-260,40,1.2)+cl(-40,110,1)+cl(440,50,1.3)+cl(620,140,1)+cl(840,60,1.2)+cl(200,-10,.9)}
       <path d="M-400 232 Q-260 200 -120 220 Q-40 206 0 224 L0 260 L-400 260 Z M600 222 Q720 196 860 214 Q940 204 1000 218 L1000 260 L600 260 Z" fill="#5f6a5c"/>`;
-    back+=`<defs><linearGradient id="hgl${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d9098"/><stop offset="1" stop-color="#4b5d68"/></linearGradient></defs><rect x="-400" y="250" width="1400" height="86" fill="url(#hgl${k})"/>${Array.from({length:18},(_,i)=>`<path d="M${-380+((i*97)%1360)} ${262+((i*29)%64)} h${24+(i%3)*12}" stroke="#d8e2e2" stroke-width="2" opacity=".45"/>`).join('')}
+    back+=`<defs><linearGradient id="hgl${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d9098"/><stop offset="1" stop-color="#4b5d68"/></linearGradient></defs><rect x="-400" y="250" width="1400" height="114" fill="url(#hgl${k})"/>${Array.from({length:24},(_,i)=>`<path d="M${-380+((i*97)%1360)} ${262+((i*29)%96)} h${24+(i%3)*12}" stroke="#d8e2e2" stroke-width="2" opacity=".45"/>`).join('')}
       <path d="M-400 280 L-300 246 L-200 262 L-110 236 L-30 258 L0 300 L-400 300 Z M600 300 L640 250 L720 240 L820 262 L900 244 L1000 262 L1000 300 Z" fill="#6f695c"/>
-      <path d="M-400 334 Q0 326 400 336 Q700 342 1000 332 L1000 370 L-400 370 Z" fill="#5d6450"/>`; }
+      <path d="M-400 362 Q0 358 400 363 Q700 366 1000 361 L1000 386 L-400 386 Z" fill="#5d6450"/><path d="M-400 362 Q0 358 400 363 Q700 366 1000 361" stroke="#c9c2a4" stroke-width="3" fill="none"/>`; }
   if(t==='taj') back+=`<rect x="-400" y="292" width="1400" height="60" fill="#e7dcc2"/>${[[-30,1],[630,-1]].map(([x,d])=>`<g><rect x="${x-(d>0?0:120)}" y="190" width="120" height="110" fill="#b5523b" stroke="#7a3222"/>${[0,1,2].map(i=>`<path d="M${x-(d>0?0:120)+14+i*36} 300 L${x-(d>0?0:120)+14+i*36} 248 Q${x-(d>0?0:120)+26+i*36} 230 ${x-(d>0?0:120)+38+i*36} 248 L${x-(d>0?0:120)+38+i*36} 300 Z" fill="#5a2418" stroke="#e8d8c0" stroke-width="2"/>`).join('')}<path d="M${x+d*60-26} 190 Q${x+d*60} 150 ${x+d*60+26} 190 Z" fill="#f4f1ea" stroke="#ccc"/><rect x="${x-(d>0?0:120)}" y="186" width="120" height="6" fill="#e8d8c0"/></g>`).join('')}`;
   if(t==='buckingham') back+=`<rect x="-400" y="292" width="1400" height="60" fill="#d9d2c0"/>${[-20,30,570,620].map((x,i)=>`<g><rect x="${x-5}" y="230" width="10" height="70" fill="#5a4030"/><circle cx="${x}" cy="${206-i%2*14}" r="${48-i%2*8}" fill="#3d6b35"/><circle cx="${x-14}" cy="${196-i%2*14}" r="20" fill="#4f8a44" opacity=".8"/></g>`).join('')}`;
   if(t==='castle'&&!o.scene) back+=`<rect x="-400" y="262" width="1400" height="18" fill="#14b8c4"/><path d="M-400 270 ${Array.from({length:36},()=>'q20 -3 40 0').join(' ')}" stroke="#fff" stroke-width="1.4" fill="none" opacity=".5" class="wave"/><rect x="-400" y="278" width="1400" height="4" fill="#c9b98a"/><rect x="-400" y="282" width="1400" height="46" fill="#a9a59c"/>${Array.from({length:36},(_,i)=>`<path d="M${-400+i*40} 282 L${-400+i*40} 328" stroke="#8d897f" stroke-width="1.2"/>`).join('')}<path d="M-400 297 L1000 297 M-400 312 L1000 312" stroke="#8d897f" stroke-width="1.2"/><rect x="-400" y="326" width="1400" height="4" fill="#c9b98a"/><rect x="-400" y="330" width="1400" height="30" fill="#14b8c4"/><path d="M-400 336 ${Array.from({length:36},()=>'q20 -3 40 0').join(' ')}" stroke="#fff" stroke-width="1.4" fill="none" opacity=".5" class="wave"/>`;
@@ -3246,20 +3253,20 @@ function sceneSVG(g,mini){
     s+=`<defs><clipPath id="${u2}"><ellipse cx="500" cy="404" rx="368" ry="80"/></clipPath></defs><ellipse cx="500" cy="404" rx="398" ry="100" fill="#14b8c4"/><ellipse cx="500" cy="404" rx="398" ry="100" fill="none" stroke="#0e8fa0" stroke-width="3"/>${[[130,380],[870,380],[190,460],[810,460],[330,498],[670,498]].map(([x,y])=>`<path d="M${x-20} ${y} q10 -3 20 0 t20 0" stroke="#fff" stroke-width="2" fill="none" opacity=".6" class="wave"/>`).join('')}<ellipse cx="500" cy="404" rx="374" ry="84" fill="#c9b98a"/><ellipse cx="500" cy="404" rx="368" ry="80" fill="#a9a59c"/><g clip-path="url(#${u2})">${Array.from({length:26},(_,i)=>`<path d="M${i*40} 300 L${i*40} 540" stroke="#8d897f" stroke-width="1.4"/>`).join('')}${[340,370,400,430,460,490,520].map(y=>`<path d="M0 ${y} L1000 ${y}" stroke="#8d897f" stroke-width="1.4"/>`).join('')}</g>
       <path d="M${bx-30} 410 L${bx+30} 410 L${bx+82} 1100 L${bx-82} 1100 Z" fill="#8a5a2a" stroke="#4a2a10" stroke-width="2"/>${Array.from({length:72},(_,i)=>{ const y=414+i*10.4, w=30+(y-410)/184*22; return `<path d="M${bx-w} ${y} L${bx+w} ${y}" stroke="#5a3a1a" stroke-width="1.6"/>`; }).join('')}<path d="M${bx-30} 410 L${bx-82} 1100 M${bx+30} 410 L${bx+82} 1100" stroke="#4a2a10" stroke-width="4"/>`; }
   let doorPos=[300,296];
-  const HBEACH=!!(H&&((H.type==='beach'&&H.opts.big)||H.opts.beach)), HRIVER=!!(H&&H.opts.river&&!HBEACH); const WY=HBEACH?330:HRIVER?346:sceneWaterY(H,BGx), JET=!!(home&&home.renos&&home.renos.jetty&&WY); if(JET&&!HBEACH&&!HRIVER) s+=sceneJetty(st,WY);
+  const HBEACH=!!(H&&((H.type==='beach'&&H.opts.big)||H.opts.beach)), HRIVER=!!(H&&H.opts.river&&!HBEACH), HLAKE=!!(H&&H.opts.lake); const WY=HBEACH?330:HRIVER?346:HLAKE?1:sceneWaterY(H,BGx), JET=!!(home&&home.renos&&home.renos.jetty&&WY); if(JET&&!HBEACH&&!HRIVER&&!HLAKE) s+=sceneJetty(st,WY);
   let CRT='', CRTY=300;
   s+=sceneToys(st,true,false,JET); const RECTS=[]; if(!JET) s+='<!--TRAILERS-->';
-  let DRIVE=null, DRV='', GATE='', FOOT=[190,490]; { const hb=houseBox(home||{id:'parents',renos:{},color:'#d9b48c'}); FOOT=[hb[0]+40+(OFF.house||0), hb[1]+40+(OFF.house||0)]; if(H&&H.type==='castle') FOOT=[300,700]; } if(!H||(!['castle','treehouse','palace','taj','hogwarts'].includes(H.type)&&!H.opts.ground&&!H.opts.site)){ const gar=H&&home.renos&&home.renos.garage&&!['penthouse','skytower','tent','antilia','taj','buckingham','palace'].includes(H.type); const hsv=houseSVG(home||{id:'parents',renos:{},color:'#d9b48c'});
+  const HXS=H&&LAKE_COVE[H.type]?LAKE_COVE[H.type][0]:0; let DRIVE=null, DRV='', GATE='', FOOT=[190,490]; { const hb=houseBox(home||{id:'parents',renos:{},color:'#d9b48c'}); FOOT=[hb[0]+40+HXS+(OFF.house||0), hb[1]+40+HXS+(OFF.house||0)]; if(H&&H.type==='castle') FOOT=[300,700]; } if(!H||(!['castle','treehouse','palace','taj','hogwarts'].includes(H.type)&&!H.opts.ground&&!H.opts.site)){ const gar=H&&home.renos&&home.renos.garage&&!['penthouse','skytower','tent','antilia','taj','buckingham','palace'].includes(H.type); const hsv=houseSVG(home||{id:'parents',renos:{},color:'#d9b48c'});
     /* house coordinates: the driveway starts at the front door (or garage) and runs straight down to the road */
-    const cvg=H&&H.type==='cityview', dw=cvg?96:gar?112:84, dcx=cvg?546:gar?525:hsv.door[0], yT=(gar||cvg)?300:hsv.door[1]-2, yB=448-60, x0=dcx-dw/2, x1=dcx+dw/2, sp=dw*0.24*(yB-yT)/90; DRIVE=[40+dcx+(OFF.house||0),dw];
+    const cvg=H&&H.type==='cityview', dw=cvg?96:gar?112:84, dcx=cvg?546:gar?525:hsv.door[0], yT=(gar||cvg)?300:hsv.door[1]-2, yB=448-60, x0=dcx-dw/2, x1=dcx+dw/2, sp=dw*0.24*(yB-yT)/90; DRIVE=[40+HXS+dcx+(OFF.house||0),dw];
     const bk=H&&H.type==='buckingham', fill=bk?'#d9d2c0':H&&H.type==='pineapple'?'#3d4449':night?'#3a3d44':'#9a9ea6', edge=bk?'#c9c0aa':night?'#555':'#c9ccd1';
     DRV=`<path d="M${x0} ${yT} L${x1} ${yT} L${x1+sp} ${yB} L${x0-sp} ${yB} Z" fill="${fill}"/><path d="M${x0} ${yT} L${x0-sp} ${yB} M${x1} ${yT} L${x1+sp} ${yB}" stroke="${edge}" stroke-width="3"/>${bk?'':[0.25,0.5,0.75].map(f=>{ const y=yT+(yB-yT)*f; return `<path d="M${x0-sp*f} ${y} L${x1+sp*f} ${y}" stroke="#80848c" stroke-width="1.2" opacity=".6"/>`; }).join('')}`;
     if(bk){ const gy=318, gw=dw+sp*0.3; GATE=`<g><rect x="${dcx-gw/2-10}" y="${gy-62}" width="12" height="64" fill="#e9e4d8" stroke="#bdb5a0"/><rect x="${dcx+gw/2-2}" y="${gy-62}" width="12" height="64" fill="#e9e4d8" stroke="#bdb5a0"/><circle cx="${dcx-gw/2-4}" cy="${gy-66}" r="6" fill="#d4af37"/><circle cx="${dcx+gw/2+4}" cy="${gy-66}" r="6" fill="#d4af37"/>${Array.from({length:Math.round(gw/7)},(_,k)=>{ const x=dcx-gw/2+4+k*7; const top=gy-46+Math.abs(x-dcx)/gw*14; return `<path d="M${x} ${gy} L${x} ${top}" stroke="#1b1b1b" stroke-width="2"/><path d="M${x-2} ${top} L${x} ${top-5} L${x+2} ${top} Z" fill="#d4af37"/>`; }).join('')}<path d="M${dcx-gw/2+2} ${gy-30} L${dcx+gw/2} ${gy-30} M${dcx-gw/2+2} ${gy-8} L${dcx+gw/2} ${gy-8}" stroke="#1b1b1b" stroke-width="3"/><line x1="${dcx}" y1="${gy-48}" x2="${dcx}" y2="${gy}" stroke="#d4af37" stroke-width="2"/><circle cx="${dcx}" cy="${gy-38}" r="7" fill="none" stroke="#d4af37" stroke-width="2.5"/></g>`; } }
   const GBAD=[]; { /* backyard court: on dry land beside the house, in front of any water, never over the house or the castle moat */
     const CWET=!!(H&&(H.opts.ocean||H.opts.river||H.opts.beach||HBEACH||HRIVER||H.opts.cliff||H.opts.palace||H.type==='island'||H.type==='cityview'||(BGx&&BGx.water)));
     CRTY=!H?312:H.type==='castle'?292:CWET?342:H.opts.snow||H.opts.city?318:312;
-    const left=H&&H.type==='castle'?826:Math.min(FOOT[1]+14,760); CRT=sceneCourt(st,{y:CRTY,jetty:JET,left}); if(!H||H.type==='castle') s+=CRT; }
-  if(H){ const ex=houseExtras(home,{night,scene:1,bg:!!BGx}); const hs=houseSVG(home,{night}); const CST=H.type==='castle', hx=CST?200:40, hy=CST?112:60; HX_BAD.forEach(([a,b])=>GBAD.push([a+hx,b+hx])); SCENE_ZOOM.house=home; if(H.type==='castle') GBAD.push([392,608],[112,170],[830,888]); s+=('<g data-zoom="house">'+nest(hx,hy,600,340,'0 0 600 340',ex.back+(CRT&&!CST?`<g transform="translate(${-hx} ${-hy})">${CRT}</g>`:'')+DRV+hs.svg+ex.front+GATE,'overflow="visible"')+'</g>'); doorPos=[hx+hs.door[0]+(OFF.house||0),hy+hs.door[1]]; if(JET&&HRIVER) s+=sceneJetty(st,346,{y0:366,yb:292,ywl:318}); if(JET&&HBEACH) s+=`<path d="M600 ${BGx?252:250} L1000 ${BGx?236:250} L1000 330 Q800 326 600 334 Z" fill="${BGx&&BGx.id==='bg9'?'#2f6fa8':'#1e9fd6'}"/><path d="M640 300 q20 -3 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#fff" stroke-width="1.5" fill="none" opacity=".45" class="wave"/>`+sceneJetty(st,300,{y0:374,yb:262,ywl:272,big:1}); }
+    const left=H&&H.type==='castle'?826:Math.min(FOOT[1]+14,760); CRT=sceneCourt(st,{y:CRTY,jetty:JET&&!HLAKE,left}); if(!H||H.type==='castle') s+=CRT; }
+  if(H){ const ex=houseExtras(home,{night,scene:1,bg:!!BGx}); const hs=houseSVG(home,{night}); const CST=H.type==='castle', hx=CST?200:40+HXS, hy=CST?112:60; HX_BAD.forEach(([a,b])=>GBAD.push([a+hx,b+hx])); if(LAKE_COVE[H.type]) GBAD.push([0,LAKE_COVE[H.type][1]+24]); SCENE_ZOOM.house=home; if(H.type==='castle') GBAD.push([392,608],[112,170],[830,888]); s+=('<g data-zoom="house">'+nest(hx,hy,600,340,'0 0 600 340',ex.back+(HXS||LAKE_COVE[H.type]?`<g transform="translate(${-hx} ${-hy})">${sceneCove(LAKE_COVE[H.type][1],'c'+(++UID))}</g>`:'')+(CRT&&!CST?`<g transform="translate(${-hx} ${-hy})">${CRT}</g>`:'')+DRV+hs.svg+ex.front+GATE,'overflow="visible"')+'</g>'); doorPos=[hx+hs.door[0]+(OFF.house||0),hy+hs.door[1]]; if(JET&&HRIVER) s+=sceneJetty(st,346,{y0:366,yb:292,ywl:318}); if(JET&&HLAKE){ const LJ=LAKE_JETTY[H.type]; s+=sceneJetty(st,0,LJ); GBAD.push(LJ.flip?[0,LJ.cx+40]:[LJ.cx-40,LJ.cx+150]); } if(JET&&HBEACH) s+=`<path d="M600 ${BGx?252:250} L1000 ${BGx?236:250} L1000 330 Q800 326 600 334 Z" fill="${BGx&&BGx.id==='bg9'?'#2f6fa8':'#1e9fd6'}"/><path d="M640 300 q20 -3 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#fff" stroke-width="1.5" fill="none" opacity=".45" class="wave"/>`+sceneJetty(st,300,{y0:374,yb:262,ywl:272,big:1}); }
   else { const hs=houseSVG({id:'parents',renos:{},color:'#d9b48c'}); s+='<g data-zoom="parents">'+nest(40,60,600,340,'0 0 600 340',DRV+hs.svg,'overflow="visible"')+'</g>'+`<g transform="translate(150 330)"><rect x="-74" y="-15" width="148" height="30" rx="10" fill="#fff" opacity=".9"/><text y="6" text-anchor="middle" font-size="16" font-family="Fredoka,Arial" font-weight="600" fill="#333">Mum &amp; Dad's place</text></g>`; doorPos=[340,356]; GBAD.push([70,230]); }
   // only the chosen (by default the most recently bought) item is shown with the avatar
   const car2=bigAir? car0 : st.display.car2&&st.display.car2!==st.display.car? st.cars.find(c=>c.uid===st.display.car2) : null;
@@ -3279,10 +3286,11 @@ function sceneSVG(g,mini){
     const need=m=>avW(m)+0.5*m+R.len*m;              // avatar + half-metre gap + vehicle
     const room=car2?620:940; if(need(ppm)>room) ppm=room/(R.len+0.5+108/figU*1.75);
     if(R.hgt&&R.hgt*ppm>215) ppm=215/R.hgt;   /* tall vehicles (monster trucks) shrink the whole picture a little so everything fits */
-    let SIDE=null; if(!(car2)&&!(H&&H.type==='castle')){ const ra=992-(FOOT[1]+12), la=FOOT[0]-20, best=Math.max(ra,la); if(need(ppm)>best&&best>=need(ppm)*0.6) ppm*=best/need(ppm)*0.999; if(need(ppm)<=ra) SIDE='R'; else if(need(ppm)<=la) SIDE='L'; }
+    const LW=H&&LAKE_COVE[H.type]?LAKE_COVE[H.type][1]+24:0; /* keep people and cars out of the pond */
+    let SIDE=null; if(!(car2)&&!(H&&H.type==='castle')){ const ra=992-(FOOT[1]+12), la=FOOT[0]-20-LW, best=Math.max(ra,la); if(need(ppm)>best&&best>=need(ppm)*0.6) ppm*=best/need(ppm)*0.999; if(need(ppm)<=ra) SIDE='R'; else if(need(ppm)<=la) SIDE='L'; }
     const sc=R.len*ppm/R.u;                         // px per vehicle viewBox unit
     const ah=1.75*ppm*300/figU, aw=ah*200/300;
-    const total=need(ppm), gx=car2? 24 : (H&&H.type==='castle')? Math.min(1000-30-total,570) : (()=>{ if(SIDE==='R') return FOOT[1]+12; if(SIDE==='L') return FOOT[0]-12-total; FRONT=true; return Math.max(30,Math.min(1000-30-total,(1000-total)/2+40)); })();
+    const total=need(ppm), gx=car2? 24 : (H&&H.type==='castle')? Math.min(1000-30-total,570) : (()=>{ if(SIDE==='R') return FOOT[1]+12; if(SIDE==='L') return FOOT[0]-12-total; FRONT=true; return Math.max(30+LW,Math.min(1000-30-total,(1000-total)/2+40)); })();
     if(car2&&gx+total>FOOT[0]) FRONT=true; if(FRONT) GROUND=446;
     const ax=gx-46/200*aw, ay=GROUND-ah*0.965;
     const cx=gx+avW(ppm)+0.5*ppm-R.x0*sc;
@@ -3337,12 +3345,18 @@ function courtDraw(kind,tl,tr,br,bl,o={}){ const P=(u,v)=>{ const x0=tl[0]+(tr[0
   return s; }
 const WATER_BG={bg8:285,bg9:288,bg15:298,bg16:285};
 function sceneWaterY(H,BGx){ if(BGx) return WATER_BG[BGx.id]||0; if(H&&H.opts.ocean) return 298; if(H&&H.opts.river) return 300; return 0; }
-function houseCanJetty(h){ const H=HOUSE[h.id]; if(!H||H.type==='castle'&&!WATER_BG[G.state.display.bg]) return false; return !!(H.opts.ocean||H.opts.river||H.opts.beach||WATER_BG[H.opts.bg]); }
+function houseCanJetty(h){ const H=HOUSE[h.id]; if(!H||H.type==='castle'&&!WATER_BG[G.state.display.bg]) return false; return !!(H.opts.ocean||H.opts.river||H.opts.beach||H.opts.lake||WATER_BG[H.opts.bg]); }
 const BOAT_LEN={'Jet ski':3.3,'Ski boat':6,'Speedboat':7};
 function boatsOwned(st){ return [...new Set(st.stuff||[])].map(id=>STUFF[id]).filter(it=>it&&it.cat==='toys'&&(BOAT_LEN[it.name]||it.name==='Luxury yacht')).sort((a,b)=>b.price-a.price); }
 /* jetty out into the water behind the house, with boats floating beside it */
-function sceneJetty(st,wy,o={}){ const cx=770, yb=o.yb||wy-34, y0=o.y0||301, wN=o.big?32:24, wF=o.big?16:15; let s='';
-  s+=`<ellipse cx="${cx}" cy="${(yb+y0)/2+4}" rx="34" ry="${(y0-yb)/2+4}" fill="#0a5a8a" opacity=".18"/>`;
+/* o.cx moves the jetty, o.flip puts the boats on its left, o.wl/o.ppm set waterline and boat size (lake homes) */
+const LAKE_COVE={palace:[235,250],buckingham:[250,262],taj:[235,252],cinderella:[180,236],antilia:[60,236],skytower:[60,236]};
+const LAKE_JETTY={stark:{cx:156,yb:330,y0:440,flip:1,wl:[428,392],ppm:[15,11],big:1},hogwarts:{cx:196,yb:362,y0:440,wl:[416,394],ppm:[14,11]}};
+Object.entries(LAKE_COVE).forEach(([t,[,w]])=>LAKE_JETTY[t]={cx:w-58,yb:334,y0:442,flip:1,wl:[430,396],ppm:[15,11],big:1});
+/* pond on the left of the house (scene coords): water from the left edge to w, with a sandy rim */
+function sceneCove(w,u){ return `<defs><linearGradient id="cv${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb3dd"/><stop offset="1" stop-color="#1f78b0"/></linearGradient></defs><path d="M-60 306 L${w-40} 306 Q${w+6} 308 ${w+14} 344 Q${w+22} 400 ${w+34} 446 L-60 446 Z" fill="#e6d4a2"/><path d="M-60 314 L${w-46} 314 Q${w-8} 316 ${w-2} 348 Q${w+4} 398 ${w+14} 446 L-60 446 Z" fill="url(#cv${u})"/><path d="M-60 316 L${w-46} 316 Q${w-10} 318 ${w-4} 348" stroke="#d3eef8" stroke-width="2" fill="none" opacity=".8"/>${[[20,340],[90,362],[40,392],[130,410],[60,428],[150,340]].filter(([x])=>x<w-60).map(([x,y])=>`<path d="M${x} ${y} q10 -3 20 0 t20 0" stroke="#fff" stroke-width="1.8" fill="none" opacity=".55" class="wave"/>`).join('')}`; }
+function sceneJetty(st,wy,o={}){ const cx=o.cx||770, yb=o.yb||wy-34, y0=o.y0||301, wN=o.big?32:24, wF=o.big?16:15; let s='';
+  if(!o.cx) s+=`<ellipse cx="${cx}" cy="${(yb+y0)/2+4}" rx="34" ry="${(y0-yb)/2+4}" fill="#0a5a8a" opacity=".18"/>`;
   for(const f of [0.08,0.45,0.85]){ const y=yb+(y0-yb)*f, w=wF+(wN-wF)*f; s+=`<path d="M${cx-w} ${y} L${cx-w} ${y+6+f*6} M${cx+w} ${y} L${cx+w} ${y+6+f*6}" stroke="#4a2c12" stroke-width="${2+f*2}"/>`; }
   s+=`<path d="M${cx-wF} ${yb} L${cx+wF} ${yb} L${cx+wN} ${y0} L${cx-wN} ${y0} Z" fill="#b07a42" stroke="#5a3616" stroke-width="1.5"/>`;
   for(let i=1;i<9;i++){ const f=i/9, y=yb+(y0-yb)*f, w=wF+(wN-wF)*f; s+=`<path d="M${cx-w} ${y} L${cx+w} ${y}" stroke="#7a5026" stroke-width="1"/>`; }
@@ -3350,8 +3364,8 @@ function sceneJetty(st,wy,o={}){ const cx=770, yb=o.yb||wy-34, y0=o.y0||301, wN=
   const dt=st.display.toy; if(dt==='none') return s;
   const boats=boatsOwned(st).slice(0,2), yacht=boats.find(b=>b.name==='Luxury yacht'), small=boats.filter(b=>b!==yacht);
   const wet=(x,w,wl)=>`<rect x="${x-2}" y="${wl}" width="${w+4}" height="${Math.max(3,w*0.05)}" fill="#1e8fd6" opacity=".55"/><path d="M${x} ${wl+1} q${w/8} -3 ${w/4} 0 t${w/4} 0 t${w/4} 0 t${w/4} 0" stroke="#fff" stroke-width="1.2" fill="none" opacity=".7" class="wave"/>`;
-  if(yacht){ const w=170, wl=o.ywl||yb+6, x=cx+30, h=w*138/200; s+=`<svg x="${x}" y="${wl-h}" width="${w}" height="${h}" viewBox="0 0 200 138" overflow="hidden">${TOY_ART['Luxury yacht']('ya'+(++_SA))}</svg>`+wet(x+10,w-20,wl); }
-  const hp=sceneScale(HOUSE[(st.houses.find(h=>h.uid===st.display.home)||{}).id]).hp; small.forEach((it,i)=>{ const ppm=Math.min(i===0?26:22,hp*(i===0?0.8:0.68)), w=BOAT_LEN[it.name]*ppm/0.92, h=w*131/200, wl=i===0? wy-7 : wy-14, x=i===0? Math.min(cx+wN+6, 994-w) : cx-wN-6-w;
+  if(yacht){ const w=170, wl=o.ywl||yb+6, x=o.flip?Math.max(4,cx-30-w):cx+30, h=w*138/200; s+=`<svg x="${x}" y="${wl-h}" width="${w}" height="${h}" viewBox="0 0 200 138" overflow="hidden">${TOY_ART['Luxury yacht']('ya'+(++_SA))}</svg>`+wet(x+10,w-20,wl); }
+  const hp=sceneScale(HOUSE[(st.houses.find(h=>h.uid===st.display.home)||{}).id]).hp; small.forEach((it,i)=>{ const ppm=o.ppm?o.ppm[i]:Math.min(i===0?26:22,hp*(i===0?0.8:0.68)), w=BOAT_LEN[it.name]*ppm/0.92, h=w*131/200, wl=o.wl?o.wl[i]:i===0? wy-7 : wy-14, x=o.flip?(i===0? Math.max(4,cx-wN-6-w) : Math.max(4,cx-wN-10-w*1.6)):i===0? Math.min(cx+wN+6, 994-w) : cx-wN-6-w;
     s+=`<svg x="${x}" y="${wl-h}" width="${w}" height="${h}" viewBox="0 0 200 131" overflow="hidden">${TOY_ART[it.name]('bt'+(++_SA))}</svg>`+wet(x+w*0.06,w*0.9,wl); });
   return s; }
 function trailerBoats(st){ if(st.display.toy==='none') return []; return boatsOwned(st).filter(b=>BOAT_LEN[b.name]).slice(0,2); }
@@ -3360,7 +3374,7 @@ function sceneTrailers(st,courtOn,rects=[]){ const boats=trailerBoats(st); if(!b
   const hit=(l,r,top)=>rects.some(([a,b,t])=>l<b+4&&r>a-4&&t<ground&&top<ground);
   boats.forEach(it=>{ let sz,h,top,xr=null; for(const f of [1,0.8,0.65,0.5]){ ground=(courtOn?(courtOn===true?366:courtOn):336)-(1-f)*70; sz=BOAT_LEN[it.name]*ppm*f/0.92; h=sz*136/200; top=ground-h-sz*0.08; let t=x; while(t-sz>0&&hit(t-sz,t,top)) t-=8; if(t-sz>0){ xr=t; break; } } if(xr===null) xr=x; x=xr-sz; out+=`<ellipse cx="${x+sz*0.5}" cy="${ground}" rx="${sz*0.45}" ry="${sz*0.03+1}" fill="#000" opacity=".18"/><svg x="${x}" y="${ground-h-sz*0.08}" width="${sz}" height="${h}" viewBox="0 0 200 136" overflow="hidden">${TOY_ART[it.name]('tb'+(++_SA))}</svg><g><path d="M${x+sz*0.1} ${ground-sz*0.06} L${x+sz*0.98} ${ground-sz*0.06} L${x+sz*1.04} ${ground-sz*0.03}" stroke="#333" stroke-width="${Math.max(1.5,sz*0.02)}" fill="none"/>${[0.35,0.5].map(f=>`<circle cx="${x+sz*f}" cy="${ground-sz*0.035}" r="${sz*0.04}" fill="#151515"/><circle cx="${x+sz*f}" cy="${ground-sz*0.035}" r="${sz*0.018}" fill="#999"/>`).join('')}</g>`; x-=10; });
   return out; }
-function waterHouses(){ return Object.values(HOUSE).filter(H=>H.opts.ocean||H.opts.river||H.opts.beach||WATER_BG[H.opts.bg]).sort((a,b)=>a.price-b.price); }
+function waterHouses(){ return Object.values(HOUSE).filter(H=>H.opts.ocean||H.opts.river||H.opts.beach||H.opts.lake||WATER_BG[H.opts.bg]).sort((a,b)=>a.price-b.price); }
 function greyBuy(label,why){ return `<button class="btn small" style="background:#5a5a66;color:#b9b9c4;cursor:not-allowed;box-shadow:none;opacity:.85" onclick="toast('${why||'❌ Insufficient funds'}')">${label}</button>`; }
 /* you own a boat and now live by the water without a jetty: tell them they need one */
 function jettyNudge(){ const s=G.state, hm=G.homeObj(); if(boatsOwned(s).length&&hm&&houseCanJetty(hm)&&!(hm.renos&&hm.renos.jetty)) UI.wantJetty='house'; }
@@ -4148,11 +4162,12 @@ function teacherLogin(){
   const s=G.state; s.code=null; s.teacher=true; s.alloc={...PRESETS.balanced.alloc}; s.maths=MATHS.gen(G);
   const C=CAR_LIST.find(c=>c.name==='Lamborghini Aventador SVJ');
   const car={uid:uid(),id:C.id,color:'#ff7a00',mods:{paint:'#ff7a00',rims:'black'},rust:false,value:C.price}; s.cars.push(car); s.display.car=car.uid;   // orange Lambo
-  const M=HOUSE_LIST.find(h=>h.name==='Hilltop mansion overlooking the city'); const mh={uid:uid(),id:M.id,renos:{},color:M.color,value:M.price,loan:0,repay:0,startLoan:0,interestPaid:0}; s.houses.push(mh); s.display.home=mh.uid;
-  for(const n of ['Military Tank','Mega Crusher Monster Truck (fully kitted)']){ const V=CAR_LIST.find(c=>c.name===n); if(V) s.cars.push({uid:uid(),id:V.id,color:V.color,mods:{},rust:false,value:V.price}); }
+  const M=HOUSE_LIST.find(h=>h.name==='Hogwarts Castle'); const mh={uid:uid(),id:M.id,renos:{jetty:true},color:M.color,value:M.price,loan:0,repay:0,startLoan:0,interestPaid:0}; s.houses.push(mh); s.display.home=mh.uid;
+  for(const n of ['Mega Crusher Monster Truck (fully kitted)']){ const V=CAR_LIST.find(c=>c.name===n); if(V) s.cars.push({uid:uid(),id:V.id,color:V.color,mods:{},rust:false,value:V.price}); }
+  for(const n of ['Rocket car','Jet ski']){ const id=Object.keys(STUFF).find(k=>STUFF[k].name===n); if(id) s.stuff.push(id); }   /* rocket car on the lawn, jet ski at the Hogwarts jetty */
   s.cash=2100000; G.buyAsset('BYTE',100000,true);   /* leaves $2,000,000 cash + $100,000 in crypto */
   s.nwHist=[Math.round(G.netWorth())]; s.level=G.calcLevel(); G.markMilestonesSeen();   // starting wealth isn't a milestone to celebrate
-  G.log('🎓 Teacher login – ready-made game with a mansion, a Lamborghini, a tank, a monster truck, cash and crypto.','good');
+  G.log('🎓 Teacher login – ready-made game with Hogwarts Castle (with a jetty), a Lamborghini, a monster truck, a rocket car, a jet ski, cash and crypto.','good');
   CLOUD.start(G.state); G.save(); enterGame(false); }
 async function loadGame(){ if(loadGame.busy) return; const n=$('loadName').value.trim(), c=($('loadCode').value||'').trim();
   if(!n){ $('loadErr').textContent='Type your avatar name.'; return; }
