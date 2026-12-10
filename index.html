@@ -3239,7 +3239,7 @@ const CLOUD={ name:null, base:0, timer:null, busy:false, again:false, blocked:nu
     try{ const r=await fetch(CLOUD_URL.replace(/\/+$/,'').replace(/\/rest\/v1$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args),signal:ctl.signal});
       if(!r.ok) throw new Error('HTTP '+r.status); return await r.json(); } finally{ clearTimeout(t); } },
   // a game has just been opened: remember which saved copy it started from
-  start(st,base,blocked){ this.name=st?st.name.trim().toLowerCase():null; this.base=base||0; this.blocked=blocked||null; this.dirty=false; clearTimeout(this.timer); this.set(this.on()&&canCloud(st)?(blocked||'ok'):''); },
+  start(st,base,blocked){ this.name=st?st.name.trim().toLowerCase():null; this.base=base||0; this.blocked=blocked||null; this.dirty=false; clearTimeout(this.timer); this.set(this.on()&&canCloud(st)?(blocked||'ok'):''); setTimeout(cloudCheckRemoved,1500); },
   queue(now){ const st=G.state; if(!this.on()||!canCloud(st)) return; if(this.name!==st.name.trim().toLowerCase()) this.start(st,0);
     if(this.blocked) return; this.dirty=true; this.set('saving'); clearTimeout(this.timer); this.timer=setTimeout(()=>this.push(),now?0:1200); },
   async push(force){ if(this.busy){ this.again=true; return; } const st=G.state; if(!canCloud(st)||(this.blocked&&!force)) return;
@@ -3248,6 +3248,7 @@ const CLOUD={ name:null, base:0, timer:null, busy:false, again:false, blocked:nu
     try{ const r=await this.rpc('mm_save',{p_name:st.name,p_code:st.code,p_data:st,p_base:this.base,p_force:!!force});
       if(this.name!==key) return;
       if(r.status==='ok'){ this.base=sa; this.blocked=null; this.set(this.dirty?'saving':'ok'); }
+      else if(r.status==='removed'){ cloudRemoved(); }
       else if(r.status==='newer'){ this.blocked='newer'; this.set('newer'); cloudNewerModal(); }
       else if(r.status==='wrong_code'){ this.blocked='clash'; this.set('clash'); toast(`⚠️ Another player already uses the name <b>${esc(st.name)}</b> online, so this game is only saved on this computer. Ask your teacher.`,9000); }
       else if(r.status==='locked'){ this.set('err'); this.retry((r.wait||30000)+500); }
@@ -3271,6 +3272,17 @@ async function cloudTakeNewer(){ const st=G.state; try{ const r=await CLOUD.rpc(
 async function cloudNameFree(n,errId){ if(!CLOUD.on()) return true; try{ if(await CLOUD.rpc('mm_name_taken',{p_name:n})){ $(errId).textContent=`"${n}" is already used by another player online. Pick a different name, or go back and Load that game.`; return false; } }catch(e){} return true; }
 async function saveQuit(){ G.save(); if(CLOUD.on()&&canCloud(G.state)){ toast('☁️ Saving online…'); if(!(await CLOUD.flush())){ modal(`<h2>⚠️ Not saved online</h2><div class="mut" style="margin:8px 0 14px">Your game could not be saved online (is the internet working?). It <b>is</b> saved on this computer.</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn green" onclick="closeModal();saveQuit()">🔁 Try again</button><button class="btn ghost" onclick="CLOUD.dirty=false;CLOUD.blocked='quit';location.reload()">Quit anyway</button></div>`); return; } } location.reload(); }
 window.addEventListener('online',()=>{ if(CLOUD.state==='err') CLOUD.push(); });
+// The teacher can remove a game from the class results page. Every 45 seconds an open game asks if that has happened;
+// if it has, the copy on this computer is deleted and the player goes back to the home screen.
+async function cloudCheckRemoved(){ const st=G.state; if(!CLOUD.on()||!canCloud(st)||document.hidden||cloudRemoved.done) return;
+  try{ if(await CLOUD.rpc('mm_was_removed',{p_name:st.name,p_created:st.created||null}) && G.state===st) cloudRemoved(); }catch(e){} }
+setInterval(cloudCheckRemoved,45000);
+function cloudRemoved(){ if(cloudRemoved.done) return; cloudRemoved.done=true; const st=G.state; if(!st) return;
+  CLOUD.blocked='removed'; CLOUD.dirty=false; clearTimeout(CLOUD.timer); G.state=null;
+  try{ const t=localStorage.getItem(G.key(st.name)); if(t&&JSON.parse(t).created===st.created) localStorage.removeItem(G.key(st.name)); }catch(e){}
+  try{ sessionStorage.setItem('mm_removed',st.name); }catch(e){} location.reload(); }
+function removedNotice(){ let n=null; try{ n=sessionStorage.getItem('mm_removed'); sessionStorage.removeItem('mm_removed'); }catch(e){} if(!n) return;
+  modal(`<h2>🚪 Your game was removed</h2><div class="mut" style="margin:8px 0 14px">Your teacher removed the game <b>${esc(n)}</b>, so you are back at the home screen. Ask your teacher if you are not sure why. You can start a new game any time.</div><button class="btn green" onclick="closeModal()">OK</button>`); }
 window.addEventListener('beforeunload',e=>{ if(CLOUD.on()&&canCloud(G.state)&&!CLOUD.blocked&&(CLOUD.dirty||CLOUD.busy)){ CLOUD.push(); e.preventDefault(); e.returnValue=''; } });
 
 const G = {
@@ -4847,6 +4859,7 @@ function sound(type){ if(MUTE) return; try{ AC=AC||new (window.AudioContext||win
 
 document.addEventListener('keydown',e=>{ if(!G.state||$('gameScreen').classList.contains('hidden')) return; if(e.target.tagName==='INPUT') return; if(!$('overlay').classList.contains('hidden')) return; if(e.key==='n'||e.key==='N') UI.doNextMonth(); });
 initStart();
+removedNotice();
 setInterval(()=>{ try{ if(UI.unstick()){ UI.playQueue(); } }catch(e){} }, 2000);   // in-game fix: free a stuck popup queue
 // ======================= HIGH-QUALITY ANIMATIONS (override) =======================
 function fxLayer(st,html,css,cls=''){ const d=document.createElement('div'); d.className='layer '+cls; d.style.cssText=css; d.innerHTML=html; st.appendChild(d); return d; }
