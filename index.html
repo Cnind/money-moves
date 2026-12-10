@@ -244,7 +244,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 .pBox{font-size:20px}
 .softPulse{animation:softPulse 1.6s ease-in-out infinite;outline:2px solid #ffd23f;outline-offset:1px}@keyframes softPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,210,63,.6)}50%{box-shadow:0 0 0 6px rgba(255,210,63,0)}}
 .headPulse{display:inline-block;animation:headPulse 1.1s ease-in-out infinite;transform-origin:left center;color:#ffe066}@keyframes headPulse{0%,100%{transform:scale(1);text-shadow:0 0 0 rgba(255,210,63,0)}50%{transform:scale(1.06);text-shadow:0 0 14px rgba(255,210,63,.9)}}
-body.siPick .nav button.homePulse, body.siPick #floatDock button.homePulse, body.siPick #floatDock button.clPulse, body.siPick .tabPulse, body.focusPulse .tabPulse, body.focusPulse .nav button.homePulse, body.focusPulse #floatDock button.homePulse, body.focusPulse #floatDock button.clPulse, body.focusPulse .coolTab:not(.on){animation:none!important}
+body.siPick .nav button.homePulse, body.siPick #floatDock button.homePulse, body.siPick .tabPulse, body.focusPulse .tabPulse, body.focusPulse .nav button.homePulse, body.focusPulse #floatDock button.homePulse, body.focusPulse .coolTab:not(.on){animation:none!important}
 .pulseTarget{animation:pulseBtn 1s ease-in-out infinite!important;outline:3px solid #ffd23f;outline-offset:3px;position:relative;z-index:5}
 .promptGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-bottom:10px}
 .promptBar{display:flex;align-items:center;gap:10px;border-radius:16px;padding:8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
@@ -455,7 +455,7 @@ body.dock-br .toastBox{bottom:80px}
 #floatDock button.on{background:linear-gradient(180deg,#ffe066,#ffb703);color:#3a2500;border-color:transparent}
 @keyframes dockPulse{0%,100%{box-shadow:0 0 0 0 var(--pc,rgba(255,210,63,.55));transform:scale(1)}50%{box-shadow:0 0 0 5px rgba(255,255,255,0);transform:scale(1.025)}}
 #floatDock button.homePulse{--pc:rgba(255,210,63,.55);animation:dockPulse 2.6s ease-in-out infinite;border-color:#ffd23f;background:linear-gradient(180deg,#4a3a00,#2e2400);color:#ffe066}
-#floatDock button.clPulse{--pc:rgba(43,217,124,.55);animation:dockPulse 3s ease-in-out infinite;border-color:#2bd97c;background:linear-gradient(180deg,#0f7a4a,#0a5a38)}
+#floatDock button.buyPulse{animation:pulseBuy 1s ease-in-out infinite;border-color:transparent;background:linear-gradient(180deg,#ffe066,#ffb703);color:#3a2500}
 #floatDock .dkBadge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px}
 body.dock-tl #topbar{padding-left:295px}
 body.dock-tr #topbar{padding-right:300px}
@@ -4536,9 +4536,9 @@ function setTab(t){ sceneFullClose(); if(siOn()&&t!=='invest'){ toast(`💰 Firs
 // go somewhere and pulse the button the player needs to press
 function goDo(tab, sub, targetId){ closeModal(); if(garPending()&&!(tab==='shop'&&sub==='garage')){ garLeave(()=>goDo(tab,sub,targetId)); return; } if(tab!=='invest'&&!LEAVE_OK&&needConfirm()){ confirmLeave(()=>goDo(tab,sub,targetId)); return; } LEAVE_OK=false; if(tab==='invest') SUB.invMore=!!targetId&&!['confirmInvBtn','catGrid'].includes(targetId); if(sub){ if(tab==='shop') SUB.shop=sub; else if(tab==='invest') SUB.asset=sub; } TAB=tab; render(); if(targetId==='mathsAns'){ HOME_BIG=false; } setTimeout(()=>{ const e=$(targetId); if(e){ e.scrollIntoView({block:'center',behavior:'smooth'}); if(targetId==='mathsAns'){ e.classList.add('softPulse'); const hd=$('mathsHead'); if(hd) hd.classList.add('headPulse'); document.querySelectorAll('.homePulse,.pulseTarget').forEach(x=>{ if(x.id==='nav_home'||x.id==='dkHome') x.classList.remove('homePulse','pulseTarget'); }); } else e.classList.add('pulseTarget'); if(e.tagName==='INPUT') e.focus(); } else window.scrollTo({top:0,behavior:'smooth'}); },150); }
 setInterval(()=>{ try{ document.body.classList.toggle('focusPulse', !!document.querySelector('#main .pulseTarget, #main .softPulse, #main .confirmPulse, #main .headPulse, #overlay:not(.hidden) .pulseBtn')); }catch(e){} },300);
-/* when the page scrolls, leave room at the bottom so the floating Home/Checklist dock never covers the last buttons */
+/* when the page scrolls, leave room at the bottom so the floating Home/Buy all dock never covers the last buttons */
 function dockPad(){ try{ const b=document.body, m=$('main'); if(!m) return; const tall=m.getBoundingClientRect().bottom+window.scrollY-(b.classList.contains('tallPage')?66:0)>window.innerHeight+4; b.classList.toggle('tallPage',tall); }catch(e){} }
-setInterval(dockPad,400); { const _r=render; render=function(...a){ const out=_r.apply(this,a); dockPad(); try{ if(G.state&&G.state.si&&!G.state.si.done) setTimeout(siGuide,30); }catch(e){} return out; }; }
+setInterval(dockPad,400); { const _r=render; render=function(...a){ const out=_r.apply(this,a); dockPad(); try{ updateDock(); }catch(e){} try{ if(G.state&&G.state.si&&!G.state.si.done) setTimeout(siGuide,30); }catch(e){} return out; }; }
 function fitFsScene(){ const w=document.querySelector('.fsScene'); if(!w) return; const sv=w.querySelector(':scope>svg'); if(!sv) return; sv.style.setProperty('width','100%','important'); sv.style.removeProperty('max-height'); const top=w.getBoundingClientRect().top+window.scrollY; const room=window.innerHeight-top-28; const vb=sv.viewBox.baseVal, ar=vb&&vb.width?vb.height/vb.width:0.6; if(w.clientWidth*ar>room&&room>150){ sv.style.setProperty('width',Math.floor(room/ar)+'px','important'); } }
 window.addEventListener('resize',()=>{ try{ fitFsScene(); }catch(e){} });
 function render(){ nwTipHide(); setTimeout(()=>{ try{ fitFsScene(); }catch(e){} },0); if($('sceneFull')) setTimeout(sceneFullFill,0); if(TAB==='shop'&&G.state) G.state.lastShopM=G.state.month; renderTop(); renderNav(); const tk=$('ticker'); if(tk && $('main').contains(tk)) $('nav').after(tk); if(!$('ticker').innerHTML) renderTicker(); const m=$('main'); const fn={home:tabHome,invest:tabInvest,maths:tabMaths,career:tabCareer,shop:tabShop,garage:tabGarage,property:tabProperty,wardrobe:tabWardrobe,stuff:tabStuff,report:tabReport,save:tabSave}[TAB]; m.innerHTML=fn(); afterRender(); }
@@ -5663,25 +5663,27 @@ const LIVE = { timer:null, anchor:{}, hist:{}, open:{}, last:{},
 function liveChartSVG(id){ const h=(LIVE.hist[id]&&LIVE.hist[id].length>1)? LIVE.hist[id] : [G.state.prices[id],G.state.prices[id]]; const o=LIVE.open[id]||h[0]; const up=h[h.length-1]>=o;
   return `<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div><div style="font-size:30px;font-weight:700" class="${up?'pos':'neg'}">${money2(h[h.length-1])}</div><div class="${up?'pos':'neg'}">${up?'▲':'▼'} ${(Math.abs(h[h.length-1]/o-1)*100).toFixed(2)}% this month</div><div class="mut" style="font-size:12px">Month started at ${money2(o)}</div></div><div style="flex:1;min-width:280px">${lineChart(h,{w:1000,h:150,color:up?'#2bd97c':'#ff5470',fmt:v=>'$'+v.toFixed(v<10?2:1),xl:['90 secs ago','now']})}</div></div>`; }
 
-// ======================= FLOATING HOME / CHECKLIST DOCK =======================
+// ======================= FLOATING HOME / BUY ALL DOCK =======================
 let DOCK_POS='br';
 try{ const v=localStorage.getItem('mm_dock2'); if(['tl','tr','bl','br'].includes(v)) DOCK_POS=v; }catch(e){}
 function placeDock(pos){ const d=$('floatDock'); if(!d) return; DOCK_POS=pos; d.style.top=d.style.bottom=d.style.left=d.style.right='auto';
   d.style[pos[0]==='t'?'top':'bottom']='10px'; d.style[pos[1]==='l'?'left':'right']='10px'; document.body.classList.toggle('dock-tl',pos==='tl'&&d.classList.contains('show')); document.body.classList.toggle('dock-tr',pos==='tr'&&d.classList.contains('show')); document.body.classList.toggle('dock-br',pos==='br'&&d.classList.contains('show')); }
 function updateDock(){
   let d=$('floatDock');
-  if(!d){ document.body.insertAdjacentHTML('beforeend','<div id="floatDock" title="Drag me to another corner"><span class="grip">⋮⋮</span><button id="dkHome" title="Home" aria-label="Home"><span class="dkIco">🏠</span>Home</button><button id="dkCheck" title="Checklist" aria-label="Checklist"><span class="dkIco">✅</span>Checklist</button></div>'); d=$('floatDock'); initDockDrag(d); placeDock(DOCK_POS); }
+  if(!d){ document.body.insertAdjacentHTML('beforeend','<div id="floatDock" title="Drag me to another corner"><span class="grip">⋮⋮</span><button id="dkHome" title="Home" aria-label="Home"><span class="dkIco">🏠</span>Home</button><button id="dkBuy" title="Buy all your upgrades" aria-label="Buy all"></button></div>'); d=$('floatDock'); initDockDrag(d); placeDock(DOCK_POS); }
   const inGame=!!G.state && !$('gameScreen').classList.contains('hidden');
   d.classList.toggle('show',inGame); document.body.classList.toggle('dock-tl',inGame&&DOCK_POS==='tl'); document.body.classList.toggle('dock-tr',inGame&&DOCK_POS==='tr'); document.body.classList.toggle('dock-br',inGame&&DOCK_POS==='br');
   let tip=$('dockTip'); if(!tip){ document.body.insertAdjacentHTML('beforeend','<div id="dockTip">🚗 <b>Buying a car?</b> Cars start <b>stock</b> – once you\'ve bought one you can customise it in <b>My Stuff</b>.</div>'); tip=$('dockTip'); }
   const showTip=inGame&&TAB==='shop'&&SUB.shop==='cars'; tip.classList.toggle('show',showTip);
   if(showTip) requestAnimationFrame(()=>{ const r=d.getBoundingClientRect(), right=DOCK_POS[1]==='r'; tip.style.top=tip.style.bottom=tip.style.left=tip.style.right='auto'; if(DOCK_POS[0]==='b') tip.style.bottom=(innerHeight-r.bottom)+'px'; else tip.style.top=r.top+'px'; if(right) tip.style.right=(innerWidth-r.left+10)+'px'; else tip.style.left=(r.right+10)+'px';  });
   if(!inGame) return;
-  const h=$('dkHome'), c=$('dkCheck'), todo=clTodo();
+  const h=$('dkHome'), c=$('dkBuy'), src=dockBuySrc();
   h.className=(TAB==='home'?'on':TAB==='shop'&&SUB.shop!=='garage'?'':'homePulse'+(HOME_BIG?' pulseTarget':''));
-  c.className=todo?'clPulse':'';
-  c.innerHTML='<span class="dkIco">✅</span>Checklist'+(todo?`<span class="dkBadge">${todo}</span>`:'');
+  /* floating Buy all: only while customising with something picked to buy – copies the Buy all button on the page */
+  c.style.display=src?'':'none'; c.className=src?'buyPulse':'';
+  if(src){ const t=src.textContent.replace(/^\s*🛒\s*/,''); if(c.dataset.t!==t){ c.dataset.t=t; c.innerHTML='<span class="dkIco">🛒</span>'+esc(t); } }
 }
+function dockBuySrc(){ const m=$('main'); return m&&(m.querySelector('#buyAllMods')||m.querySelector('#buyAllToyMods')); }
 function initDockDrag(d){
   let st=null, moved=false;
   d.addEventListener('pointerdown',e=>{ const r=d.getBoundingClientRect(); st={x:e.clientX,y:e.clientY,l:r.left,t:r.top,id:e.pointerId}; moved=false; });
@@ -5694,7 +5696,7 @@ function initDockDrag(d){
       d.classList.remove('dragging'); placeDock(pos); try{ localStorage.setItem('mm_dock2',pos); }catch(_){} } };
   d.addEventListener('pointerup',end); d.addEventListener('pointercancel',end);
   d.addEventListener('click',e=>{ if(moved){ moved=false; e.stopPropagation(); e.preventDefault(); return; }
-    const b=e.target.closest('button'); if(!b) return; if(b.id==='dkHome') setTab('home'); else if(b.id==='dkCheck') openChecklist(); },true);
+    const b=e.target.closest('button'); if(!b) return; if(b.id==='dkHome') setTab('home'); else if(b.id==='dkBuy'){ const s=dockBuySrc(); if(s) s.click(); } },true);
 }
 { const _rt=renderTop; renderTop=function(){ _rt(); updateDock(); updateFinishTab(); }; const _ss=showScreen; showScreen=function(id){ _ss(id); updateDock(); updateFinishTab(); }; }
 
