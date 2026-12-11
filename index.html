@@ -930,6 +930,90 @@ body.dock-tr #topbar{padding-right:300px}
 <div id="overlay" class="overlay hidden"></div>
 <div class="toastBox" id="toasts"></div>
 <script>
+// ======================= CLASS TIMES =======================
+// Students can only start, load or keep playing a game during these class times (Perth time, AWST).
+// The teacher login, the #teacher page and the #test garage always work. The class results page is not affected.
+// To turn the lock off completely, change  on:true  to  on:false.
+// Dates are written year-month-day. Times are 24-hour ("14:10" = 2:10pm).
+const CLASS_TIMES = {
+  on: true,
+  // class periods for each school day
+  periods: {
+    Mon: [['8:45','10:50'], ['11:35','13:40'], ['14:10','15:10']],
+    Tue: [['8:45','10:50'], ['11:35','13:40'], ['14:10','15:10']],
+    Wed: [['8:45','10:45'], ['11:05','13:05'], ['13:30','14:30']],
+    Thu: [['8:45','10:50'], ['11:35','13:40'], ['14:10','15:10']],
+    Fri: [['8:45','10:50'], ['11:35','13:40'], ['14:10','15:10']],
+  },
+  // school terms: only weekdays from the first date to the last date (both included) can be played
+  terms: [
+    ['2026-12-11', '2026-12-17'],   // last days of 2026 (holidays start Fri 18 Dec)
+    ['2027-02-01', '2027-04-09'],   // Term 1
+    ['2027-04-27', '2027-07-02'],   // Term 2 (Mon 26 Apr is ANZAC Day)
+    ['2027-07-19', '2027-09-24'],   // Term 3
+    ['2027-10-11', '2027-12-16'],   // Term 4
+  ],
+  // days inside a term with no school (public holidays, pupil-free days): add more here
+  daysOff: [
+    '2027-03-01',   // Labour Day
+    '2027-03-26',   // Good Friday
+    '2027-03-29',   // Easter Monday
+    '2027-06-07',   // WA Day
+  ],
+  warnMinutes: 5,   // a "class ends soon" reminder this many minutes before each period ends
+};
+// --- the clock: Perth time worked out from the web server's clock (so changing the computer's clock doesn't help).
+// If the server can't be reached, the computer's own clock is used.
+const CT_DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const CLOCK={ base:null, perf:0, src:'device',
+  now(){ return this.base==null? Date.now() : this.base+(performance.now()-this.perf); },
+  async sync(){ // the server's "Date" header is to the second, so add half a second; it was stamped about halfway through the request
+    const ask=async(url,opt)=>{ const t0=performance.now(), r=await fetch(url,Object.assign({cache:'no-store'},opt)), d=Date.parse(r.headers.get('Date')||''); if(!d) throw 0; return [d+500, (t0+performance.now())/2]; };
+    const tries=[]; if(/^https?:/.test(location.protocol)) tries.push(()=>ask(location.href.split('#')[0],{method:'HEAD'}));
+    if(typeof CLOUD_URL!=='undefined'&&CLOUD_URL) tries.push(()=>ask(CLOUD_URL.replace(/\/+$/,'')+'/rest/v1/',{headers:{apikey:CLOUD_KEY}}));
+    for(const f of tries){ try{ const [t,at]=await Promise.race([f(),new Promise((_,j)=>setTimeout(()=>j(0),5000))]); this.perf=at; this.base=t; this.src='server'; return true; }catch(e){} }
+    return false; } };
+CLOCK.ready=new Promise(r=>setTimeout(()=>r(CLOCK.sync()),0)); setInterval(()=>CLOCK.sync(),10*60000);   // starts once the whole page script has loaded
+// Perth wall-clock pieces for a moment in time (Perth is always UTC+8, no daylight saving)
+function perthParts(ms){ const d=new Date(ms+8*3600000); return {ymd:d.toISOString().slice(0,10), day:CT_DAYS[d.getUTCDay()], mins:d.getUTCHours()*60+d.getUTCMinutes()+d.getUTCSeconds()/60}; }
+function ctMins(hm){ const [h,m]=hm.split(':').map(Number); return h*60+m; }
+function ctSchoolDay(ymd,day){ const C=CLASS_TIMES; if(!C.periods[day]||C.daysOff.includes(ymd)) return false; return C.terms.some(([a,b])=>ymd>=a&&ymd<=b); }
+// is class on at this moment?  {open, ends (ms, if open), next (ms of the next start, if closed)}
+function classStatus(ms){ ms=ms==null?CLOCK.now():ms; const C=CLASS_TIMES; if(!C.on) return {open:true,ends:null};
+  const p=perthParts(ms), mid=ms-p.mins*60000;   // Perth midnight of that day
+  if(ctSchoolDay(p.ymd,p.day)) for(const [a,b] of C.periods[p.day]){ if(p.mins>=ctMins(a)&&p.mins<ctMins(b)) return {open:true,ends:mid+ctMins(b)*60000}; }
+  for(let i=0;i<400;i++){ const dm=mid+i*864e5, q=perthParts(dm+12*3600000); if(!ctSchoolDay(q.ymd,q.day)) continue;
+    for(const [a] of C.periods[q.day]){ const t=dm+ctMins(a)*60000; if(t>ms) return {open:false,next:t}; } }
+  return {open:false,next:null}; }
+// "today at 11:35am", "tomorrow at 8:45am", "Monday 1 February at 8:45am"
+function classWhen(t,from){ const p=perthParts(t), d=new Date(t+8*3600000), h=d.getUTCHours(), m=d.getUTCMinutes();
+  const tm=`${h%12||12}:${String(m).padStart(2,'0')}${h<12?'am':'pm'}`, f=perthParts(from==null?CLOCK.now():from);
+  const days=Math.round((Date.parse(p.ymd)-Date.parse(f.ymd))/864e5);
+  if(days===0) return 'today at '+tm; if(days===1) return 'tomorrow at '+tm;
+  const DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return `${DN[d.getUTCDay()]} ${d.getUTCDate()} ${MN[d.getUTCMonth()]}${d.getUTCFullYear()!==new Date(from==null?CLOCK.now():from).getUTCFullYear()?' '+d.getUTCFullYear():''} at ${tm}`; }
+function classClosedMsg(s,kicked){ const nx=s.next?`<div style="margin-top:10px;font-size:18px">The game opens again <b>${classWhen(s.next)}</b>.</div>`:'';
+  return `<div style="text-align:center"><div style="font-size:56px">${kicked?'🔔':'🔒'}</div><h2 style="padding-right:0!important">${kicked?'Class time is over':'Not class time right now'}</h2>
+  <div class="mut" style="font-size:16px;margin:6px 0 4px">${kicked?'Your game has been saved. ':''}Money Moves can only be played during class time.</div>${nx}
+  <div style="margin-top:16px"><button class="btn green big" style="min-width:160px" onclick="closeModal()">OK</button></div></div>`; }
+// call before a student starts or loads a game: false (and a message) if it isn't class time
+async function classGate(){ if(!CLASS_TIMES.on) return true; await Promise.race([CLOCK.ready,new Promise(r=>setTimeout(r,4000))]);
+  const s=classStatus(); if(s.open) return true; modal(classClosedMsg(s,false)); return false; }
+// while a student is playing: a reminder near the end of a period, then save and go back to the start screen when it ends
+const CT_RUN={warned:0,kicking:false};
+function classWatch(){ const st=typeof G!=='undefined'&&G.state; if(!CLASS_TIMES.on||!st||st.teacher||st.test||CT_RUN.kicking) return;
+  if(!document.getElementById('gameScreen')||document.getElementById('gameScreen').classList.contains('hidden')) return;
+  const s=classStatus();
+  if(s.open){ const left=s.ends-CLOCK.now(); if(left<=CLASS_TIMES.warnMinutes*60000&&CT_RUN.warned!==s.ends){ CT_RUN.warned=s.ends; toast(`🔔 Class time ends in ${Math.max(1,Math.round(left/60000))} minute${Math.round(left/60000)>1?'s':''}. Your game will be saved and closed then.`,9000); } return; }
+  CT_RUN.kicking=true; classKick(s); }
+async function classKick(s){ try{ G.save(); if(CLOUD.on()&&canCloud(G.state)) await CLOUD.flush(); }catch(e){}
+  try{ sessionStorage.setItem('mm_class_over','1'); }catch(e){}
+  if(CLOUD.on()&&canCloud(G.state)&&(CLOUD.dirty||CLOUD.state!=='ok')){ modal(classClosedMsg(s,true).replace('Your game has been saved. ','Your game is saved on this computer (it could not reach the internet). ').replace('onclick="closeModal()"','onclick="CLOUD.dirty=false;CLOUD.blocked=\'quit\';location.reload()"')); const o=$('overlay'); o.dataset.lock='1'; const x=o.querySelector('.modalX'); if(x) x.remove(); return; }
+  CLOUD.blocked='quit'; location.reload(); }
+function classOverNotice(){ let k=null; try{ k=sessionStorage.getItem('mm_class_over'); sessionStorage.removeItem('mm_class_over'); }catch(e){} if(!k) return;
+  modal(classClosedMsg(classStatus(),true)); }
+setInterval(classWatch,15000);
+
 // ======================= DATA =======================
 const START_YEAR = 2027;
 const NW_MILESTONES = [1000,10000,50000,100000,250000,500000,1e6,2e6,5e6,1e7,2.5e7,5e7];
@@ -4507,6 +4591,7 @@ async function loadGame(){ if(loadGame.busy) return; const n=$('loadName').value
   if(!n){ $('loadErr').textContent='Type your avatar name.'; return; }
   const tc=($('unlockCode')&&$('unlockCode').value||'').trim();
   if(!tc && !/^\d{2}$/.test(c)){ $('loadErr').textContent='Type your 2-digit code (two numbers, like 47).'; return; }
+  if(!tc && !(await classGate())) return;   // students only during class time (a teacher unlocking a game is fine)
   const nk='name_'+n.trim().toLowerCase();
   if(tc){ const w=lockLeft('teacher'); if(w){ $('loadErr').textContent=lockMsg(w); return; }
     if(!teacherOK(tc)){ const w2=lockLeft('teacher'); $('loadErr').textContent=w2?lockMsg(w2):'That teacher code is not right.'; $('unlockCode').select(); return; } }
@@ -4544,11 +4629,11 @@ async function loadGame(){ if(loadGame.busy) return; const n=$('loadName').value
   enterGame(true);
   if(clash) setTimeout(()=>toast(`⚠️ Another player already uses the name <b>${esc(G.state.name)}</b> online, so this game is only saved on this computer. Ask your teacher.`,9000),600);
   else if(net==='offline') setTimeout(()=>toast('⚠️ No internet – loaded the copy saved on this computer. It will save online when the internet is back.',7000),600); }
-function importSave(e){ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const st=JSON.parse(r.result); if(!st.name||!st.avatar||st.test) throw 0; fairCheckLoaded(st,true); G.state=st; G.migrate(); CLOUD.start(G.state, st.savedAt||0); G.save(); enterGame(true); }catch(err){ $('loadErr').textContent='That file is not a Money Moves save file.'; } }; r.readAsText(f); }
+async function importSave(e){ const f=e.target.files[0]; if(!f) return; if(!(await classGate())){ e.target.value=''; return; } const r=new FileReader(); r.onload=()=>{ try{ const st=JSON.parse(r.result); if(!st.name||!st.avatar||st.test) throw 0; fairCheckLoaded(st,true); G.state=st; G.migrate(); CLOUD.start(G.state, st.savedAt||0); G.save(); enterGame(true); }catch(err){ $('loadErr').textContent='That file is not a Money Moves save file.'; } }; r.readAsText(f); }
 
 // ======================= CREATOR =======================
 let CR=null;
-function startNew(){ stopAvTimer(); CR={step:'acct', gender:'m', base:null, name:'', code:'', career:null, pct:50, preset:'balanced', av:null}; showScreen('createScreen'); renderCreate(); }
+async function startNew(){ if(!(await classGate())) return; stopAvTimer(); CR={step:'acct', gender:'m', base:null, name:'', code:'', career:null, pct:50, preset:'balanced', av:null}; showScreen('createScreen'); renderCreate(); }
 async function acctNext(){ const n=($('acctName').value||'').trim(), c=($('acctCode').value||'').trim(); const err=$('acctErr');
   if(n.length<2){ err.textContent='Your name needs at least 2 characters.'; return; }
   if(!/^[\w \-\.']+$/.test(n)){ err.textContent='Use letters, numbers and spaces only.'; return; }
@@ -5605,7 +5690,7 @@ function sound(type){ if(MUTE) return; try{ AC=AC||new (window.AudioContext||win
 
 document.addEventListener('keydown',e=>{ if(!G.state||$('gameScreen').classList.contains('hidden')) return; if(e.target.tagName==='INPUT') return; if(!$('overlay').classList.contains('hidden')) return; if(e.key==='n'||e.key==='N') UI.doNextMonth(); });
 initStart();
-removedNotice();
+removedNotice(); classOverNotice();
 setInterval(()=>{ try{ if(UI.unstick()){ UI.playQueue(); } }catch(e){} }, 2000);   // in-game fix: free a stuck popup queue
 // ======================= HIGH-QUALITY ANIMATIONS (override) =======================
 function fxLayer(st,html,css,cls=''){ const d=document.createElement('div'); d.className='layer '+cls; d.style.cssText=css; d.innerHTML=html; st.appendChild(d); return d; }
