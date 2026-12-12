@@ -3328,21 +3328,21 @@ function airLights(lt,body,red,white,u){ if(!lt) return ''; let s='';
    Drawn in a 400x200 box with the ground at y=172, shown in the usual 0 0 400 160 car viewBox (moved up 20).
    P = {u, col, F (paint fill), glass, rims, cal, spin}. Every car faces right (rear on the left). */
 const ART_CARS={
- delorean:{len:4.2,hgt:1.14,x:[44,364],z:[70,330,130],r:[46,150]},
- g6x6:{len:5.9,hgt:2.25,x:[14,390],z:[206,356,106],r:[20,104],nr:1},
- hover:{len:4.8,hgt:1.3,x:[30,372],z:[60,340,118],r:[32,124],nw:1},
- amphi:{len:4.6,hgt:1.3,x:[40,372],z:[80,340,122],r:[44,130]},
- limo:{len:9,hgt:1.5,x:[10,392],z:[30,370,120],r:[12,134]},
- mlimo:{len:10,hgt:3.6,x:[10,394],z:[24,380,96],r:[12,100],big:1},
- dragster:{len:7.6,hgt:1.25,x:[6,396],z:[200,370,146],r:[62,136]},
- f1:{len:5.6,hgt:0.95,x:[10,398],z:[120,300,128],r:[14,128]},
- rally:{len:4.3,hgt:1.45,x:[34,366],z:[60,340,118],r:[36,140]},
- surfvan:{len:4.5,hgt:2.0,x:[30,370],z:[40,360,122],r:[32,136]},
- hotrod:{len:4.0,hgt:1.4,x:[40,362],z:[60,240,128],r:[44,140]},
- glambo:{len:4.94,hgt:1.14,x:[18,388],z:[190,330,124],r:[20,128]},
- neon:{len:4.6,hgt:1.25,x:[50,384],z:[90,330,126],r:[52,140],nw:1,neon:1}};
+ delorean:{len:4.2,hgt:1.14,x:[44,364],z:[70,330,130],r:[46,150],s:[54,124,84],k:[52,356,158],w:[[100,26],[306,26]]},
+ g6x6:{len:5.9,hgt:2.25,x:[14,390],z:[206,356,106],r:[20,104],nr:1,s:[20,74,64],k:[22,380,120],w:[[50,34],[124,34],[326,34]]},
+ hover:{len:4.8,hgt:1.3,x:[30,372],z:[60,340,118],r:[32,124],nw:1,s:[36,118,74],k:[44,356,140],w:[]},
+ amphi:{len:4.6,hgt:1.3,x:[40,372],z:[80,340,122],r:[44,130],s:[48,104,72],k:[66,346,150],w:[[112,22],[300,22]]},
+ limo:{len:9,hgt:1.5,x:[10,392],z:[30,370,120],r:[12,134],s:[16,110,62],k:[16,384,150],w:[[56,22],[340,22]]},
+ mlimo:{len:10,hgt:3.6,x:[10,394],z:[24,380,96],r:[12,100],big:1,s:[16,68,74],k:[16,386,118],w:[[70,34],[200,34],[330,34]]},
+ dragster:{len:7.6,hgt:1.25,x:[6,396],z:[200,370,146],r:[62,136],s:[30,74,80],post:[66,74,126],k:[80,380,156],w:[[90,44],[365,14]]},
+ f1:{len:5.6,hgt:0.95,x:[10,398],z:[120,300,128],r:[14,128],s:[12,112,60],k:[44,384,148],w:[[96,30],[320,27]]},
+ rally:{len:4.3,hgt:1.45,x:[34,366],z:[60,340,118],r:[36,140],s:[40,108,66],k:[40,356,150],w:[[96,24],[304,24]]},
+ surfvan:{len:4.5,hgt:2.0,x:[30,370],z:[40,360,122],r:[32,136],s:[32,62,44],k:[36,362,150],w:[[90,22],[310,22]]},
+ hotrod:{len:4.0,hgt:1.4,x:[40,362],z:[60,240,128],r:[44,140],s:[46,96,72],k:[44,354,150],w:[[94,28],[318,22]]},
+ glambo:{len:4.94,hgt:1.14,x:[18,388],z:[190,330,124],r:[20,128],s:[20,104,72],k:[28,378,146],w:[[106,26],[318,25]]},
+ neon:{len:4.6,hgt:1.25,x:[50,384],z:[90,330,126],r:[52,140],nw:1,neon:1,s:[56,120,70],k:[54,374,150],w:[[110,24],[320,24]]}};
 const ART_BODIES=Object.keys(ART_CARS);
-const ART_MODS_OK=['paint','finish','rims','tint','glow','artdec','artfx','calip'];
+const ART_MODS_OK=['paint','finish','rims','tint','glow','spoiler','kit','artdec','artfx','calip'];
 function artModOk(b,k){ const A=ART_CARS[b]; if(!ART_MODS_OK.includes(k)) return false; if((k==='rims'||k==='calip')&&A.nw) return false; return true; }
 const isArtCar=c=>!!c&&!!ART_CARS[(CAR[c.id]||c).body];
 function artPaint(id,col,fin){
@@ -3428,15 +3428,15 @@ ${P.decK&&P.decK!=='none'?'':`<text x="140" y="104" font-size="12" font-weight="
 ${[70,200,330].map(x=>tyreAndRim(x,138,34,P.rims,P.cal,P.spin,u)).join('')}`; },
  dragster:P=>{ const {F,u,glass:G}=P; return `
 <path d="M6 92 q-4 -40 30 -50 q30 10 26 50 z" fill="#ffd400" stroke="#a87b00" stroke-width="2" opacity=".95"/><path d="M60 100 L30 70" stroke="#555" stroke-width="2"/>
-<rect x="40" y="36" width="70" height="14" rx="3" fill="#222"/><rect x="66" y="50" width="6" height="40" fill="#333"/>
+${P.spK?'':`<rect x="40" y="36" width="70" height="14" rx="3" fill="#222"/><rect x="66" y="50" width="6" height="40" fill="#333"/>`}
 <path d="M60 130 L140 112 L380 140 L396 150 L380 156 L80 156 Z" fill="${F}" stroke="#3a0a0a" stroke-width="2"/>
 <path d="M120 112 q14 -26 34 0 z" fill="${G}"/><rect x="152" y="92" width="34" height="22" rx="4" fill="#9aa3ab"/>${[0,1,2,3].map(i=>`<rect x="${154+i*8}" y="84" width="5" height="10" fill="#555"/>`).join('')}
 <path d="M150 96 l-14 -8 l6 6 l-10 -2" stroke="#ff7a00" stroke-width="3" fill="none"/>${P.dec}
 ${tyreAndRim(90,128,44,P.rims,P.cal,P.spin,u)}${tyreAndRim(365,158,14,P.rims,false,P.spin,u)}`; },
  f1:P=>{ const {F,u}=P; return `<defs><linearGradient id="fb${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f44"/><stop offset="1" stop-color="#050607"/></linearGradient><linearGradient id="ft${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00f0d6"/><stop offset="1" stop-color="#00a19c"/></linearGradient></defs>
-<rect x="10" y="56" width="10" height="88" rx="2" fill="url(#fb${u})"/><rect x="14" y="56" width="56" height="10" rx="2" fill="url(#fb${u})"/><rect x="14" y="68" width="50" height="6" rx="2" fill="url(#ft${u})"/>
+${P.spK?'':`<rect x="10" y="56" width="10" height="88" rx="2" fill="url(#fb${u})"/><rect x="14" y="56" width="56" height="10" rx="2" fill="url(#fb${u})"/><rect x="14" y="68" width="50" height="6" rx="2" fill="url(#ft${u})"/>
 <text x="20" y="64" font-size="6.5" font-weight="900" fill="#00f0d6" font-family="Arial">PETRONAS</text>
-<path d="M18 118 L56 114 L56 124 L18 128 Z" fill="#111"/><path d="M18 136 L44 134 L44 142 L18 144 Z" fill="#111"/><path d="M36 74 L42 74 L50 116 L42 116 Z" fill="#111"/><path d="M54 72 L60 72 L66 112 L58 112 Z" fill="#111"/>
+<path d="M18 118 L56 114 L56 124 L18 128 Z" fill="#111"/><path d="M18 136 L44 134 L44 142 L18 144 Z" fill="#111"/><path d="M36 74 L42 74 L50 116 L42 116 Z" fill="#111"/><path d="M54 72 L60 72 L66 112 L58 112 Z" fill="#111"/>`}
 <rect x="12" y="122" width="10" height="8" rx="2" fill="#ff2a2a" class="glow"/><path d="M44 146 L352 146 L356 152 L40 152 Z" fill="#0b0b0b"/>
 <path d="M40 140 L52 112 Q120 104 150 92 L176 78 Q190 70 206 76 L232 94 Q290 106 330 122 L384 132 L392 140 L384 146 L44 146 Z" fill="url(#fb${u})" stroke="#000" stroke-width="1.5"/>
 <path d="M56 112 Q120 104 150 92 L176 78 Q190 70 206 76 L232 94 Q290 106 330 122 L384 132 L388 136 Q300 122 240 114 L160 112 Q100 116 56 120 Z" fill="${F}"/>
@@ -3471,7 +3471,7 @@ ${P.decK&&P.decK!=='none'?'':`<path d="M260 104 L280 120 L320 120 L340 104 Z M56
 ${W(94,28)}${W(318,22)}`; },
  glambo:P=>{ const {F,u,glass:G}=P, W=(x,r)=>tyreAndRim(x,172-r,r,P.rims,P.cal,P.spin,u); return `<defs><linearGradient id="ls${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <clipPath id="lc${u}"><path d="M22 136 L26 108 L70 102 L104 98 L150 92 L196 76 Q214 72 236 76 L290 102 L352 116 L384 128 L388 138 L378 146 L28 146 Z"/></clipPath></defs>
-<path d="M18 74 L84 70 L86 78 L20 84 Z" fill="${F}" stroke="#3a2a00" stroke-width="1.5"/><path d="M40 82 L46 100 M68 78 L72 98" stroke="#1a1400" stroke-width="4"/>
+${P.spK?'':`<path d="M18 74 L84 70 L86 78 L20 84 Z" fill="${F}" stroke="#3a2a00" stroke-width="1.5"/><path d="M40 82 L46 100 M68 78 L72 98" stroke="#1a1400" stroke-width="4"/>`}
 <path d="M22 136 L26 108 L70 102 L104 98 L150 92 L196 76 Q214 72 236 76 L290 102 L352 116 L384 128 L388 138 L378 146 L28 146 Z" fill="${F}" stroke="#3a2a00" stroke-width="2"/>
 <g clip-path="url(#lc${u})"><path d="M150 40 L190 40 L120 160 L80 160 Z" fill="url(#ls${u})" opacity=".6"/><path d="M270 40 L290 40 L220 160 L200 160 Z" fill="url(#ls${u})" opacity=".45"/>
  ${[0,1,2,3,4,5].map(i=>`<path d="M${74+i*14} ${100-i*1.4} l10 -1.2 l-2 6 l-10 1.2 z" fill="#1a1400"/>`).join('')}
@@ -3491,16 +3491,39 @@ ${P.col==='#d4a52a'?artSpark(150,70)+artSpark(320,96,.8)+artSpark(60,96,.7)+artS
 <path d="M66 128 L150 118 L330 120 L376 128" stroke="${n}" stroke-width="2.5" fill="none"/>${P.dec}
 ${[110,320].map(x=>`<circle cx="${x}" cy="148" r="26" fill="#07090d" stroke="${n}" stroke-width="4"/><circle cx="${x}" cy="148" r="12" fill="none" stroke="${shade(n,.7)}" stroke-width="2"/>`).join('')}`; }
 };
+
+/* spoilers + body kits for the hand-drawn cars, placed from ART_CARS anchors (s = rear deck, k = sill line, w = wheels) */
+function artSpoiler(k,A,F,u){ if(!k||k==='none') return ''; const pst=A.post?`<rect x="${A.post[0]}" y="${A.post[1]}" width="6" height="${A.post[2]-A.post[1]}" fill="#222"/><rect x="${A.post[0]-10}" y="${A.post[1]}" width="26" height="5" fill="#222"/>`:''; return pst+artSpoilerW(k,A,F,u); }
+function artSpoilerW(k,A,F,u){ const [x,y,w]=A.s, cb=`url(#cf${u})`, ST=(sx,top)=>`<path d="M${sx} ${top} L${sx+4} ${top} L${sx+6} ${y+2} L${sx-2} ${y+2} Z" fill="#141414"/>`;
+  const plane=(py,h,fill,ww=w,x0=x)=>`<path d="M${x0-4} ${py+h} L${x0-2} ${py} L${x0+ww} ${py-2} L${x0+ww+2} ${py+h-2} Z" fill="${fill}" stroke="#111" stroke-width="1.5"/><path d="M${x0} ${py+1.5} L${x0+ww-2} ${py-0.5}" stroke="#fff" stroke-width="1" opacity=".45"/>`;
+  const end=(py,h,x0=x,ww=w)=>`<rect x="${x0-6}" y="${py-4}" width="6" height="${h+8}" rx="1.5" fill="#141414"/><rect x="${x0+ww}" y="${py-6}" width="6" height="${h+8}" rx="1.5" fill="#141414"/>`;
+  if(k==='lip') return `<path d="M${x-2} ${y+4} L${x-6} ${y-8} L${x+w*0.55} ${y-2} L${x+w*0.6} ${y+3} Z" fill="${F}" stroke="#111" stroke-width="1.5"/>`;
+  if(k==='gt') return ST(x+w*0.22,y-16)+ST(x+w*0.68,y-17)+plane(y-22,7,F);
+  if(k==='race') return ST(x+w*0.2,y-24)+ST(x+w*0.7,y-25)+plane(y-30,9,cb)+end(y-30,9);
+  if(k==='twin') return ST(x+w*0.2,y-22)+ST(x+w*0.7,y-23)+plane(y-28,7,cb)+plane(y-40,7,F)+end(y-40,19);
+  if(k==='mega'){ const ww=w*1.15, x0=x-w*0.1; return `<path d="M${x+w*0.3} ${y+2} Q${x+w*0.2} ${y-24} ${x+w*0.34} ${y-44}" stroke="#141414" stroke-width="5" fill="none"/><path d="M${x+w*0.72} ${y+2} Q${x+w*0.62} ${y-24} ${x+w*0.76} ${y-45}" stroke="#141414" stroke-width="5" fill="none"/>`+plane(y-52,10,cb,ww,x0)+end(y-52,10,x0,ww); }
+  return ''; }
+function artKit(k,A,F,u){ if(!k||k==='none') return ''; const [x1,x2,y]=A.k, wh=A.w||[], cb=`url(#cf${u})`, CB=k==='caero'||k==='carbon', dark=CB?cb:'#1a1a1a';
+  /* side skirt only between the wheels */ const gaps=[]; let a=x1; for(const [cx,r] of [...wh].sort((p,q)=>p[0]-q[0])){ if(cx-r-3>a) gaps.push([a,cx-r-3]); a=Math.max(a,cx+r+3); } if(x2>a) gaps.push([a,x2]);
+  const skirt=(fill,h)=>gaps.map(([g1,g2])=>`<path d="M${g1} ${y-h} L${g2} ${y-h} L${g2-2} ${y+2} L${g1+2} ${y+2} Z" fill="${fill}" stroke="#111" stroke-width="1"/>`).join('');
+  const flares=fill=>wh.map(([cx,r])=>{ const cy=172-r, R=r+7; return `<path d="M${cx-R-4} ${cy+2} A${R} ${R} 0 0 1 ${cx+R+4} ${cy+2}" stroke="#111" stroke-width="10" fill="none"/><path d="M${cx-R-4} ${cy+2} A${R} ${R} 0 0 1 ${cx+R+4} ${cy+2}" stroke="${fill}" stroke-width="7" fill="none"/>`; }).join('');
+  const split=`<path d="M${x2-30} ${y+1} L${x2+12} ${y-1} L${x2+14} ${y+4} L${x2-30} ${y+5} Z" fill="${dark}" stroke="#111" stroke-width="1"/>`;
+  const diff=`<path d="M${x1-4} ${y-8} L${x1+30} ${y-2} L${x1+30} ${y+3} L${x1-6} ${y+3} Z" fill="${dark}" stroke="#111" stroke-width="1"/>${[0,1,2].map(i=>`<path d="M${x1+2+i*8} ${y-5} L${x1+i*8} ${y+3}" stroke="#555" stroke-width="1.5"/>`).join('')}`;
+  if(k==='street') return skirt(F,6);
+  if(k==='aero'||k==='caero') return skirt(dark,7)+split+diff;
+  if(k==='wide') return flares(F)+skirt(F,7);
+  if(k==='carbon') return flares(cb)+skirt(cb,8)+split+diff;
+  return ''; }
 function artCarSVG(car,o={}){
   const C=CAR[car.id], A=ART_CARS[C.body], m={...(C.extra.mods||{}),...(car.mods||{})}, u='a'+(++UID);
   const col=m.paint||car.color||C.color, fin=m.finish||'gloss', pt=artPaint('ap'+u,col,fin);
   const glow=m.glow&&m.glow!=='none'?m.glow:null, tint=m.tint||'none';
-  const P={u,col,fin,F:pt.f,glass:{none:'#1d2a3a',dark:'#0e131a',limo:'#040507'}[tint]||'#1d2a3a',rims:m.rims||C.extra.rims||'alloy',cal:m.calip&&m.calip!=='none'?m.calip:false,spin:!!o.spin,glowC:glow,decK:m.artdec,fxK:m.artfx};
+  const P={u,col,fin,F:pt.f,glass:{none:'#1d2a3a',dark:'#0e131a',limo:'#040507'}[tint]||'#1d2a3a',rims:m.rims||C.extra.rims||'alloy',cal:m.calip&&m.calip!=='none'?m.calip:false,spin:!!o.spin,glowC:glow,decK:m.artdec,fxK:m.artfx,spK:m.spoiler&&m.spoiler!=='none'?m.spoiler:null};
   P.dec=artDecal(m.artdec,A.z,col);
-  let s=`<svg viewBox="${o.vb||'0 0 400 160'}" xmlns="http://www.w3.org/2000/svg" ${o.w?`width="${o.w}"`:''} shape-rendering="geometricPrecision" overflow="visible"><defs>${pt.d}</defs><g transform="translate(0 -20)">`;
+  let s=`<svg viewBox="${o.vb||'0 0 400 160'}" xmlns="http://www.w3.org/2000/svg" ${o.w?`width="${o.w}"`:''} shape-rendering="geometricPrecision" overflow="visible"><defs>${pt.d}<pattern id="cf${u}" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#141414"/><path d="M0 0h3v3H0zM3 3h3v3H3z" fill="#2e2e2e"/></pattern></defs><g transform="translate(0 -20)">`;
   if(glow) s+=`<ellipse cx="${(A.x[0]+A.x[1])/2}" cy="170" rx="${(A.x[1]-A.x[0])/2}" ry="12" fill="${glow}" opacity=".7" filter="url(#blur6)"/><ellipse cx="${(A.x[0]+A.x[1])/2}" cy="171" rx="${(A.x[1]-A.x[0])*0.42}" ry="4" fill="${glow}" opacity=".85"/>`;
   s+=`<ellipse cx="${(A.x[0]+A.x[1])/2}" cy="174" rx="${(A.x[1]-A.x[0])/2}" ry="7" fill="#000" opacity="${A.nw?.22:.38}"/>`;
-  s+=artFx(m.artfx,A.r,A.x)+ART_DRAW[C.body](P);
+  s+=artFx(m.artfx,A.r,A.x)+ART_DRAW[C.body](P)+artKit(m.kit,A,P.F,u)+artSpoiler(P.spK,A,P.F,u);
   return s+`</g></svg>`; }
 
 function heliSVG(car,o={}){
