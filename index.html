@@ -1225,7 +1225,9 @@ const CAR_MODS = {
   trail:{name:'Smoke Trail', icon:'💨', only:['_toy'], opts:[['None','none',0],['White','#f4f4f4',1500],['Red','#d7262e',2000],['Blue','#2f8bff',2000],['Green','#2bd97c',2000],['Pink','#ff4fa3',2000],['Purple','#9b6bff',2000],['Rainbow','rainbow',5000]]},
   droid:{name:'Astromech Droid', icon:'🤖', only:['_toy'], opts:[['Blue (stock)','blue',0],['Red','#d7262e',3000],['Orange','#ff7a00',3000],['Green','#1f8a3a',3000],['Pink','#ff4fa3',3000],['Black','#141414',3000],['Gold','#d4a52a',6000]]},
   laser:{name:'Laser Cannons', icon:'⚡', only:['_toy'], opts:[['Off','none',0],['Red Lasers','#ff2a2a',8000],['Green Lasers','#2bd97c',8000],['Blue Lasers','#29d3ff',8000],['Purple Lasers','#b06bff',8000]]},
-  flame:{name:'Flame Colour', icon:'🔥', only:['_toy'], opts:[['Orange','orange',0],['Blue','blue',3000],['Green','green',3000],['Purple','purple',3000],['Pink','pink',3000],['White Hot','white',4000]]},
+  flame:{name:'Flame Colour', icon:'🔥', only:['_toy'], opts:[['Orange','orange',0],['Blue','blue',3000],['Green','green',3000],['Purple','purple',3000],['Pink','pink',3000],['Red','red',3000],['Cyan','cyan',3000],['White Hot','white',4000]]},
+  mode:{name:'Transform', icon:'🤖', only:['_toy'], opts:[['Car Mode','car',0],['Robot Mode','robot',60000]]},
+  shield:{name:'Energy Shield', icon:'🛡️', only:['_toy'], opts:[['Off','none',0],['Blue Shield','#29d3ff',2000000]]},
   exhaust:{name:'Exhaust Pipes', icon:'💨', only:['_toy'], opts:[['Stock','stock',0],['Black','black',800],['Chrome','chrome',1500],['Gold','gold',3000]]},
 };
 
@@ -1523,7 +1525,7 @@ const STUFF_CATS = {
  audio:{name:'Music & Audio', icon:'🎧', items:[['Wired earbuds',20,'🎧'],['Bluetooth speaker',90,'🔊'],['Wireless earbuds',300,'🎧'],['Noise-cancelling headphones',550,'🎧'],['Acoustic guitar',400,'🎸'],['Electric guitar & amp',1500,'🎸'],['DJ controller',900,'🎛️'],['Drum kit',2200,'🥁'],['Digital piano',2800,'🎹'],['Home recording studio',8000,'🎙️'],['Vintage vinyl collection',12000,'💿'],['Grand piano',90000,'🎹']]},
  gadgets:{name:'Drones & Gadgets', icon:'🚁', items:[['Fidget toy set',15,'🌀'],['Smart light strips',60,'💡'],['Mini drone',120,'🚁'],['Action camera',600,'📷'],['Smart home speaker',150,'🔈'],['Robot vacuum',900,'🤖'],['4K camera drone',1800,'🚁'],['Professional camera',4500,'📸'],['Electric skateboard',1600,'🛹'],['Racing FPV drone kit',2500,'🚁'],['3D printer',1200,'🖨️'],['Personal robot assistant',35000,'🤖']]},
  sport:{name:'Sports & Fitness', icon:'🏋️', items:[['Footy',40,'🏉'],['Basketball',50,'🏀'],['Skateboard',150,'🛹'],['Surfboard',800,'🏄'],['Mountain bike',1200,'🚵'],['Home gym set',2500,'🏋️'],['Golf clubs',2000,'⛳'],['Electric scooter',900,'🛴'],['Road bike (carbon)',6000,'🚴'],['Treadmill',3000,'🏃'],['Backyard basketball court',30000,'🏀'],['Private tennis court',80000,'🎾']]},
- toys:{name:'Weekend & Powersports Vehicles', icon:'🏍️', items:[['Remote-control car',150,'🏎️'],['Go-kart',2500,'🏁'],['Dirt bike',8000,'🏍️'],['Quad bike',12000,'🛻'],['Jet ski',18000,'🚤'],['Camper trailer',35000,'🏕️'],['Motorbike (sports)',28000,'🏍️'],['Ski boat',85000,'🚤'],['Speedboat',160000,'🚤'],['Luxury yacht',250000,'🛥️'],['Rocket car',180000,'🚀'],['Private jet',1500000,'✈️'],['Enduro dirt bike',17000,'🏍️'],['Harley-Davidson',42000,'🏍️'],['X-wing',1000000,'🚀'],['Batmobile',350000,'🦇'],['RETIRED',0,''],['Oppressor Mk II',900000,'🏍️']]},
+ toys:{name:'Weekend & Powersports Vehicles', icon:'🏍️', items:[['Remote-control car',150,'🏎️'],['Go-kart',2500,'🏁'],['Dirt bike',8000,'🏍️'],['Quad bike',12000,'🛻'],['Jet ski',18000,'🚤'],['Camper trailer',35000,'🏕️'],['Motorbike (sports)',28000,'🏍️'],['Ski boat',85000,'🚤'],['Speedboat',160000,'🚤'],['Luxury yacht',250000,'🛥️'],['Rocket car',180000,'🚀'],['Private jet',1500000,'✈️'],['Enduro dirt bike',17000,'🏍️'],['Harley-Davidson',42000,'🏍️'],['X-wing',1000000,'🚀'],['Batmobile',350000,'🦇'],['RETIRED',0,''],['Oppressor Mk II',900000,'🏍️'],['Zenith Transformer',1200000,'🤖'],['Titan Explorer',750000,'🚙'],['Orbital Strike',2500000,'🚀'],['Gravity Siege',1600000,'🛸'],['Aqua Phantom',600000,'🚤'],['Ion Rider',120000,'🏍️'],['Skystrike',2000000,'🛩️'],['Terrain Titan',450000,'🛻'],['Void Racer',950000,'🏎️'],['Death Star',50000000,'🌑']]},
  pets:{name:'Pets', icon:'🐶', items:[['Goldfish',15,'🐟'],['Budgie',60,'🐦'],['Rabbit',120,'🐰'],['Guinea pigs (pair)',100,'🐹'],['Rescue cat',250,'🐱'],['Rescue dog',400,'🐕'],['Bearded dragon',350,'🦎'],['Labrador puppy',2500,'🐶'],['Golden retriever puppy',3500,'🦮'],['Horse',15000,'🐴'],['Parrot (macaw)',6000,'🦜'],['Show pony + stables',60000,'🐎']]},
  collect:{name:'Collectibles & Art', icon:'🖼️', items:[['Footy card pack',10,'🃏'],['Signed footy',300,'🏉'],['Sneaker collection (5 pairs)',2500,'👟'],['Rare trading card',5000,'🃏'],['Signed basketball jersey',4000,'👕'],['Vintage arcade machine',6000,'🕹️'],['Local artist painting',8000,'🖼️'],['Gold bullion bar (1kg)',150000,'🥇'],['Classic car poster wall',1500,'🖼️'],['Meteorite chunk',20000,'☄️'],['Dinosaur fossil',250000,'🦖'],['Famous modern artwork',2000000,'🖼️']]},
 };
@@ -1950,7 +1952,7 @@ const TOY_ART={
 /* ======= CUSTOMISING WEEKEND VEHICLES (rocket car, Batmobile, X-wing, Oppressor, motorbikes, jet ski, private jet) =======
    Mods live in state.toyMods[stuffId] = {mods:{group:value}, owned:{group:[values]}} – old saves simply have none (stock look).
    Paint, flame and exhaust colours are swapped in the drawing's own colours; rims, spoilers, body kits, decals and underglow are drawn on top. */
-const FLAME_COL={orange:['#ff9f1c','#fff3b0'],blue:['#2f8bff','#d6f0ff'],green:['#2bd97c','#e2ffe9'],purple:['#9b6bff','#efe2ff'],pink:['#ff4fa3','#ffe0f0'],white:['#e8f4ff','#ffffff']};
+const FLAME_COL={orange:['#ff9f1c','#fff3b0'],blue:['#2f8bff','#d6f0ff'],green:['#2bd97c','#e2ffe9'],purple:['#9b6bff','#efe2ff'],pink:['#ff4fa3','#ffe0f0'],white:['#e8f4ff','#ffffff'],red:['#ff2a3a','#ffd0d4'],cyan:['#22e5ff','#d9fbff']};
 const EXH_COL={black:'#1b1b1b',chrome:'url(#g_chromeR)',gold:'url(#g_gold)'};
 const TOY_DEC=['none','stripes','flames','number','bolt','checker'], TOY_SPOIL=['none','lip','gt','race','twin'], TOY_KIT=['none','street','aero','caero'];
 const _bikeK=(paint,def,wheels,decal,exhaust)=>({vb:'0 20 200 160',def,paint,wheels,decal,exhaust,glow:[100,166,84,6],groups:['paint','rims','decal',...(exhaust?['exhaust']:[]),'glow']});
@@ -1998,11 +2000,185 @@ const _TX={
  'Luxury yacht':{flag:[14,110,74,22,1],trail:[14,124,-.12,0,1.2,'spray'],lights:['M6 112 L186 104 Q198 104 196 114 L170 142 L26 144 Q8 132 6 112 Z',[[12,116],[188,110]],[[104,20],[164,98]]],add:['flag','lights','trail'],names:{trail:'Spray Colour'}},
 };
 for(const [n,X] of Object.entries(_TX)){ const T=TOY_CUST[n]; const {add,names,...rest}=X; Object.assign(T,rest); T.groups=[...T.groups,...add.filter(g=>!T.groups.includes(g))]; if(names) T.names={...(T.names||{}),...names}; }
+/* ======= FUTURISTIC WEEKEND VEHICLES (Zenith Transformer … Void Racer) + the Death Star =======
+   Drawn side-on facing right in a 200x200 box, ground at y≈170 (boats: waterline y≈130).
+   Each glow uses the default colour of its FLAME_COL entry so "Glow Colour" can swap it; body colours are listed in TOY_CUST paint. */
+const _fwheel=(x,y,r,g,l,u,tread)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#121316"/>${tread?`<circle cx="${x}" cy="${y}" r="${r-1.5}" fill="none" stroke="#2c2e33" stroke-width="3" stroke-dasharray="3.5 2.5"/>`:`<circle cx="${x}" cy="${y}" r="${r-1}" fill="none" stroke="#2a2c31" stroke-width="1.2"/>`}
+  <circle cx="${x}" cy="${y}" r="${r*.7}" fill="#1d2026"/><circle cx="${x}" cy="${y}" r="${r*.74}" fill="none" stroke="${g}" stroke-width="${r*.22}" opacity=".55" filter="url(#blur2)"/><circle cx="${x}" cy="${y}" r="${r*.72}" fill="none" stroke="${g}" stroke-width="${Math.max(1.6,r*.1)}" class="glow"/><circle cx="${x}" cy="${y}" r="${r*.72}" fill="none" stroke="${l}" stroke-width="${Math.max(.6,r*.03)}"/>
+  ${[0,1,2,3,4].map(i=>{ const a=i*Math.PI*2/5-.3; return `<path d="M${x+Math.cos(a)*r*.16} ${y+Math.sin(a)*r*.16} L${x+Math.cos(a+.25)*r*.6} ${y+Math.sin(a+.25)*r*.6}" stroke="#3a3e46" stroke-width="${r*.12}" stroke-linecap="round"/>`; }).join('')}<circle cx="${x}" cy="${y}" r="${r*.16}" fill="#4a4f58" stroke="${g}" stroke-width=".8"/>`;
+const _neon=(d,g,l,w=3)=>`<path d="${d}" stroke="${g}" stroke-width="${w*2.2}" fill="none" opacity=".45" filter="url(#blur2)" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="${g}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round" class="glow"/><path d="${d}" stroke="${l}" stroke-width="${w*.35}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const ZEN_BODY='M5 138 L7 124 Q9 116 22 114 L62 106 L98 92 L124 91 Q140 93 158 104 L188 117 Q198 121 197 131 L195 140 L171 142 Q168 126 150 126 Q132 126 129 142 L69 144 Q66 126 48 126 Q30 126 27 142 L8 142 Z';
+const VOID_BODY='M5 136 L7 122 Q10 113 24 111 L62 104 Q90 90 114 90 L130 91 Q150 94 166 105 L189 117 Q198 121 197 131 L195 140 L171 142 Q168 126 150 126 Q132 126 129 142 L69 144 Q66 126 48 126 Q30 126 27 142 L8 142 Z';
+function zenRobotArt(u){ const W='#e9edf2', M='#c4cad2', K='#15181d', g='#2f8bff', l='#d6f0ff';
+  const leg=(sx)=>{ const f=x=>100+(x-100)*sx; return `<path d="M${f(80)} 104 L${f(96)} 104 L${f(95)} 134 L${f(83)} 134 Z" fill="${M}" stroke="${K}" stroke-width="1.4"/><path d="M${f(72)} 132 L${f(97)} 132 L${f(99)} 162 L${f(66)} 162 Z" fill="${W}" stroke="${K}" stroke-width="1.6"/><path d="M${f(76)} 136 L${f(92)} 136 L${f(84)} 150 Z" fill="${K}"/>${_neon(`M${f(70)} 144 L${f(74)} 158`,g,l,1.8)}<path d="M${f(62)} 160 L${f(102)} 160 L${f(104)} 170 L${f(58)} 170 Z" fill="${K}"/>`; };
+  const arm=(sx)=>{ const f=x=>100+(x-100)*sx; return `<path d="M${f(52)} 62 L${f(66)} 62 L${f(64)} 96 L${f(50)} 96 Z" fill="${M}" stroke="${K}" stroke-width="1.4"/><path d="M${f(44)} 94 L${f(66)} 94 L${f(62)} 128 L${f(46)} 128 Z" fill="${W}" stroke="${K}" stroke-width="1.6"/>${_neon(`M${f(50)} 100 L${f(52)} 122`,g,l,1.8)}<path d="M${f(46)} 128 L${f(62)} 128 L${f(64)} 140 L${f(56)} 146 L${f(46)} 140 Z" fill="${K}"/>`; };
+  return `<ellipse cx="100" cy="172" rx="62" ry="6" fill="#000" opacity=".35"/>
+  <path d="M64 50 L28 18 L40 22 L70 44 Z M136 50 L172 18 L160 22 L130 44 Z" fill="${W}" stroke="${K}" stroke-width="1.4"/><path d="M60 46 L34 26 M140 46 L166 26" stroke="${K}" stroke-width="2"/>
+  ${leg(1)}${leg(-1)}<path d="M78 92 L122 92 L116 108 L84 108 Z" fill="${K}"/>
+  <path d="M66 50 L134 50 L128 94 L72 94 Z" fill="${W}" stroke="${K}" stroke-width="1.8"/><path d="M78 54 L100 76 L122 54 L118 66 L100 86 L82 66 Z" fill="${K}"/><path d="M70 80 L86 84 L84 92 L72 90 Z M130 80 L114 84 L116 92 L128 90 Z" fill="${M}"/>
+  <circle cx="100" cy="68" r="9" fill="${g}" opacity=".6" filter="url(#blur6)"/><path d="M100 60 L108 68 L100 76 L92 68 Z" fill="${g}" class="glow"/><path d="M100 64 L104 68 L100 72 L96 68 Z" fill="${l}"/>
+  ${arm(1)}${arm(-1)}
+  ${_fwheel(56,56,15,g,l,u)}${_fwheel(144,56,15,g,l,u)}
+  <path d="M88 26 L112 26 L116 46 L84 46 Z" fill="${W}" stroke="${K}" stroke-width="1.6"/><path d="M90 26 L84 14 L94 24 Z M110 26 L116 14 L106 24 Z" fill="${M}" stroke="${K}" stroke-width="1"/><path d="M86 34 L114 34 L112 40 L88 40 Z" fill="${K}"/>${_neon('M89 37 L97 36.5 M103 36.5 L111 37',g,l,2)}<path d="M94 46 L106 46 L104 52 L96 52 Z" fill="${K}"/>`; }
+Object.assign(TOY_ART,{
+ 'Zenith Transformer':u=>{ const g='#2f8bff', l='#d6f0ff'; return `<defs><linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edf2"/><stop offset=".6" stop-color="#c4cad2"/><stop offset="1" stop-color="#8e96a0"/></linearGradient></defs>
+  <ellipse cx="100" cy="166" rx="92" ry="6" fill="#000" opacity=".35"/><ellipse cx="100" cy="164" rx="80" ry="3" fill="${g}" opacity=".35" filter="url(#blur2)"/>
+  <path d="${ZEN_BODY}" fill="url(#${u}b)" stroke="#15181d" stroke-width="2"/>
+  <path d="M158 108 L190 120 L189 124 L156 113 Z M62 108 L94 96 L92 102 L64 112 Z" fill="#15181d"/><path d="M7 126 L40 121 L34 134 L7 137 Z" fill="#15181d"/><path d="M178 128 L196 126 L195 136 L176 138 Z" fill="#15181d"/>
+  <path d="M70 124 L104 108 L132 112 L116 132 L78 134 Z" fill="#15181d"/><path d="M84 126 L104 114 L122 116 M90 130 L112 120" stroke="#3a3f47" stroke-width="2" fill="none"/>
+  <path d="M94 101 L106 93 L124 93 Q138 95 156 106 Z" fill="#0d1420" stroke="#15181d" stroke-width="1.4"/><path d="M106 98 L116 95 L128 96" stroke="#5a7ab0" stroke-width="2" fill="none" opacity=".8"/><path d="M62 107 L20 112 L16 106 L60 101 Z" fill="#c4cad2" stroke="#15181d" stroke-width="1.2"/>
+  <path d="M130 140 L70 142" stroke="#15181d" stroke-width="3"/>
+  ${_neon('M166 118 L195 124',g,l,3)}${_neon('M160 113 L178 119',g,l,1.6)}${_neon('M58 136 L118 134 L138 118',g,l,2)}${_neon('M10 122 L26 120',g,l,2.4)}${_neon('M150 140 L190 138',g,l,1.8)}
+  ${_fwheel(48,150,19,g,l,u)}${_fwheel(150,150,19,g,l,u)}`; },
+ 'Titan Explorer':u=>{ const g='#ff9f1c', l='#fff3b0'; return `<defs><linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef0f3"/><stop offset=".7" stop-color="#c8ccd2"/><stop offset="1" stop-color="#9097a0"/></linearGradient></defs>
+  <ellipse cx="100" cy="170" rx="94" ry="6" fill="#000" opacity=".35"/>
+  <path d="M12 126 L14 96 Q16 86 28 86 L118 84 L138 66 L172 66 Q184 68 188 80 L196 102 L197 128 L12 132 Z" fill="url(#${u}b)" stroke="#15181d" stroke-width="2"/>
+  <path d="M14 120 L196 116 L196 134 L14 138 Z" fill="#15181d"/>
+  ${[40,98,156].map(x=>`<path d="M${x-26} 132 Q${x-24} 108 ${x} 108 Q${x+24} 108 ${x+26} 132 Z" fill="#202329" stroke="#15181d" stroke-width="1.5"/>`).join('')}
+  <path d="M142 70 L170 70 Q178 72 182 84 L144 86 Z" fill="#0d1420" stroke="#15181d" stroke-width="1.2"/><path d="M150 74 L170 74" stroke="#7a8aa6" stroke-width="2" opacity=".7"/>
+  <path d="M30 92 L70 90 L66 104 L28 106 Z M80 90 L112 88 L108 102 L78 104 Z" fill="#15181d" opacity=".85"/><path d="M118 88 L136 86 L132 104 L116 104 Z" fill="#3a3f47"/>
+  <path d="M120 66 L120 52 M116 54 L124 54" stroke="#3a3f47" stroke-width="2.4"/><circle cx="60" cy="82" r="8" fill="#c8ccd2" stroke="#15181d" stroke-width="1.4"/><path d="M53 80 Q60 74 67 80" stroke="#fff" stroke-width="1.6" fill="none"/><circle cx="96" cy="82" r="6" fill="#3a3f47" stroke="#15181d"/><rect x="74" y="78" width="12" height="7" rx="2" fill="#3a3f47"/>
+  <rect x="140" y="58" width="40" height="7" rx="2" fill="#2a2d33"/>${[146,156,166,176].map(x=>`<circle cx="${x}" cy="61.5" r="2.6" fill="#7ee8ff"/><circle cx="${x}" cy="61.5" r="4.5" fill="#29d3ff" opacity=".45" filter="url(#blur2)"/>`).join('')}
+  ${_neon('M20 112 L188 108',g,l,2.6)}${_neon('M184 92 L196 96',g,l,3.4)}${_neon('M184 100 L196 103',g,l,2)}${_neon('M14 100 L20 100',g,l,2.6)}
+  ${_fwheel(40,148,21,g,l,u,1)}${_fwheel(98,148,21,g,l,u,1)}${_fwheel(156,148,21,g,l,u,1)}`; },
+ 'Orbital Strike':u=>{ const g='#ff2a3a', l='#ffd0d4'; return `<defs><linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a717c"/><stop offset=".55" stop-color="#3d434c"/><stop offset="1" stop-color="#22262c"/></linearGradient></defs>
+  <ellipse cx="104" cy="170" rx="80" ry="5" fill="#000" opacity=".35"/>
+  <path d="M72 132 L64 166 M60 166 L70 166 M150 126 L158 166 M152 166 L164 166" stroke="#22262c" stroke-width="4" stroke-linecap="round"/><path d="M106 130 L106 166 M100 166 L112 166" stroke="#22262c" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M38 92 L54 62 L74 62 L68 92 Z" fill="#3d434c" stroke="#15181d" stroke-width="1.6"/>${_neon('M56 66 L72 66',g,l,1.6)}
+  <path d="M12 102 L42 88 L96 84 L134 92 L198 118 L134 126 L62 130 L18 124 Z" fill="url(#${u}b)" stroke="#15181d" stroke-width="2"/>
+  <path d="M60 106 L96 104 L126 110 L100 116 L64 116 Z" fill="#22262c" opacity=".8"/><path d="M80 92 L130 96 M88 122 L150 120" stroke="#22262c" stroke-width="1.4"/>
+  <path d="M120 96 L156 106 L138 110 L114 106 Z" fill="#0d1018" stroke="#15181d" stroke-width="1.2"/><path d="M124 99 L146 105" stroke="${g}" stroke-width="1.2" opacity=".7"/>
+  <path d="M56 118 L128 120 L160 144 L74 140 Z" fill="#2a2e35" stroke="#15181d" stroke-width="1.6"/>${_neon('M78 138 L156 142',g,l,2.2)}
+  <path d="M134 126 L190 124" stroke="#22262c" stroke-width="4" stroke-linecap="round"/><path d="M186 124 L194 124" stroke="#555c66" stroke-width="2.4"/>
+  ${_neon('M92 112 L172 118',g,l,2.4)}${_neon('M174 116 L194 118',g,l,1.6)}
+  <ellipse cx="34" cy="108" rx="28" ry="22" fill="#2a2e35" stroke="#15181d" stroke-width="2"/><ellipse cx="32" cy="108" rx="19" ry="15" fill="#15181d"/><ellipse cx="32" cy="108" rx="16" ry="12" fill="none" stroke="${g}" stroke-width="5" opacity=".5" filter="url(#blur2)"/><ellipse cx="32" cy="108" rx="15" ry="11" fill="none" stroke="${g}" stroke-width="2.4" class="glow"/><ellipse cx="32" cy="108" rx="8" ry="6" fill="${g}" opacity=".85" class="glow"/><ellipse cx="32" cy="108" rx="4" ry="3" fill="${l}"/>`; },
+ 'Gravity Siege':u=>{ const g='#2f8bff', l='#d6f0ff'; return `<defs><linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a958a"/><stop offset=".6" stop-color="#7d7a72"/><stop offset="1" stop-color="#4e4c47"/></linearGradient></defs>
+  <ellipse cx="100" cy="170" rx="90" ry="6" fill="#000" opacity=".3"/>
+  ${[52,148].map(x=>`<path d="M${x-26} 150 L${x-34} 168 L${x+34} 168 L${x+26} 150 Z" fill="${g}" opacity=".18"/><ellipse cx="${x}" cy="168" rx="34" ry="4" fill="${g}" opacity=".35" filter="url(#blur2)"/>`).join('')}
+  <path d="M6 124 L20 104 L58 96 L150 95 L178 104 L198 120 L184 138 L18 140 Z" fill="url(#${u}b)" stroke="#2a2925" stroke-width="2"/>
+  <path d="M20 104 L58 96 L150 95 L178 104 L168 112 L30 113 Z" fill="#9a958a" stroke="#2a2925" stroke-width="1"/><path d="M178 104 L198 120 L184 124 L168 112 Z" fill="#4e4c47" stroke="#2a2925"/><path d="M6 124 L20 104 L30 113 L22 126 Z" fill="#4e4c47" stroke="#2a2925"/>${[48,80,112,144].map(x=>`<path d="M${x} 113 L${x-6} 138" stroke="#4e4c47" stroke-width="1.4"/><rect x="${x-14}" y="118" width="10" height="6" fill="#3a3934" opacity=".7"/>`).join('')}<path d="M22 126 L184 124" stroke="#4e4c47" stroke-width="1.4"/>
+  ${[52,148].map(x=>`<path d="M${x-30} 138 L${x+30} 138 L${x+26} 148 L${x-26} 148 Z" fill="#3a3934" stroke="#2a2925" stroke-width="1.4"/>${_neon(`M${x-26} 150 L${x+26} 150`,g,l,3)}`).join('')}
+  <path d="M48 96 L58 76 L74 70 L126 70 L140 80 L146 95 Z" fill="#7d7a72" stroke="#2a2925" stroke-width="1.8"/><path d="M60 80 L126 78 L134 88 L58 90 Z" fill="#4e4c47"/><path d="M74 70 L80 62 L104 62 L108 70 Z" fill="#9a958a" stroke="#2a2925" stroke-width="1.4"/><path d="M84 62 L84 52 M80 54 L88 54" stroke="#2a2925" stroke-width="2"/>
+  <rect x="136" y="76" width="52" height="10" rx="3" fill="#3a3934" stroke="#2a2925" stroke-width="1.2"/><rect x="152" y="74" width="16" height="14" rx="2" fill="#4e4c47" stroke="#2a2925"/><rect x="182" y="73.5" width="13" height="15" rx="3" fill="#2a2925"/><path d="M186 74 L186 88 M190 74 L190 88" stroke="#4e4c47" stroke-width="1.2"/>${_neon('M195 78 L195 84',g,l,2.8)}<circle cx="196" cy="81" r="6" fill="${g}" opacity=".5" filter="url(#blur2)"/>
+  ${_neon('M180 108 L190 116',g,l,2.2)}${_neon('M30 131 L70 130',g,l,1.6)}${_neon('M60 92 L140 91',g,l,1.2)}`; },
+ 'Aqua Phantom':u=>{ const g='#22e5ff', l='#d9fbff'; return `<defs><linearGradient id="${u}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ec4e6"/><stop offset="1" stop-color="#035a8a"/></linearGradient><linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset=".7" stop-color="#b9c1ca"/><stop offset="1" stop-color="#8a939d"/></linearGradient></defs>
+  <rect x="2" y="128" width="196" height="62" rx="10" fill="url(#${u}w)"/>${[0,1,2,3].map(i=>`<path d="M${6+i*10} ${132+i*5} Q${-6+i*6} ${122+i*4} -12 ${126+i*6}" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>`).join('')}
+  <path d="M6 106 L58 96 L150 94 Q186 95 198 108 L182 126 Q118 134 30 132 Q8 126 6 106 Z" fill="url(#${u}b)" stroke="#15181d" stroke-width="2"/>
+  <path d="M8 116 Q100 120 196 110 L182 126 Q118 134 30 132 Q10 126 8 116 Z" fill="#1a1d22"/>
+  <path d="M60 96 Q82 74 112 74 L136 78 Q148 85 152 94 Z" fill="#0d1420" stroke="#15181d" stroke-width="1.4"/><path d="M76 90 Q92 80 116 79" stroke="#6a8ab8" stroke-width="2" fill="none" opacity=".8"/><path d="M98 74 L104 66 L118 66 L116 74" stroke="#15181d" stroke-width="2.4" fill="none"/>
+  <path d="M120 100 L178 102 L164 108 L118 106 Z M30 100 L56 98 L52 104 L30 106 Z" fill="#15181d"/>
+  <rect x="0" y="96" width="14" height="18" rx="3" fill="#2a2d33" stroke="#15181d"/><rect x="10" y="88" width="22" height="8" rx="2" fill="#3a3f47"/>
+  ${_neon('M40 120 L122 122 L178 112',g,l,2.4)}${_neon('M2 102 L2 110',g,l,2.4)}${_neon('M156 98 L190 106',g,l,1.6)}`; },
+ 'Ion Rider':u=>{ const g='#ff9f1c', l='#fff3b0'; return `<defs><linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e7ec"/><stop offset=".6" stop-color="#b7bec7"/><stop offset="1" stop-color="#7d858f"/></linearGradient></defs>
+  <ellipse cx="100" cy="170" rx="90" ry="6" fill="#000" opacity=".35"/>
+  <path d="M44 140 L84 116 M160 140 L140 92" stroke="#2a2d33" stroke-width="9" stroke-linecap="round"/>
+  <path d="M44 120 L70 104 L100 100 L130 104 L150 112 L170 128 L150 132 L120 134 L80 132 Z" fill="#1d2026" stroke="#15181d" stroke-width="1.6"/>
+  <path d="M58 112 L78 92 L120 86 L150 92 L174 106 L156 118 L122 124 L80 128 Z" fill="url(#${u}b)" stroke="#15181d" stroke-width="2"/>
+  <path d="M84 96 L118 90 L136 96 L120 106 L90 108 Z" fill="#15181d"/><path d="M96 112 L130 108 L140 116 L108 122 Z" fill="#2a2d33"/>
+  <path d="M30 98 L58 94 L74 100 L60 110 L34 108 Z" fill="url(#${u}b)" stroke="#15181d" stroke-width="1.6"/><path d="M62 92 L96 86 L98 92 L64 98 Z" fill="#15181d"/>
+  <path d="M140 92 L134 74 L150 72" stroke="#15181d" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M150 86 L172 96 L176 104 L156 98 Z" fill="#0d1420" stroke="#15181d"/>
+  ${_neon('M86 118 L134 112',g,l,2.4)}${_neon('M100 98 L128 94',g,l,1.8)}${_neon('M170 104 L178 108',g,l,3)}${_neon('M32 104 L46 104',g,l,2)}
+  ${_fwheel(44,140,28,g,l,u)}${_fwheel(160,140,26,g,l,u)}`; },
+ 'Skystrike':u=>{ const g='#2f8bff', l='#d6f0ff'; return `<defs><linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c0c9"/><stop offset=".5" stop-color="#7d858f"/><stop offset="1" stop-color="#3d434c"/></linearGradient></defs>
+  <ellipse cx="104" cy="170" rx="84" ry="5" fill="#000" opacity=".35"/>
+  <path d="M60 130 L56 166 M50 166 L62 166 M150 126 L156 166 M150 166 L162 166" stroke="#22262c" stroke-width="4" stroke-linecap="round"/><circle cx="56" cy="164" r="4" fill="#121316"/><circle cx="156" cy="164" r="4" fill="#121316"/>
+  <path d="M20 96 L30 60 L44 60 L46 94 Z M40 96 L56 66 L66 66 L62 96 Z" fill="#7d858f" stroke="#15181d" stroke-width="1.6"/>
+  <path d="M8 104 L46 92 L110 88 L150 96 L198 116 L170 124 L110 128 L30 124 Z" fill="url(#${u}b)" stroke="#15181d" stroke-width="2"/>
+  <path d="M112 92 Q132 86 152 98 L170 110 L138 110 L112 104 Z" fill="#0d1420" stroke="#15181d" stroke-width="1.4"/><path d="M120 94 Q136 90 150 100" stroke="#6a8ab8" stroke-width="2" fill="none" opacity=".8"/>
+  <path d="M30 116 L120 118 L156 140 L48 136 Z" fill="#5c636d" stroke="#15181d" stroke-width="1.6"/><path d="M48 134 L150 138" stroke="#3d434c" stroke-width="2"/>
+  ${_neon('M70 110 L120 112',g,l,2.2)}${_neon('M170 118 L192 117',g,l,1.8)}
+  ${[[44,126,17],[118,128,14]].map(([x,y,r])=>`<rect x="${x-r*1.6}" y="${y-r}" width="${r*2.4}" height="${r*2}" rx="${r*.5}" fill="#3d434c" stroke="#15181d" stroke-width="1.6"/><circle cx="${x-r*1.6}" cy="${y}" r="${r}" fill="#2a2e35" stroke="#15181d" stroke-width="1.6"/><circle cx="${x-r*1.6}" cy="${y}" r="${r*.72}" fill="#15181d"/><circle cx="${x-r*1.6}" cy="${y}" r="${r*.6}" fill="none" stroke="${g}" stroke-width="${r*.35}" opacity=".5" filter="url(#blur2)"/><circle cx="${x-r*1.6}" cy="${y}" r="${r*.58}" fill="none" stroke="${g}" stroke-width="2.2" class="glow"/><circle cx="${x-r*1.6}" cy="${y}" r="${r*.3}" fill="${g}" class="glow"/><circle cx="${x-r*1.6}" cy="${y}" r="${r*.14}" fill="${l}"/>`).join('')}`; },
+ 'Terrain Titan':u=>{ const g='#ff9f1c', l='#fff3b0'; return `<defs><linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b6a6a"/><stop offset=".6" stop-color="#46464a"/><stop offset="1" stop-color="#2a2a2e"/></linearGradient></defs>
+  <ellipse cx="100" cy="170" rx="94" ry="6" fill="#000" opacity=".35"/>
+  <path d="M36 140 L36 118 M84 140 L84 118 M158 140 L158 118" stroke="#a87a3c" stroke-width="4"/>
+  <path d="M10 118 L12 92 Q14 84 24 84 L104 82 L120 62 L160 62 Q172 64 176 76 L182 90 L196 96 L196 120 Z" fill="url(#${u}b)" stroke="#121214" stroke-width="2"/>
+  <path d="M10 112 L196 112 L196 124 L10 124 Z" fill="#1c1c20"/><path d="M124 66 L158 66 Q168 68 172 82 L126 84 Z" fill="#0d1420" stroke="#121214"/><path d="M130 70 L158 70" stroke="#6a7a96" stroke-width="2" opacity=".7"/>
+  <path d="M184 96 L200 98 L200 122 L186 124 Z" fill="#a87a3c" stroke="#121214" stroke-width="1.4"/><path d="M188 104 L200 104 M188 112 L200 112" stroke="#121214" stroke-width="2"/>
+  <path d="M20 90 L60 88 L58 104 L18 106 Z M66 88 L100 86 L98 102 L64 104 Z" fill="#2a2a2e"/><path d="M104 86 L120 84 L118 104 L102 104 Z" fill="#a87a3c" opacity=".85"/>
+  <rect x="118" y="54" width="46" height="7" rx="2" fill="#1c1c20"/>${[124,134,144,154].map(x=>`<rect x="${x-3.5}" y="51" width="8" height="6" rx="1.5" fill="${g}" class="glow"/><rect x="${x-2}" y="52.5" width="5" height="3" fill="${l}"/>`).join('')}<path d="M118 56 L114 62 M164 56 L168 62" stroke="#1c1c20" stroke-width="2"/>
+  ${_neon('M182 92 L192 94',l,'#ffffff',3)}${[[24,120],[60,120],[140,120]].map(([a,b])=>'').join('')}
+  ${[36,84,158].map(x=>`<path d="M${x-25} 120 Q${x-24} 100 ${x} 100 Q${x+24} 100 ${x+25} 120 Z" fill="#1c1c20"/>`).join('')}
+  ${_fwheel(36,146,23,g,l,u,1)}${_fwheel(84,146,23,g,l,u,1)}${_fwheel(158,146,23,g,l,u,1)}`; },
+ 'Void Racer':u=>{ const g='#9b6bff', l='#efe2ff'; return `<defs><linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3c48"/><stop offset=".6" stop-color="#1c1d24"/><stop offset="1" stop-color="#0c0c10"/></linearGradient></defs>
+  <ellipse cx="100" cy="166" rx="92" ry="6" fill="#000" opacity=".4"/><ellipse cx="100" cy="164" rx="84" ry="3.5" fill="${g}" opacity=".45" filter="url(#blur2)"/>
+  <path d="M14 108 L18 90 L46 90 L46 94 L22 96 Z" fill="#1c1d24" stroke="#000" stroke-width="1.2"/><path d="M28 96 L32 110 M40 94 L42 107" stroke="#1c1d24" stroke-width="3"/>${_neon('M18 91 L44 91',g,l,1.6)}
+  <path d="${VOID_BODY}" fill="url(#${u}b)" stroke="#000" stroke-width="2"/>
+  <path d="M90 104 Q106 93 120 93 L134 94 Q146 97 156 106 Z" fill="#06070b" stroke="#000" stroke-width="1.4"/><path d="M100 99 Q112 93 124 93" stroke="#8a7ad0" stroke-width="2" fill="none" opacity=".7"/>
+  <path d="M74 124 L106 110 L128 114 L112 130 L82 132 Z" fill="#0c0c10"/>
+  ${_neon('M164 118 L195 124',g,l,3)}${_neon('M60 137 L116 134 L134 121',g,l,2)}${_neon('M9 120 L24 118',g,l,2.4)}${_neon('M176 133 L194 129',g,l,1.6)}${_neon('M116 91 L152 100',g,l,1.2)}
+  ${_fwheel(48,150,19,g,l,u)}${_fwheel(150,150,19,g,l,u)}`; },
+ 'Death Star':u=>{ const g='#2bd97c', l='#e2ffe9'; let pan=''; for(let i=0;i<140;i++){ const a=i*2.39996, r=78*Math.sqrt((i+.5)/140), x=100+Math.cos(a)*r, y=100+Math.sin(a)*r; if(Math.hypot(x-70,y-64)<27) continue; const w=2+(i%5)*1.6, h=1.6+(i%3)*1.2; pan+=`<rect x="${(x-w/2).toFixed(1)}" y="${(y-h/2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${i%3?'#5d636c':'#c7ccd2'}" opacity="${i%3?.45:.3}"/>`; }
+  let lit=''; for(let i=0;i<22;i++){ const a=(i*97)%360*Math.PI/180, r=20+((i*41)%58), x=100+Math.cos(a)*r, y=100+Math.sin(a)*r; lit+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r=".9" fill="#ffe9a8" opacity=".8"/>`; }
+  return `<defs><radialGradient id="${u}s" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#c7ccd2"/><stop offset=".45" stop-color="#8a9099"/><stop offset=".85" stop-color="#3f444b"/><stop offset="1" stop-color="#23262b"/></radialGradient><radialGradient id="${u}d" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#5d636c"/><stop offset="1" stop-color="#a7adb5"/></radialGradient><clipPath id="${u}c"><circle cx="100" cy="100" r="82"/></clipPath></defs>
+  <circle cx="100" cy="100" r="86" fill="#000" opacity=".25" filter="url(#blur6)"/>
+  <circle cx="100" cy="100" r="82" fill="url(#${u}s)" stroke="#23262b" stroke-width="1.5"/>
+  <g clip-path="url(#${u}c)">${pan}${[30,52,74,124,146,168].map(y=>`<path d="M10 ${y} Q100 ${y+(y<100?10:-10)} 190 ${y}" stroke="#3f444b" stroke-width=".8" fill="none" opacity=".6"/>`).join('')}${[46,72,128,154].map(x=>`<path d="M${x} 10 Q${x+(x<100?-12:12)} 100 ${x} 190" stroke="#3f444b" stroke-width=".8" fill="none" opacity=".5"/>`).join('')}
+   <path d="M14 98 Q100 112 186 98 L186 104 Q100 118 14 104 Z" fill="#1c1f24"/><path d="M14 104 Q100 118 186 104" stroke="#c7ccd2" stroke-width=".8" fill="none" opacity=".6"/>${lit}
+   <path d="M100 18 A82 82 0 0 1 182 100 A82 82 0 0 1 100 182 Q170 150 168 96 Q162 40 100 18 Z" fill="#000" opacity=".35"/></g>
+  <circle cx="70" cy="64" r="24" fill="url(#${u}d)" stroke="#3f444b" stroke-width="1.6"/><circle cx="70" cy="64" r="18" fill="none" stroke="#3f444b" stroke-width="1"/><circle cx="70" cy="64" r="11" fill="none" stroke="#3f444b" stroke-width="1"/>${[0,1,2,3,4,5,6,7].map(i=>{ const a=i*Math.PI/4; return `<path d="M${70+Math.cos(a)*6} ${64+Math.sin(a)*6} L${70+Math.cos(a)*22} ${64+Math.sin(a)*22}" stroke="#3f444b" stroke-width=".8"/>`; }).join('')}
+  <circle cx="70" cy="64" r="6" fill="${g}" opacity=".55" filter="url(#blur2)"/><circle cx="70" cy="64" r="3.6" fill="${g}" class="glow"/><circle cx="70" cy="64" r="1.6" fill="${l}"/>`; },
+});
+/* the robot form of the Zenith Transformer (Customise → Transform → Robot Mode) */
+const ZEN_ROBOT_T={glow:[100,172,64,6]};
+/* Death Star extras: superlaser beam fired from the dish, and/or an escort of little fighters */
+function deathStarWeapons(w,u,m){ const g=(m&&m.flame&&FLAME_COL[m.flame]||FLAME_COL.green); let s='';
+  if(w!=='tie'){ [[-9,-4],[9,-4],[-4,9],[4,-9],[-9,5],[8,7]].forEach(([dx,dy])=>{ s+=`<path d="M${70+dx*2.2} ${64+dy*2.2} L70 64" stroke="${g[0]}" stroke-width="1.6" class="glow"/>`; });
+    s+=`<path d="M70 64 L-60 -20" stroke="${g[0]}" stroke-width="10" opacity=".5" filter="url(#blur6)" stroke-linecap="round"/><path d="M70 64 L-60 -20" stroke="${g[0]}" stroke-width="5" class="glow" stroke-linecap="round"/><path d="M70 64 L-60 -20" stroke="${g[1]}" stroke-width="2" stroke-linecap="round"/><circle cx="70" cy="64" r="10" fill="${g[0]}" opacity=".7" filter="url(#blur6)"/><circle cx="70" cy="64" r="5" fill="${g[1]}"/>`; }
+  if(w!=='beam'){ const fighter=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-9 -10 L-9 10 M9 -10 L9 10" stroke="#3f444b" stroke-width="3"/><path d="M-9 0 L9 0" stroke="#5d636c" stroke-width="2"/><circle cx="0" cy="0" r="4.5" fill="#8a9099" stroke="#23262b"/><circle cx="0" cy="0" r="2" fill="#15181d"/></g>`;
+    s+=fighter(176,28,1)+fighter(192,52,.8)+fighter(160,12,.7)+fighter(24,176,.9)+fighter(8,156,.7); }
+  return s; }
+const _dsBody='M18 100 A82 82 0 1 0 182 100 A82 82 0 1 0 18 100 Z';
+Object.assign(TOY_CUST,{
+ 'Zenith Transformer':{vb:'0 40 200 136',def:'#e9edf2',paint:[['#e9edf2',0],['#c4cad2',-.18],['#8e96a0',-.4]],flame:[['#2f8bff',0],['#d6f0ff',1]],flameDef:'blue',
+   wheels:[[48,150,0,13],[150,150,0,13]],glow:[100,166,90,6],wing:[12,116,30,1],kit:{split:[150,196,140],skirt:[70,128,143],diff:[8,28,130,142]},decal:[72,112,46,16],
+   groups:['paint','mode','flame','rims','spoiler','kit','decal','glow'],names:{flame:'Glow Colour'}},
+ 'Titan Explorer':{vb:'0 44 200 134',def:'#eef0f3',paint:[['#eef0f3',0],['#c8ccd2',-.15],['#9097a0',-.38]],flame:[['#ff9f1c',0],['#fff3b0',1]],
+   wheels:[[40,148,0,13],[98,148,0,13],[156,148,0,13]],glow:[100,170,94,6],decal:[30,94,80,12],flag:[24,86,42,18,-1],
+   guns:[100,72,.42,1],rockets:[64,70,.36,1],trail:[8,160,-.2,-1,.9],
+   lights:['M12 126 L14 96 Q16 86 28 86 L118 84 L138 66 L172 66 Q184 68 188 80 L196 102 L197 128 Z',[[14,100],[196,100]],[[160,62]]],
+   groups:['paint','flame','rims','decal','flag','weapons','lights','trail','glow'],names:{flame:'Glow Colour'}},
+ 'Orbital Strike':{vb:'0 50 200 124',def:'#3d434c',paint:[['#6a717c',.25],['#3d434c',0],['#2a2e35',-.25],['#22262c',-.4]],flame:[['#ff2a3a',0],['#ffd0d4',1]],flameDef:'red',
+   decal:[64,104,52,12],guns:[150,132,.4,1],rockets:[100,144,.36,1],trail:[6,108,-1,0,1],lasers:[[194,124]],laserDir:[1,0],
+   lights:['M12 102 L42 88 L96 84 L134 92 L198 118 L134 126 L62 130 L18 124 Z',[[160,144],[196,118]],[[54,62],[74,62]]],
+   groups:['paint','flame','decal','weapons','laser','lights','trail'],names:{flame:'Engine Glow'}},
+ 'Gravity Siege':{vb:'0 50 200 126',def:'#7d7a72',paint:[['#9a958a',.25],['#7d7a72',0],['#4e4c47',-.35],['#3a3934',-.5]],flame:[['#2f8bff',0],['#d6f0ff',1]],flameDef:'blue',
+   decal:[30,112,70,12],flag:[30,98,60,18,-1],rockets:[96,62,.4,1],guns:[40,90,.4,1],glow:[100,166,88,6],trail:[4,120,-1,-.2,1],
+   lights:['M8 118 L20 98 L176 96 L194 116 L184 138 L18 140 Z',[[10,118],[192,116]],[[88,66]]],
+   groups:['paint','flame','decal','flag','weapons','lights','glow','trail'],names:{flame:'Hover Glow'}},
+ 'Aqua Phantom':{vb:'0 50 200 110',def:'#eef1f4',paint:[['#eef1f4',0],['#b9c1ca',-.18],['#8a939d',-.38]],flame:[['#22e5ff',0],['#d9fbff',1]],flameDef:'cyan',
+   decal:[40,102,70,9],glow:[100,134,92,6],wing:[12,96,26,.8],flag:[24,90,58,18,1],trail:[6,112,-.12,0,1,'spray'],
+   lights:['M6 106 L58 96 L150 94 Q186 95 198 108 L182 126 Q118 134 30 132 Q8 126 6 106 Z',[[10,110],[194,108]],[[110,64]]],
+   groups:['paint','flame','decal','spoiler','flag','lights','trail','glow'],names:{flame:'Glow Colour',trail:'Spray Colour'}},
+ 'Ion Rider':{vb:'0 40 200 140',def:'#e3e7ec',paint:[['#e3e7ec',0],['#b7bec7',-.18],['#7d858f',-.4]],flame:[['#ff9f1c',0],['#fff3b0',1]],
+   wheels:[[44,140,0,19],[160,140,0,18]],glow:[100,170,84,6],decal:[90,108,40,10],flag:[30,96,52,18,-1],trail:[12,158,-.15,-1,.8],
+   groups:['paint','flame','rims','decal','flag','trail','glow'],names:{flame:'Glow Colour'}},
+ 'Skystrike':{vb:'0 50 200 124',def:'#7d858f',paint:[['#b9c0c9',.3],['#7d858f',0],['#5c636d',-.2],['#3d434c',-.45]],flame:[['#2f8bff',0],['#d6f0ff',1]],flameDef:'blue',
+   decal:[56,100,52,12],guns:[150,128,.4,1],rockets:[90,146,.36,1],trail:[8,128,-1,0,1],lasers:[[196,118]],laserDir:[1,0],
+   lights:['M8 104 L46 92 L110 88 L150 96 L198 116 L170 124 L110 128 L30 124 Z',[[150,140],[196,116]],[[36,58],[60,64]]],
+   groups:['paint','flame','decal','weapons','laser','lights','trail'],names:{flame:'Engine Glow'}},
+ 'Terrain Titan':{vb:'0 40 200 136',def:'#46464a',paint:[['#6b6a6a',.25],['#46464a',0],['#2a2a2e',-.35]],flame:[['#ff9f1c',0],['#fff3b0',1]],
+   wheels:[[36,146,0,14],[84,146,0,14],[158,146,0,14]],glow:[100,170,94,6],decal:[20,94,78,12],flag:[18,84,40,18,-1],guns:[96,72,.42,1],rockets:[60,72,.36,1],trail:[6,160,-.2,-1,.9],
+   lights:['M10 118 L12 92 Q14 84 24 84 L104 82 L120 62 L160 62 Q172 64 176 76 L182 90 L196 96 L196 120 Z',[[12,96],[196,100]],[[141,52]]],
+   groups:['paint','flame','rims','decal','flag','weapons','lights','trail','glow'],names:{flame:'Light Colour'}},
+ 'Void Racer':{vb:'0 40 200 136',def:'#1c1d24',paint:[['#3a3c48',.2],['#1c1d24',0],['#0c0c10',-.4]],flame:[['#9b6bff',0],['#efe2ff',1]],flameDef:'purple',
+   wheels:[[48,150,0,13],[150,150,0,13]],glow:[100,166,90,6],kit:{split:[150,196,140],skirt:[70,128,143],diff:[8,28,130,142]},decal:[74,112,46,16],trail:[20,150,-.3,-1,.8],
+   groups:['paint','flame','rims','kit','decal','glow','trail'],names:{flame:'Neon Colour',trail:'Tyre Smoke'}},
+ 'Death Star':{vb:'-10 -10 220 220',def:'#8a9099',paint:[['#c7ccd2',.45],['#a7adb5',.25],['#8a9099',0],['#5d636c',-.3],['#3f444b',-.52],['#23262b',-.72]],flame:[['#2bd97c',0],['#e2ffe9',1]],flameDef:'green',
+   glow:[100,100,86,48],wpArt:deathStarWeapons,lights:[_dsBody,[[22,92],[178,92]],[[100,20],[100,180],[30,140]]],
+   opts:{flame:[['Green','green',0],['Red','red',1500000],['Blue','blue',1500000],['Purple','purple',1500000],['White Hot','white',2500000]],
+     weapons:[['None','none',0],['Superlaser Beam','beam',4000000],['Fighter Escort','tie',3000000],['Superlaser + Fighters','both',6000000]],
+     lights:[['Stock','none',0],['Nav Lights','nav',500000],['Flashing Strobes','strobe',800000],['Neon Glow','neon',1200000]],
+     glow:[['None','none',0],['Blue Aura','#29d3ff',1000000],['Red Aura','#ff2a3a',1000000],['Green Aura','#2bd97c',1000000],['Purple Aura','#9b6bff',1000000]],
+     shield:[['Off','none',0],['Blue Shield','#29d3ff',2000000],['Green Shield','#2bd97c',2000000],['Gold Shield','#ffd23f',3000000]],
+     },
+   groups:['paint','flame','weapons','shield','lights','glow'],names:{flame:'Superlaser Colour',weapons:'Weapons',glow:'Space Aura'}},
+});
+TOY_CUST['Zenith Transformer'].robot=zenRobotArt; TOY_CUST['Death Star'].shieldR=[100,100,96];
 function custToys(s){ return [...new Set((s&&s.stuff)||[])].filter(id=>STUFF[id]&&TOY_CUST[STUFF[id].name]); }
 function toyModsOf(s,id){ return (s&&s.toyMods&&s.toyMods[id]&&s.toyMods[id].mods)||{}; }
-function toyDef(T,k){ return {paint:'stock',rims:'stock',spoiler:'none',kit:'none',decal:'none',glow:'none',flame:T.flameDef||'orange',exhaust:'stock',livery:'stock',tail:'same',lights:'none',weapons:'none',flag:'none',trail:'none',droid:'blue',laser:'none'}[k]; }
+function toyDef(T,k){ return {paint:'stock',rims:'stock',spoiler:'none',kit:'none',decal:'none',glow:'none',flame:T.flameDef||'orange',exhaust:'stock',livery:'stock',tail:'same',lights:'none',weapons:'none',flag:'none',trail:'none',droid:'blue',laser:'none',mode:'car',shield:'none'}[k]; }
 function toyName(T,k){ return (T.names&&T.names[k])||CAR_MODS[k].name; }
-function toyOpts(T,k){ let o=CAR_MODS[k].opts;
+function toyOpts(T,k){ if(T.opts&&T.opts[k]) return T.opts[k]; let o=CAR_MODS[k].opts;
   if(k==='paint') o=[['Stock colour','stock',0],...o.filter(x=>!SPECIAL_PAINT[x[1]])];
   if(k==='rims') o=[['Stock','stock',0],...o];
   if(k==='decal') o=o.filter(x=>TOY_DEC.includes(x[1])); if(k==='spoiler') o=o.filter(x=>TOY_SPOIL.includes(x[1])); if(k==='kit') o=T.kitOpts||o.filter(x=>TOY_KIT.includes(x[1]));
@@ -2066,7 +2242,7 @@ function toyDress(T,s,u,m){ m=m||{}; const map=[];
   if(m.glow&&m.glow!=='none'&&T.glow){ const [x,y,rx,ry]=T.glow; under=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry*1.8}" fill="${m.glow}" opacity=".7" filter="url(#blur6)"/><ellipse cx="${x}" cy="${y}" rx="${rx*.8}" ry="${ry*.6}" fill="${m.glow}" opacity=".85"/>`; }
   if(m.trail&&m.trail!=='none'&&T.trail) under+=trailArt(T.trail,m.trail,u);
   if(m.flag&&m.flag!=='none'&&T.flag) under+=flagArt(m.flag,...T.flag);
-  if(m.weapons&&m.weapons!=='none'&&T.wpArt) over+=T.wpArt(m.weapons,u);
+  if(m.weapons&&m.weapons!=='none'&&T.wpArt) over+=T.wpArt(m.weapons,u,m);
   else if(m.weapons&&m.weapons!=='none'){ const sc=(A,f)=>A?`<g transform="translate(${A[0]} ${A[1]}) scale(${A[2]}) translate(${-A[0]} ${-A[1]})">${f(A[0],A[1],A[3])}</g>`:''; if(m.weapons!=='guns') over+=sc(T.rockets,airRockets); if(m.weapons!=='rockets') over+=sc(T.guns,airGuns); }
   if(m.lights&&m.lights!=='none'&&T.lights) over+=airLights(m.lights,...T.lights,u);
   if(m.laser&&m.laser!=='none'&&T.lasers){ const [dx,dy]=T.laserDir; over+=T.lasers.map(([x,y])=>`<path d="M${x-dx*10} ${y-dy*10} l${dx*10} ${dy*10}" stroke="${m.laser}" stroke-width="2.4" class="glow"/>`+[6,26].map(o=>`<path d="M${x+dx*o} ${y+dy*o} l${dx*14} ${dy*14}" stroke="${m.laser}" stroke-width="5" opacity=".6" filter="url(#blur2)" stroke-linecap="round"/><path d="M${x+dx*o} ${y+dy*o} l${dx*14} ${dy*14}" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`).join('')).join(''); }
@@ -2076,9 +2252,10 @@ function toyDress(T,s,u,m){ m=m||{}; const map=[];
   if(m.decal&&m.decal!=='none'&&T.decal) over+=toyDecal(T.decal,m.decal,u,m.paint);
   if(m.spoiler&&m.spoiler!=='none'&&T.wing) over+=toyWing(T.wing,m.spoiler,m.paint||'stock',u);
   if(fl&&T.engines) over+=T.engines.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r*.75}" fill="${fl[0]}" opacity=".55" filter="url(#blur6)"/><circle cx="${x}" cy="${y}" r="${r*.42}" fill="${fl[0]}" class="glow"/><circle cx="${x}" cy="${y}" r="${r*.18}" fill="${fl[1]}"/>`).join('');
+  if(m.shield&&m.shield!=='none'&&T.shieldR){ const [x,y,r]=T.shieldR; over+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${m.shield}" opacity=".12"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${m.shield}" stroke-width="6" opacity=".45" filter="url(#blur6)" class="glow"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${m.shield}" stroke-width="1.4" stroke-dasharray="10 4" opacity=".9"/><path d="M${x-r*.6} ${y-r*.62} Q${x-r*.2} ${y-r*.92} ${x+r*.3} ${y-r*.82}" stroke="#fff" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/>`; }
   return under+s+over; }
-function toyArtM(name,u,m){ const T=TOY_CUST[name]; if(name==='Rocket car') return rocketCarSVG(m,u); if(name==='Go-kart') return gokartSVG(m); if(name==='Camper trailer') return camperSVG(m); if(!T) return TOY_ART[name](u); if(T.viaCar) return TOY_ART[name](u,m||{}); return toyDress(T,TOY_ART[name](u),u,m); }
-function toyPic(id,m,style=''){ const it=STUFF[id], T=TOY_CUST[it.name]; return `<svg viewBox="${T.vb}" style="width:100%;display:block;${style}" overflow="hidden">${toyArtM(it.name,'tg'+(++_SA),m)}</svg>`; }
+function toyArtM(name,u,m){ const T=TOY_CUST[name]; if(T&&T.robot&&m&&m.mode==='robot') return toyDress({...ZEN_ROBOT_T,paint:T.paint,flame:T.flame,flameDef:T.flameDef},T.robot(u),u,{paint:m.paint,flame:m.flame,glow:m.glow}); if(name==='Rocket car') return rocketCarSVG(m,u); if(name==='Go-kart') return gokartSVG(m); if(name==='Camper trailer') return camperSVG(m); if(!T) return TOY_ART[name](u); if(T.viaCar) return TOY_ART[name](u,m||{}); return toyDress(T,TOY_ART[name](u),u,m); }
+function toyPic(id,m,style=''){ const it=STUFF[id], T=TOY_CUST[it.name]; return `<svg viewBox="${T.robot&&m&&m.mode==='robot'?'0 4 200 174':T.vb}" style="width:100%;display:block;${style}" overflow="hidden">${toyArtM(it.name,'tg'+(++_SA),m)}</svg>`; }
 function lum(h){ const [r,g,b]=hex2rgb(h); return (0.299*r+0.587*g+0.114*b)/255; }
 
 /* ======= HOLIDAY POSTCARDS (240 x 150) ======= */
@@ -3617,7 +3794,7 @@ function sceneSVG(g,mini){
   const HBEACH=!!(H&&((H.type==='beach'&&H.opts.big)||H.opts.beach)), HRIVER=!!(H&&H.opts.river&&!HBEACH), HLAKE=!!(H&&H.opts.lake); const WY=HBEACH?330:HRIVER?346:HLAKE?1:sceneWaterY(H,BGx), JET=!!(home&&home.renos&&home.renos.jetty&&WY); if(JET&&!HBEACH&&!HRIVER&&!HLAKE) s+=sceneJetty(st,WY);
   let CRT='', CRTY=300;
   FAR_AIR_FRONT=!!(H&&(H.opts.ocean||H.opts.river||H.opts.beach||H.opts.lake||H.opts.cliff||WATER_BG[H.opts.bg]))||!!(BGx&&WATER_BG[BGx.id])||WY>1;
-  s+=sceneToys(st,true,false,JET); const RECTS=[]; if(H&&H.type==='cityview'&&!(home.renos&&home.renos.palms)) RECTS.push([925,958,0]);   /* trailers park clear of the palm tree */ if(!JET&&!H) s+='<!--TRAILERS-->';
+  s+=sceneToys(st,true,false,JET); s+=sceneDeathStar(st,MV); const RECTS=[]; if(H&&H.type==='cityview'&&!(home.renos&&home.renos.palms)) RECTS.push([925,958,0]);   /* trailers park clear of the palm tree */ if(!JET&&!H) s+='<!--TRAILERS-->';
   const HXS=H&&LAKE_COVE[H.type]?LAKE_COVE[H.type][0]:0, SY=H&&STAND_Y[H.type]||0; SCENE_GND=SY||436; let DRIVE=null, DRV='', GATE='', FOOT=[190,490]; { const hb=houseBox(home||{id:'parents',renos:{},color:'#d9b48c'}); FOOT=[hb[0]+40+HXS+(OFF.house||0), hb[1]+40+HXS+(OFF.house||0)]; if(H&&H.type==='castle') FOOT=[300,700]; if(H&&H.type==='hogwarts') FOOT=[40,600]; } if(!H||(!['castle','treehouse','palace','taj','hogwarts'].includes(H.type)&&!H.opts.ground&&!H.opts.site)){ const gar=H&&home.renos&&home.renos.garage&&!['penthouse','skytower','tent','antilia','taj','buckingham','palace'].includes(H.type); const hsv=houseSVG(home||{id:'parents',renos:{},color:'#d9b48c'});
     /* house coordinates: the driveway starts at the front door (or garage) and runs straight down to the road */
     const cvg=H&&H.type==='cityview', dw=cvg?96:gar?112:84, dcx=cvg?546:gar?525:hsv.door[0], yT=(gar||cvg)?300:hsv.door[1]-2, yB=448-60, x0=dcx-dw/2, x1=dcx+dw/2, sp=dw*0.24*(yB-yT)/90; DRIVE=[40+HXS+dcx+(OFF.house||0),dw];
@@ -3688,7 +3865,8 @@ const PET_REAL={'Goldfish':['🐟',0.32,'bowl'],'Budgie':['🐦',0.2,0.8],'Rabbi
 const EMH={}; function emojiFill(em,def){ if(EMH[em]) return EMH[em]; try{ const c=document.createElement('canvas').getContext('2d'); c.font='100px sans-serif'; const m=c.measureText(em); const h=(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)/100; if(h>0.2&&h<1.6) return EMH[em]=h; }catch(e){} return EMH[em]=def; }
 /* big boys' & girls' toys at real-life size: small ones on the lawn, huge ones (yacht, helicopter, jet) far away behind the house */
 const TOY_REAL={'Remote-control car':['🏎️',0.25,0.62],'Go-kart':['kart',0.65],'Dirt bike':['🏍️',1.15,0.7],'Quad bike':['🛻',1.15,0.66],'Jet ski':['🚤',0.9,0.55],'Camper trailer':['camper',1.9],'Motorbike (sports)':['🏍️',1.15,0.7],'Enduro dirt bike':['🏍️',1.2,0.7],'Harley-Davidson':['🏍️',1.1,0.7],'X-wing':['xwing',3,0,1],'Batmobile':['🦇',1.4,0.7],'Oppressor Mk II':['🏍️',1.3,0.7],
-  'Ski boat':['🚤',1.25,0.55],'Speedboat':['🚤',1.35,0.55],'Luxury yacht':['🛥️',6,0.6,1],'Rocket car':['rocket',1.3],'Private jet':['✈️',4,0.62,1]};
+  'Ski boat':['🚤',1.25,0.55],'Speedboat':['🚤',1.35,0.55],'Luxury yacht':['🛥️',6,0.6,1],'Rocket car':['rocket',1.3],'Private jet':['✈️',4,0.62,1],
+  'Zenith Transformer':['🤖',1.2,0.7],'Titan Explorer':['🚙',2.4,0.7],'Orbital Strike':['🚀',3,0.7],'Gravity Siege':['🛸',2.6,0.7],'Ion Rider':['🏍️',1.2,0.7],'Skystrike':['🛩️',3,0.7],'Terrain Titan':['🛻',2.6,0.7],'Void Racer':['🏎️',1.15,0.7]};
 /* backyard courts: drawn behind, on the right, in the back yard (tennis beats basketball) */
 function courtOwned(st){ const own=n=>{ const it=STUFF_LIST.find(i=>i.name===n); return it&&st.stuff.includes(it.id)?it:null; }; return [own('Private tennis court'),own('Backyard basketball court')].filter(Boolean); }
 /* draws a court onto a quad: tl,tr,br,bl corners; u runs left→right along the court length, v back→front */
@@ -3716,7 +3894,7 @@ function courtDraw(kind,tl,tr,br,bl,o={}){ const P=(u,v)=>{ const x0=tl[0]+(tr[0
 const WATER_BG={bg8:285,bg9:288,bg15:298,bg16:285};
 function sceneWaterY(H,BGx){ if(BGx) return WATER_BG[BGx.id]||0; if(H&&H.opts.ocean) return 298; if(H&&H.opts.river) return 300; return 0; }
 function houseCanJetty(h){ const H=HOUSE[h.id]; if(!H||H.type==='castle'&&!WATER_BG[G.state.display.bg]) return false; return !!(H.opts.ocean||H.opts.river||H.opts.beach||H.opts.lake||WATER_BG[H.opts.bg]); }
-const BOAT_LEN={'Jet ski':3.3,'Ski boat':6,'Speedboat':7};
+const BOAT_LEN={'Jet ski':3.3,'Ski boat':6,'Speedboat':7,'Aqua Phantom':9};
 function boatsOwned(st){ return [...new Set(st.stuff||[])].map(id=>STUFF[id]).filter(it=>it&&it.cat==='toys'&&(BOAT_LEN[it.name]||it.name==='Luxury yacht')).sort((a,b)=>b.price-a.price); }
 /* jetty out into the water behind the house, with boats floating beside it */
 const LAKE_COVE={palace:[235,250],buckingham:[250,262],taj:[235,252],cinderella:[180,236],antilia:[60,236],skytower:[60,236]};
@@ -3793,18 +3971,24 @@ function sceneCourt(st,o={}){ const owned=courtOwned(st); if(!owned.length||st.d
     return `<g>${courtDraw('tennis',[Math.max(690,L+30),y],[975,y],[992,y+50],[Math.max(650,L),y+50],{lw:1.6,net:12})}</g>`; }
   return `<g>${courtDraw('bball',[Math.max(720,L+26),y],[960,y],[985,y+52],[Math.max(690,L),y+52],{lw:1.6,hoop:44})}</g>`; }
 /* Private jet & X-wing normally park far away behind the house; at water homes that spot is water (or hidden), so they park on the front lawn instead */
+/* the Death Star hangs in the sky (behind the house) when it is the toy on show, or no toy has been picked */
+function sceneDeathStar(st,MV){ const ds=STUFF_LIST.find(i=>i.name==='Death Star'); if(!ds||!(st.stuff||[]).includes(ds.id)) return ''; const dt=st.display.toy; if(dt==='none'||(dt&&dt!==ds.id&&st.stuff.includes(dt)&&STUFF[dt])) return '';
+  const r=70, cx=330, cy=112; return MV('ds',`<g class="bob"><svg x="${cx-r*1.22}" y="${cy-r*1.22}" width="${r*2.44}" height="${r*2.44}" viewBox="-10 -10 220 220" overflow="visible">${toyArtM('Death Star','dss'+(++_SA),toyModsOf(st,ds.id))}</svg></g>`); }
+/* lawn length in metres of each drawn weekend vehicle */
+const TOY_LEN={'Remote-control car':0.6,'Dirt bike':2.1,'Quad bike':1.9,'Jet ski':3.3,'Motorbike (sports)':2.1,'Enduro dirt bike':2.2,'Harley-Davidson':2.5,'Batmobile':4.6,'Oppressor Mk II':2.6,'Ski boat':6,'Speedboat':7,
+  'Zenith Transformer':4.8,'Titan Explorer':5.6,'Orbital Strike':5.6,'Gravity Siege':6,'Ion Rider':2.6,'Skystrike':5.6,'Terrain Titan':5.4,'Void Racer':4.8};
 const FAR_AIR=['Private jet','X-wing']; let FAR_AIR_FRONT=false;
 function sceneToys(st,far,oneSlot,jetty,spot=null){ const fz=it=>!!TOY_REAL[it.name][3]&&!(FAR_AIR_FRONT&&FAR_AIR.includes(it.name)); const own=[...new Set((st.stuff||[]))].map(id=>STUFF[id]).filter(it=>it&&it.cat==='toys'&&TOY_REAL[it.name]&&!BOAT_LEN[it.name]&&!(jetty&&it.name==='Luxury yacht')&&!(far&&it.name==='Luxury yacht'&&trailerBoats(st).length)).sort((a,b)=>b.price-a.price);
-  const dt=st.display.toy; let pick; if(dt==='none') return ''; if(dt&&own.some(it=>it.id===dt)){ const it=STUFF[dt]; pick=(fz(it)===!!far)?[it]:[]; } else { let air=0; pick=own.filter(it=>fz(it)===!!far&&!(FAR_AIR.includes(it.name)&&air++)).slice(0,far||oneSlot?1:2); } let out='';
+  const dt=st.display.toy; let pick; if(dt==='none'||(dt&&STUFF[dt]&&STUFF[dt].name==='Death Star'&&st.stuff.includes(dt))) return ''; if(dt&&own.some(it=>it.id===dt)){ const it=STUFF[dt]; pick=(fz(it)===!!far)?[it]:[]; } else { let air=0; pick=own.filter(it=>fz(it)===!!far&&!(FAR_AIR.includes(it.name)&&air++)).slice(0,far||oneSlot?1:2); } let out='';
   pick.forEach((it,i)=>{ const [em,hm,fill]=TOY_REAL[it.name];
     const SCx=sceneScale(HOUSE[(st.houses.find(h=>h.uid===st.display.home)||{}).id]), ppm=far?Math.min(26,SCx.hp*0.8):SCx.fp*0.88, ground=far?330:SCENE_GND; let cx=far?790:(i===0?75:720); const hpx=hm*ppm;
-    if(spot&&!far){ const LN={'Remote-control car':0.6,'Dirt bike':2.1,'Quad bike':1.9,'Jet ski':3.3,'Motorbike (sports)':2.1,'Enduro dirt bike':2.2,'Harley-Davidson':2.5,'Batmobile':4.6,'Oppressor Mk II':2.6,'Ski boat':6,'Speedboat':7}[it.name]; const vh=em==='rocket'?70:110; const tw=em==='xwing'?Math.min(hpx*2.2,230):it.name==='Private jet'?Math.min(hpx/fill*1.25,340):em==='kart'?hpx*200/90:(em==='rocket'||em==='camper')?hpx*200/vh:TOY_ART[it.name]?(LN?Math.min(480,LN*ppm/0.92):hpx*2)*(LN?1:0.8):hpx/fill*0.9; cx=spot(tw,FAR_AIR.includes(it.name)?820:cx); }
+    if(spot&&!far){ const LN=TOY_LEN[it.name]; const vh=em==='rocket'?70:110; const tw=em==='xwing'?Math.min(hpx*2.2,230):it.name==='Private jet'?Math.min(hpx/fill*1.25,340):em==='kart'?hpx*200/90:(em==='rocket'||em==='camper')?hpx*200/vh:TOY_ART[it.name]?(LN?Math.min(480,LN*ppm/0.92):hpx*2)*(LN?1:0.8):hpx/fill*0.9; cx=spot(tw,FAR_AIR.includes(it.name)?820:cx); }
     if(em==='xwing'&&!far){ const w=Math.min(hpx*2.2,230); out+=`<svg x="${cx-w/2}" y="${ground-w*0.98}" width="${w}" height="${w}" viewBox="0 0 200 200" overflow="visible">${toyArtM('X-wing','xw'+(++_SA),toyModsOf(st,it.id))}</svg>`; return; }   /* landed on the grass */
     if(it.name==='Private jet'&&!far){ const w=Math.min(hpx/fill*1.25,340), h=w*105/200; out+=`<ellipse cx="${cx}" cy="${ground-1}" rx="${w*0.42}" ry="${Math.max(2,w*0.025)}" fill="#000" opacity=".18"/><svg x="${cx-w/2}" y="${ground-h*0.995}" width="${w}" height="${h}" viewBox="0 40 200 105">${toyArtM(it.name,'pj'+(++_SA),toyModsOf(st,it.id))}</svg>`; return; }   /* wheels on the grass */
     if(em==='xwing'){ const w=hpx*2.2; out+=`<g><svg x="${cx-w/2}" y="${ground-w*0.98}" width="${w}" height="${w}" viewBox="0 0 200 200" overflow="visible">${toyArtM('X-wing','xw'+(++_SA),toyModsOf(st,it.id))}</svg></g>`; return; }
     if(em==='kart'){ const w=hpx*200/90; out+=`<svg x="${cx-w/2}" y="${ground-hpx*1.75}" width="${w}" height="${hpx*1.75}" viewBox="0 40 200 120">${gokartSVG(toyModsOf(st,it.id))}</svg>`; return; }
     if(em==='rocket'||em==='camper'){ const f=em==='rocket'?rocketCarSVG:camperSVG, vh=em==='rocket'?70:110, w=hpx*200/vh*1.0, h=hpx*120/vh, cxx=i===0?Math.max(cx,w/2+8):Math.min(cx,992-w/2); out+=`<svg x="${cxx-w/2}" y="${ground-h}" width="${w}" height="${h}" viewBox="0 40 200 120" overflow="visible">${f(toyModsOf(st,it.id))}</svg>`; return; }
-    if(!far&&TOY_ART[it.name]){ const LEN={'Remote-control car':0.6,'Dirt bike':2.1,'Quad bike':1.9,'Jet ski':3.3,'Motorbike (sports)':2.1,'Enduro dirt bike':2.2,'Harley-Davidson':2.5,'Batmobile':4.6,'Oppressor Mk II':2.6,'Ski boat':6,'Speedboat':7}[it.name]; const sz=LEN? Math.min(480,LEN*ppm/0.92) : hpx*2, boat=/boat|Jet ski/.test(it.name), x=i===0? Math.max(6,cx-sz/2) : Math.min(cx-sz/2,994-sz);
+    if(!far&&TOY_ART[it.name]){ const LEN=TOY_LEN[it.name]; const sz=LEN? Math.min(480,LEN*ppm/0.92) : hpx*2, boat=/boat|Jet ski/.test(it.name), x=i===0? Math.max(6,cx-sz/2) : Math.min(cx-sz/2,994-sz);
       if(boat){ const vh=136, h=sz*vh/200; out+=`<svg x="${x}" y="${ground-h-sz*0.08}" width="${sz}" height="${h}" viewBox="0 0 200 ${vh}" overflow="hidden">${toyArtM(it.name,'ty'+(++_SA),toyModsOf(st,it.id))}</svg><g><path d="M${x+sz*0.1} ${ground-sz*0.06} L${x+sz*0.98} ${ground-sz*0.06}" stroke="#333" stroke-width="${sz*0.02}"/>${[0.35,0.5].map(f=>`<circle cx="${x+sz*f}" cy="${ground-sz*0.035}" r="${sz*0.04}" fill="#151515"/><circle cx="${x+sz*f}" cy="${ground-sz*0.035}" r="${sz*0.018}" fill="#999"/>`).join('')}</g>`; return; }
       out+=`<svg x="${x}" y="${ground-sz*0.86}" width="${sz}" height="${sz}" viewBox="0 0 200 200" overflow="visible">${toyArtM(it.name,'ty'+(++_SA),toyModsOf(st,it.id))}</svg>`; return; }
     if(it.name==='Private jet'){ const fs=hpx/fill, w=fs*1.25, h=w*105/200; out+=`<svg x="${cx-w/2}" y="${ground-fs*0.42-h*0.55}" width="${w}" height="${h}" viewBox="0 40 200 105">${toyArtM(it.name,'pj'+(++_SA),toyModsOf(st,it.id))}</svg>`; return; }   /* drawn jet (shows its paint & livery) instead of the emoji */
