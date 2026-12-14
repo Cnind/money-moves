@@ -864,6 +864,7 @@ body.dock-tr #topbar{padding-right:300px}
     <button class="btn gold big" style="width:100%;margin-bottom:12px" onclick="startNew()">✨ Start a New Game</button>
     <button class="btn big" style="width:100%" onclick="showLoad()">📂 Load My Game</button>
     <div class="tRow"><button class="btn ghost teacherBtn guideBtn" onclick="openGuide()">📖 Instructions</button></div>
+    <div id="backTeacherRow" class="hidden" style="text-align:center;margin-top:12px"><button class="btn ghost" onclick="STUDENT_VIEW=false;backStart()">🎓 Back to the teacher page</button></div>
   </div>
   <!-- teacher's start screen: only on the teacher's link  cnind.github.io/money-moves/#teacher -->
   <div class="startBox hidden" id="teacherHome">
@@ -874,7 +875,7 @@ body.dock-tr #topbar{padding-right:300px}
       <div class="mut">Type the teacher code to play a ready-made game that already has <b>lots of money and items</b>. It can't be saved.</div></div>
     <div class="tItem"><a class="btn gold big" href="results.html">📊 See class results</a>
       <div class="mut">Type the teacher code to <b>track your students' progress</b>. The list may include students from other classes. To take names off the list: click the students' names, press 🗑️ Remove, then choose <b>Remove from scoreboard</b> (<b class="neg">not</b> Remove from game).</div></div>
-    <div style="text-align:center;margin-top:14px"><a href="#" class="mut" style="font-size:13px;color:var(--mut)" onclick="event.preventDefault();showStudentStart()">👩‍🎓 Go to the students' start screen</a></div>
+    <button class="btn ghost" style="display:block;width:100%;margin-top:clamp(8px,1.6vh,14px)" onclick="showStudentStart()" title="See the start screen your students see">👩‍🎓 Go to the student page</button>
   </div>
   <div class="startBox hidden" id="teacherMenu">
     <h3 id="tHead">🎓 Teacher login</h3>
@@ -4661,9 +4662,14 @@ function cloudNewerModal(){ modal(`<h2>☁️ Played on another computer</h2><di
 async function cloudTakeNewer(){ const st=G.state; try{ const r=await CLOUD.rpc('mm_load',{p_name:st.name,p_code:st.code}); if(r.status!=='ok') throw 0; fairCheckLoaded(r.data);
   closeModal(); G.state=r.data; G.migrate(); G.saveLocal(); CLOUD.start(G.state,G.state.savedAt); enterGame(true); }catch(e){ toast('⚠️ Could not get the online game. Check the internet and try again.'); } }
 async function cloudNameFree(n,errId){ if(!CLOUD.on()) return true; try{ if(await CLOUD.rpc('mm_name_taken',{p_name:n})){ $(errId).textContent=`"${n}" is already used by another player online. Pick a different name, or go back and Load that game.`; return false; } }catch(e){} return true; }
-async function saveQuit(){ G.save(); if(CLOUD.on()&&canCloud(G.state)){ toast('☁️ Saving online…'); if(!(await CLOUD.flush())){ modal(`<h2>⚠️ Not saved online</h2><div class="mut" style="margin:8px 0 14px">Your game could not be saved online (is the internet working?). It <b>is</b> saved on this computer.</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn green" onclick="closeModal();saveQuit()">🔁 Try again</button><button class="btn ghost" onclick="CLOUD.dirty=false;CLOUD.blocked='quit';location.reload()">Quit anyway</button></div>`); return; } } location.reload(); }
+async function saveQuit(){ G.save(); if(CLOUD.on()&&canCloud(G.state)){ toast('☁️ Saving online…'); if(!(await CLOUD.flush())){ modal(`<h2>⚠️ Not saved online</h2><div class="mut" style="margin:8px 0 14px">Your game could not be saved online (is the internet working?). It <b>is</b> saved on this computer.</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn green" onclick="closeModal();saveQuit()">🔁 Try again</button><button class="btn ghost" onclick="CLOUD.dirty=false;CLOUD.blocked='quit';location.reload()">Quit anyway</button></div>`); return; } } goStart(); }
+// back to the start screen: a teacher's game (Teacher login or #test) goes to the teacher page (#teacher), students to the normal start screen
+function goStart(){ const st=G.state; if(st&&st.teacher&&!/^#teacher/i.test(location.hash)) location.hash='#teacher'; location.reload(); }
 /* 🏠 button next to ❓: asks first, reminds them of their name + code, then saves and goes back to the start screen */
 function homeAsk(){ const s=G.state; if(!s) return; const hasCode=/^\d{2}$/.test(s.code||'');
+  if(s.teacher){ modal(`<div style="text-align:center"><div style="font-size:52px">🏠</div><h2 style="padding-right:0!important">Are you sure?</h2>
+  <div class="mut" style="font-size:16px;margin:4px 0 12px">This takes you back to the teacher page.</div>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px"><button class="btn green big" style="min-width:170px" onclick="closeModal();saveQuit()">✅ Yes, go home</button><button class="btn ghost big" style="min-width:170px" onclick="closeModal()">Cancel</button></div></div>`); return; }
   modal(`<div style="text-align:center"><div style="font-size:52px">🏠</div><h2 style="padding-right:0!important">Are you sure?</h2>
   <div class="mut" style="font-size:16px;margin:4px 0 12px">This saves your game and takes you back to the start screen.</div>
   <div class="warnBox" style="font-size:17px;line-height:1.5;text-align:left">📝 <b>Remember your name and your 2&#8209;digit code for next time!</b>${hasCode?`<div style="margin-top:6px">Name: <b style="font-size:20px">${esc(s.name)}</b> &nbsp; Code: <b style="font-size:20px">${esc(s.code)}</b></div>`:''}<div style="margin-top:4px;font-size:15px">You need both to load your game again.</div></div>
@@ -4916,7 +4922,7 @@ const G = {
   saveLocal(){ if(this.state&&this.state.test) return; fairSeal(this.state); try{ localStorage.setItem(this.key(this.state.name), JSON.stringify(this.state)); }catch(e){ console.warn('save failed',e); } },
   exists(name){ try{ return !!localStorage.getItem(this.key(name)); }catch(e){ return false; } },
   load(name){ try{ const t=localStorage.getItem(this.key(name)); if(!t) return false; this.state=JSON.parse(t); fairCheckLoaded(this.state); this.migrate(); return true; }catch(e){ return false; } },
-  migrate(){ const s=this.state; s.seen=s.seen||{}; if(s.mcapFrom==null) s.mcapFrom=s.month||0; s.stats=Object.assign({earned:0,tax:0,divs:0,interest:0,autoInv:0,mathsRight:0,mathsTotal:0,streak:0,bestStreak:0,realised:0,spent:0},s.stats||{}); ASSETS.forEach(a=>{ if(s.prices[a.id]==null){ s.prices[a.id]=a.start; s.hist[a.id]=[a.start]; } }); if(!s.maths) s.maths=MATHS.gen(this); if(s.avatar.hair==='shag') s.avatar.hair='boywavy'; if((s.stuff||[]).includes('toys_16')){ const F=CAR_LIST.find(c=>c.body==='f458'); s.stuff=s.stuff.filter(x=>x!=='toys_16'); if(s.display.held==='toys_16') s.display.held=null; if(s.display.toy==='toys_16') s.display.toy=null; if(F&&!s.cars.some(c=>c.id===F.id)) s.cars.push({uid:uid(),id:F.id,color:F.color,mods:{},rust:false,value:Math.round(F.price*0.25)}); }   /* the Pink convertible moved from weekend vehicles to Cars as the Ferrari 458 (value starts at the usual 25% floor so net worth doesn't jump) */ Object.entries(s.toyMods||{}).forEach(([id,t])=>{ if(!t||!STUFF[id]||STUFF[id].name!=='Motorbike (sports)') return; t.mods=t.mods||{}; t.owned=t.owned||{}; const sp=t.mods.spoiler, had=(t.owned.spoiler||[]).some(v=>v!=='none'); if((sp&&sp!=='none')||had){ if(!t.mods.kit||t.mods.kit==='none') t.mods.kit='aero'; const ok=t.owned.kit=t.owned.kit||[]; ['none','aero'].forEach(v=>{ if(!ok.includes(v)) ok.push(v); }); } delete t.mods.spoiler; delete t.owned.spoiler; });   /* bikes lost the spoiler: anyone who bought one gets the Winglets + Belly Pan kit instead */ s.cars=s.cars.filter(c=>CAR[c.id]); s.cars.forEach(c=>{ if(CAR[c.id].body==='zento'&&c.color==='#1d3f8f') c.color=CAR[c.id].color; });   /* Zentorno changed from blue to grey */ s.houses=s.houses.filter(h=>HOUSE[h.id]); s.houses.forEach(h=>{ if(jettyFree(HOUSE[h.id])){ h.renos=h.renos||{}; h.renos.jetty=true; } });   /* $22M+ water homes come with a jetty */ if(s.display.car&&!s.cars.some(c=>c.uid===s.display.car)) s.display.car=null; if(s.display.home&&!s.houses.some(h=>h.uid===s.display.home)) s.display.home=null; },
+  migrate(){ const s=this.state; s.seen=s.seen||{}; if(!s.fpFix1){ s.fpFix1=1; if(s.fp) delete s.fp.edited; }   /* until Dec 2026 every game loaded from online saves was wrongly marked 'changed outside the game': clear that mark once */ if(s.mcapFrom==null) s.mcapFrom=s.month||0; s.stats=Object.assign({earned:0,tax:0,divs:0,interest:0,autoInv:0,mathsRight:0,mathsTotal:0,streak:0,bestStreak:0,realised:0,spent:0},s.stats||{}); ASSETS.forEach(a=>{ if(s.prices[a.id]==null){ s.prices[a.id]=a.start; s.hist[a.id]=[a.start]; } }); if(!s.maths) s.maths=MATHS.gen(this); if(s.avatar.hair==='shag') s.avatar.hair='boywavy'; if((s.stuff||[]).includes('toys_16')){ const F=CAR_LIST.find(c=>c.body==='f458'); s.stuff=s.stuff.filter(x=>x!=='toys_16'); if(s.display.held==='toys_16') s.display.held=null; if(s.display.toy==='toys_16') s.display.toy=null; if(F&&!s.cars.some(c=>c.id===F.id)) s.cars.push({uid:uid(),id:F.id,color:F.color,mods:{},rust:false,value:Math.round(F.price*0.25)}); }   /* the Pink convertible moved from weekend vehicles to Cars as the Ferrari 458 (value starts at the usual 25% floor so net worth doesn't jump) */ Object.entries(s.toyMods||{}).forEach(([id,t])=>{ if(!t||!STUFF[id]||STUFF[id].name!=='Motorbike (sports)') return; t.mods=t.mods||{}; t.owned=t.owned||{}; const sp=t.mods.spoiler, had=(t.owned.spoiler||[]).some(v=>v!=='none'); if((sp&&sp!=='none')||had){ if(!t.mods.kit||t.mods.kit==='none') t.mods.kit='aero'; const ok=t.owned.kit=t.owned.kit||[]; ['none','aero'].forEach(v=>{ if(!ok.includes(v)) ok.push(v); }); } delete t.mods.spoiler; delete t.owned.spoiler; });   /* bikes lost the spoiler: anyone who bought one gets the Winglets + Belly Pan kit instead */ s.cars=s.cars.filter(c=>CAR[c.id]); s.cars.forEach(c=>{ if(CAR[c.id].body==='zento'&&c.color==='#1d3f8f') c.color=CAR[c.id].color; });   /* Zentorno changed from blue to grey */ s.houses=s.houses.filter(h=>HOUSE[h.id]); s.houses.forEach(h=>{ if(jettyFree(HOUSE[h.id])){ h.renos=h.renos||{}; h.renos.jetty=true; } });   /* $22M+ water homes come with a jetty */ if(s.display.car&&!s.cars.some(c=>c.uid===s.display.car)) s.display.car=null; if(s.display.home&&!s.houses.some(h=>h.uid===s.display.home)) s.display.home=null; },
   exportSave(){ fairSeal(this.state); const blob=new Blob([JSON.stringify(this.state)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`${this.state.name.replace(/[^a-z0-9]/gi,'_')}_MoneyMoves_save.json`; document.body.appendChild(a); a.click(); a.remove(); },
 };
 
@@ -5168,7 +5174,7 @@ function initStart(){
 }
 function showScreen(id){ ['startScreen','createScreen','gameScreen','scoresScreen'].forEach(s=>$(s).classList.toggle('hidden',s!==id)); window.scrollTo(0,0); }
 function showLoad(){ $('startMenu').classList.add('hidden'); $('loadMenu').classList.remove('hidden'); $('loadName').focus(); }
-function backStart(){ const t=isTeacherLink()&&!STUDENT_VIEW; $('startMenu').classList.toggle('hidden',t); $('teacherHome').classList.toggle('hidden',!t); $('loadMenu').classList.add('hidden'); $('teacherMenu').classList.add('hidden'); }
+function backStart(){ const t=isTeacherLink()&&!STUDENT_VIEW; $('startMenu').classList.toggle('hidden',t); $('teacherHome').classList.toggle('hidden',!t); $('backTeacherRow').classList.toggle('hidden',!(isTeacherLink()&&STUDENT_VIEW)); $('loadMenu').classList.add('hidden'); $('teacherMenu').classList.add('hidden'); }
 let TMODE='game';
 // The teacher's start screen (Instructions, Teacher login, See class results) only shows on the teacher's link:
 // cnind.github.io/money-moves/#teacher  (bookmark it). Students see the normal Start / Load screen.
@@ -5223,9 +5229,14 @@ function teacherOK(code){ if(lockLeft('teacher')) return null; if(makeTeacherHas
 const FAIR_SALT='mm-fair-v1';
 const SEAL_FROM=Date.parse('2026-12-12T00:00:00+08:00');   // saves made after this must carry a seal (older ones are sealed the first time they load)
 const FAIR_WHY={edited:'Save was changed outside the game', console:'Money or maths changed without playing (browser console)', maths:'More Money Maths answers than the game allows', noinvest:'Never invested anything (the game makes you invest every month)', jump:'Money jumped up more than the game allows'};
-function fairSealOf(st){ const S=st.stats||{}, j=st.job||{}, H={}; for(const [k,h] of Object.entries(st.holdings||{})) H[k]=h?h.u:null;
+// The online save server (Postgres jsonb) re-orders object keys: shorter keys first, then A-Z. Seals are made with keys in
+// that same order so a save looks identical after a trip to the server. (Older seals used the game's own key order,
+// so fairSealOk also accepts that.)
+function fairKeyOrder(o,raw){ if(!o||typeof o!=='object'||Array.isArray(o)) return o; const ks=Object.keys(o); if(!raw) ks.sort((a,b)=>a.length-b.length||(a<b?-1:a>b?1:0)); const r={}; ks.forEach(k=>r[k]=o[k]); return r; }
+function fairSealOf(st,raw){ const S=st.stats||{}, j=st.job||{}, H={}; for(const [k,h] of Object.entries(fairKeyOrder(st.holdings||{},raw))) H[k]=h?h.u:null;
   const ids=a=>(Array.isArray(a)?a:[]).map(x=>x&&typeof x==='object'?x.id:x).join(',');
-  return sha256hex(FAIR_SALT+JSON.stringify([st.name,st.created,st.code||null,!!st.teacher,st.month,st.cash,st.level,j.career,j.level,S.mathsRight,S.mathsTotal,S.mathsEarned||0,S.bestStreak,st.mcapFrom==null?null:st.mcapFrom,H,ids(st.houses),ids(st.cars),ids(st.biz),st.fp||null])); }
+  return sha256hex(FAIR_SALT+JSON.stringify([st.name,st.created,st.code||null,!!st.teacher,st.month,st.cash,st.level,j.career,j.level,S.mathsRight,S.mathsTotal,S.mathsEarned||0,S.bestStreak,st.mcapFrom==null?null:st.mcapFrom,H,ids(st.houses),ids(st.cars),ids(st.biz),fairKeyOrder(st.fp,raw)||null])); }
+function fairSealOk(st){ return st._seal===fairSealOf(st) || st._seal===fairSealOf(st,true); }
 function fairSeal(st){ try{ if(st) st._seal=fairSealOf(st); }catch(e){} }
 function fairFlag(st,why){ if(!st||st.teacher) return; st.fp=st.fp||{}; if(st.fp[why]) return; st.fp[why]=Date.now(); FAIR.tell=true; }
 function fairMathsMax(st){ const m=(st.month||0)+1, f=Math.min(m,Math.max(0,st.mcapFrom==null?m:st.mcapFrom)); return 7*f+3*(m-f); }   /* 2 a month now (+1 spare); older games had up to 6 a month before the cap */
@@ -5233,7 +5244,7 @@ function fairRules(st){ const S=st.stats||{}; if((S.mathsRight||0)>fairMathsMax(
   if((st.month||0)>=2 && !Object.keys(st.holdings||{}).length && st.lastSellM==null && !S.realised) fairFlag(st,'noinvest'); }
 // check a save straight after it is read from this computer, a save file or the internet (before the game touches it)
 function fairCheckLoaded(st,fromFile){ try{ if(!st||typeof st!=='object'||st.teacher) return;
-    if(st._seal){ if(st._seal!==fairSealOf(st)) fairFlag(st,'edited'); }
+    if(st._seal){ if(!fairSealOk(st)) fairFlag(st,'edited'); }
     else if((st.savedAt||0)>=SEAL_FROM || (fromFile && Date.now()>SEAL_FROM+14*864e5)) fairFlag(st,'edited');
     fairRules(st); }catch(e){} }
 const FAIR={obj:null,v:null,act:0,tell:false};
