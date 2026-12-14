@@ -5509,7 +5509,7 @@ function testLogin(){
   for(const C of CAR_LIST) if(C.price>=TEST_CAR_MIN) s.cars.push({uid:uid(),id:C.id,color:C.color,mods:{},rust:!!(C.extra&&C.extra.rust),value:C.price});
   s.display.car=(s.cars.find(c=>CAR[c.id].name==='Lamborghini Aventador SVJ')||s.cars[s.cars.length-1]).uid;
   const M=HOUSE_LIST.find(h=>h.name==='Riverfront mansion'); const mh={uid:uid(),id:M.id,renos:{jetty:true},color:M.color,value:M.price,loan:0,repay:0,startLoan:0,interestPaid:0}; s.houses.push(mh); s.display.home=mh.uid;
-  for(const it of STUFF_CATS.toys.items) if(!s.stuff.includes(it.id)) s.stuff.push(it.id);
+  for(const it of STUFF_CATS.toys.items) if(!s.stuff.includes(it.id)&&it.name!=='Death Star') s.stuff.push(it.id);   /* the Death Star is left out so its big reveal can be tried by buying it */
   s.cash=TEST_CASH; s.nwHist=[Math.round(G.netWorth())]; s.level=G.calcLevel(); G.markMilestonesSeen();
   G.log(`🧪 Test garage – unlimited money, ${s.cars.length} cars ($350k and up), all ${STUFF_CATS.toys.items.length} weekend vehicles and a Riverfront mansion with a jetty. Nothing here is saved.`,'good');
   CLOUD.start(G.state); enterGame(false); setTimeout(()=>toast('🧪 <b>Test garage</b> – unlimited money. Nothing here is saved.',6000),600); }
