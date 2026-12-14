@@ -276,7 +276,7 @@ function fairWhy(x){ const fp=(x.fp&&typeof x.fp==='object')?x.fp:{}, w=Object.k
   return w.map(k=>FAIR_WHY[k]); }
 function prep(x){
   const c=CAREERS[x.career]||null, mt=+x.mathsTotal||0, mr=+x.mathsRight||0, why=fairWhy(x);
-  return {...x, why, flagN:why.length, key:x.key||String(x.name||'').trim().toLowerCase(), hidden:!!x.hidden, careerTxt:c?c[0]+' '+c[1]:(x.career||''), mathsPct:mt?mr/mt:null, levelN:+x.level||1, nameKey:String(x.name||'').toLowerCase()};
+  return {...x, why, flagN:why.length, key:x.key||String(x.name||'').trim().toLowerCase(), hidden:!!x.hidden, careerTxt:c?c[0]+' '+c[1]:(x.career||''), mathsPct:mt?mr/mt:null, packsN:+x.packs||0, bestPrice:x.bestItem?(+x.bestPrice||0):-1, levelN:+x.level||1, nameKey:String(x.name||'').toLowerCase()};
 }
 
 async function unlock(){
@@ -308,6 +308,8 @@ const COLS=[
   {k:'invested',l:'Invested',cls:'num',f:x=>money(x.invested)},
   {k:'mathsPct',l:'Money Maths',f:x=>x.mathsTotal?`${x.mathsRight||0} / ${x.mathsTotal} <span class="bar"><i style="width:${Math.round(x.mathsPct*100)}%"></i></span> ${Math.round(x.mathsPct*100)}%`:'<span class="mut">none yet</span>'},
   {k:'bestStreak',l:'Best maths streak',cls:'num',f:x=>x.bestStreak?'🔥 '+x.bestStreak:'–'},
+  {k:'packsN',l:'Packs opened',cls:'num',f:x=>x.packsN?'🎁 '+x.packsN:'–'},
+  {k:'bestPrice',l:'Best item won',f:x=>x.bestItem?`<b>${esc(x.bestItem)}</b><br><span class="mut">${money(x.bestPrice)}</span>`:'<span class="mut">–</span>'},
   {k:'careerTxt',l:'Career',f:x=>esc(x.careerTxt)},
   {k:'lastPlayed',l:'Last played',f:x=>when(x.lastPlayed)},
 ];
@@ -595,9 +597,9 @@ function fxTick(c,t){
 
 function downloadCSV(){
   const list=shown(); const q=v=>{ let s=String(v==null?'':v); if(/^[=+\-@]/.test(s)) s="'"+s; return '"'+s.replace(/"/g,'""')+'"'; };
-  const head=['Rank','Student','Net worth','Level','Level name','Months played','Invested','Cash','Maths right','Maths answered','Maths %','Best maths streak','Career','Last played','Fair play check'];
+  const head=['Rank','Student','Net worth','Level','Level name','Months played','Invested','Cash','Maths right','Maths answered','Maths %','Best maths streak','Packs opened','Best item won','Best item worth','Career','Last played','Fair play check'];
   const lines=[head.map(q).join(',')].concat(list.map((x,i)=>[i+1,x.name,Math.round(x.netWorth||0),x.levelN,LEVEL_NAMES[x.levelN-1]||'',x.months,x.invested==null?'':Math.round(x.invested),x.cash==null?'':Math.round(x.cash),
-    x.mathsRight||0,x.mathsTotal||0,x.mathsPct==null?'':Math.round(x.mathsPct*100),x.bestStreak||0,x.careerTxt.replace(/^\S+\s/,''),x.lastPlayed?new Date(x.lastPlayed).toLocaleString('en-AU'):'',x.why.join('; ')].map(q).join(',')));
+    x.mathsRight||0,x.mathsTotal||0,x.mathsPct==null?'':Math.round(x.mathsPct*100),x.bestStreak||0,x.packsN||0,x.bestItem||'',x.bestItem?Math.round(x.bestPrice||0):'',x.careerTxt.replace(/^\S+\s/,''),x.lastPlayed?new Date(x.lastPlayed).toLocaleString('en-AU'):'',x.why.join('; ')].map(q).join(',')));
   const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'}); const a=document.createElement('a');
   a.href=URL.createObjectURL(blob); a.download='money-moves-results-'+new Date().toISOString().slice(0,10)+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
