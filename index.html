@@ -6634,22 +6634,23 @@ function xmasOn(s){ return xmasReal()||xmasGameDec(s); }
 function xmasWearing(s){ s=s||G.state; const of=(s&&s.avatar&&s.avatar.outfit)||{}; return Object.values(of).some(id=>id&&CLOTH[id]&&CLOTH[id].cat==='xmas'); }
 const XSALE_PCT=0.25, XSALE_CAP=25000;   /* capped so the sale never looks like a cheat to the fair-play check */
 /* ---- advent calendar: one door per school day (Mon–Fri) from 1 to 24 December; missed school-day doors can still be opened ---- */
+const ADV_FROM=14, ADV_TO=17;   /* Chris: advent gifts only from 14 to 17 December (Perth) */
 function adventKey(d){ return xmasDate().y+'-'+d; }
 function adventSchool(d){ const t=xmasDate(), wd=new Date(Date.UTC(t.y,11,d)).getUTCDay(); return wd>0&&wd<6; }
-function adventOpenable(d){ const t=xmasDate(), s=G.state; return t.m===11&&d<=Math.min(24,t.d)&&adventSchool(d)&&!((s.advent||[]).includes(adventKey(d))); }
-function adventReady(){ if(!xmasReal()) return 0; let n=0; for(let d=1;d<=24;d++) if(adventOpenable(d)) n++; return n; }
+function adventOpenable(d){ const t=xmasDate(), s=G.state; return t.m===11&&t.d>=ADV_FROM&&t.d<=ADV_TO&&d>=ADV_FROM&&d<=t.d&&adventSchool(d)&&!((s.advent||[]).includes(adventKey(d))); }
+function adventReady(){ if(!xmasReal()) return 0; let n=0; for(let d=ADV_FROM;d<=ADV_TO;d++) if(adventOpenable(d)) n++; return n; }
 const XMAS_TIPS=['Spend less than you earn – even at Christmas!','Set a gift budget before you go shopping.','Compare prices – the same gift can cost very different amounts in different shops.','Boxing Day sales are great, but only buy what you really need.','Investing a little every month adds up over time thanks to compound interest.','Homemade gifts can mean the most and cost the least.'];
-function adventGift(d){ const s=G.state, pay=Math.max(1,G.salary()/12), k=d===24?4:d%4; let msg='';
+function adventGift(d){ const s=G.state, pay=Math.max(1,G.salary()/12), k=d===ADV_TO?4:d%4; let msg='';
   if(k===2){ const mine=CLOTHES.filter(c=>c.cat==='xmas'&&c.g===s.avatar.gender&&c.price<=60&&!s.clothes.includes(c.id)); if(mine.length){ const it=mine[d%mine.length]; s.clothes.push(it.id); G.equip(it.id); msg=`🎁 A free <b>${esc(it.name)}</b>! You are wearing it now (it counts for the Christmas jumper day bonus).`; return msg; } }
   if(k===1){ G.happy(6); return `😊 Christmas cheer! Your happiness goes up.`; }
   const amt=Math.round(Math.min(k===4?20000:5000, Math.max(k===4?500:100, pay*(k===4?0.25:k===3?0.05:0.1)))/10)*10;
   s.cash+=amt; G.log(`🎄 Advent calendar gift: ${money(amt)}`,'earn'); if(k===4) G.happy(10);
-  return `💰 <b>${money(amt)}</b> cash${k===4?' – the big Christmas Eve present!':''}${k===3?`<br><span class="mut">💡 Money tip: ${XMAS_TIPS[d%XMAS_TIPS.length]}</span>`:''}`; }
+  return `💰 <b>${money(amt)}</b> cash${k===4?' – the big last-day present!':''}${k===3?`<br><span class="mut">💡 Money tip: ${XMAS_TIPS[d%XMAS_TIPS.length]}</span>`:''}`; }
 function adventOpen(d){ if(!adventOpenable(d)) return; const s=G.state; s.advent=s.advent||[]; s.advent.push(adventKey(d)); const msg=adventGift(d); G.save(); try{ sound('fanfare'); }catch(e){} UI.sparkleOnce=true; adventModal(`<div class="advGift">${msg}</div>`); render(); }
 function adventModal(extra=''){ const t=xmasDate(), s=G.state; const cols=['#c8102e','#1f7a3a','#b8860b','#1d4f9a'];
-  const doors=Array.from({length:24},(_,i)=>{ const d=i+1, done=(s.advent||[]).includes(adventKey(d)), can=adventOpenable(d), school=adventSchool(d), future=t.m!==11||d>t.d;
+  const doors=Array.from({length:ADV_TO-ADV_FROM+1},(_,i)=>{ const d=ADV_FROM+i, done=(s.advent||[]).includes(adventKey(d)), can=adventOpenable(d), school=adventSchool(d), future=t.m!==11||d>t.d;
     return `<button class="advDoor ${done?'open':''} ${can?'ready':''}" style="background:${cols[(d*7)%4]}" ${can?`onclick="adventOpen(${d})"`:'disabled'}><b>${d}</b><small>${done?'🎁 opened':can?'Open me!':!school?'weekend':future?'🔒':'—'}</small></button>`; }).join('');
-  modal(`<h2 style="margin-top:0">🎄 Advent calendar</h2>${extra}<div class="mut" style="font-size:14px">Open a door each school day until Christmas for a small gift: cash, Christmas clothes or extra happiness. Missed a day? You can still open that door.</div><div class="advGrid">${doors}</div><div class="btns" style="justify-content:center"><button class="btn gold" onclick="closeModal()">Done</button></div>`); }
+  modal(`<h2 style="margin-top:0">🎄 Advent calendar</h2>${extra}<div class="mut" style="font-size:14px">Open a door each day from 14 to 17 December for a small gift: cash, Christmas clothes or extra happiness. Missed a day? You can still open that door until the 17th.</div><div class="advGrid">${doors}</div><div class="btns" style="justify-content:center"><button class="btn gold" onclick="closeModal()">Done</button></div>`); }
 /* ---- Christmas music (Jingle Bells, played with WebAudio) + sleigh bells on purchases ---- */
 const XMUS={on:false, timer:null};
 function xmasBells(t0,v=.05){ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const t=t0??AC.currentTime; for(let i=0;i<7;i++){ const o=AC.createOscillator(), g=AC.createGain(); o.type='triangle'; o.frequency.setValueAtTime(2600+Math.random()*1600,t+i*.045); g.gain.setValueAtTime(0,t+i*.045); g.gain.linearRampToValueAtTime(v,t+i*.045+.005); g.gain.exponentialRampToValueAtTime(.0005,t+i*.045+.18); o.connect(g); g.connect(AC.destination); o.start(t+i*.045); o.stop(t+i*.045+.2); } }
@@ -6953,7 +6954,7 @@ const XMAS_ITEMS=[
   ['sleigh','🛷',"Santa's sleigh","Pulled by 3 reindeer (Rudolph's nose glows!). Find it in Special Vehicles and customise it."],
   ['clothes','🎅','Christmas clothes','Santa hats, elf hats, antlers, Christmas jumpers, a Santa suit, elf boots and more.'],
   ['jumper','👕','Christmas jumper day bonus','Wear anything from the Christmas clothes in December and get a bonus each month.'],
-  ['advent','🗓️','Advent calendar','Open a door each school day until Christmas for a small gift.'],
+  ['advent','🗓️','Advent calendar','Open a door each day from 14 to 17 December for a small gift.'],
   ['music','🎵','Christmas music','Turn on Jingle Bells while you play. Listen for sleigh bells when you buy things!'],
   ['sale','🎁','Boxing Day Sale','Every December in the game: get 25% back on clothes, cars, cool stuff and special vehicles.'],
   ['maths','🧮','Christmas maths','Money Maths questions get a Christmas theme in December.'],
