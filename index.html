@@ -366,6 +366,8 @@ main>*{animation:fadeUp .35s ease-out both}
 .mpOdds{width:100%;border-collapse:collapse;font-size:12px}.mpOdds th{position:sticky;top:-8px;background:#0b0824;color:#ffd23f;text-align:left;padding:3px 4px}.mpOdds td{padding:3px 4px;border-top:1px solid rgba(255,255,255,.08)}.mpOdds td:nth-child(2),.mpOdds td:nth-child(3){white-space:nowrap;text-align:right}.mpOdds small{display:block;color:#9e97d6;font-size:10px}
 .mpModal{text-align:left;font-size:14px}.mpModal .mpOdds{font-size:13px}
 .mpVehH{margin:14px 0 8px}
+.mpCard.mp_myth,.mpTipC.mp_myth{background:linear-gradient(170deg,#4a0f5c,#12062a 60%,#3a0a14);border:2px solid transparent;background-clip:padding-box;box-shadow:0 0 0 2px #ff5ad1,0 0 22px rgba(255,120,240,.55),0 0 40px rgba(41,182,255,.3)}
+@keyframes mpMyth{to{filter:hue-rotate(360deg)}}.mp_myth .mpArt{filter:drop-shadow(0 0 16px rgba(255,90,90,.6)) drop-shadow(0 0 26px rgba(41,182,255,.5))}
 .dsBeams.mpRain{background:repeating-conic-gradient(rgba(255,90,90,.75) 0 6deg,transparent 6deg 12deg,rgba(255,210,63,.75) 12deg 18deg,transparent 18deg 24deg,rgba(43,217,124,.75) 24deg 30deg,transparent 30deg 36deg,rgba(41,182,255,.75) 36deg 42deg,transparent 42deg 48deg,rgba(180,90,255,.8) 48deg 54deg,transparent 54deg 60deg)}
 .mpMeter{display:flex;gap:6px;z-index:3}.mpMeter i{width:22px;height:8px;border-radius:4px;background:rgba(255,255,255,.12);transition:.3s}.mpMeter i.on{background:var(--c);box-shadow:0 0 10px var(--c)}
 .mpMeter i:last-child.on{background:linear-gradient(90deg,#ff5a5a,#ffd23f,#2bd97c,#29b6ff,#b45aff)}
@@ -377,7 +379,7 @@ main>*{animation:fadeUp .35s ease-out both}
 #mpPanel{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px}
 .mpPanelIn{position:relative;width:min(460px,96vw);max-height:88vh;overflow:auto;background:linear-gradient(180deg,#1d1650,#0d0a2a);border:2px solid #29b6ff;border-radius:16px;padding:14px 16px;font-size:13px;box-shadow:0 16px 50px rgba(0,0,0,.8)}
 .mpX{position:sticky;top:0;float:right;margin:-4px -6px 0 8px;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:#e8384f;color:#fff;font-size:18px;font-weight:900;cursor:pointer;z-index:2}
-.mpTipRow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.mpTipRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
 .mpTipC{border-radius:14px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;gap:3px;align-items:center;border:1px solid var(--line)}
 .mpTipC.mp_std{background:linear-gradient(170deg,#3a4660,#1a2132)}.mpTipC.mp_prem{background:linear-gradient(170deg,#5a1a55,#220a2a)}.mpTipC.mp_spec{background:linear-gradient(170deg,#3b1c8c,#0b0624);border-color:#ffd23f}
 .mpTipArt{width:70px;height:105px;animation:mpBob 2.6s ease-in-out infinite}
@@ -6403,7 +6405,7 @@ function shopSub(k){ if(k!=='garage'&&garPending()){ garLeave(()=>shopSub(k)); r
 function packTip(shop,login){ const s=G.state; s.seen=s.seen||{}; if(s.seen.noPackTip||s.seen.packNews||(s.packs&&s.packs.n)) return false; s.seen.packNews=1; G.save();   /* shows once in total per player */
   modal(`<div class="mpTip"><div style="text-align:center"><div style="font-size:50px;line-height:1">🎁</div><h2 style="padding-right:0!important;margin:4px 0">All new packs to open!</h2>
    <div class="mut">Pay once and win a random ${shop==='cars'?'car':'special vehicle'}. It could be worth less than you paid, or much, much more! Any duplicate is sold for half its price.</div></div>
-   <div class="mpTipRow">${Object.keys(MP_KINDS).map(kind=>{ const K=MP_KINDS[kind]; return `<div class="mpTipC mp_${kind}"><div class="mpTipArt">${mpPackSVG(kind,'tip'+kind)}</div><b>${K.icon} ${K.name}</b><div class="goldT" style="font-weight:800">${money(MP_PRICE[shop][kind])}</div><div class="mut" style="font-size:12px">${esc(K.blurb)}</div>
+   <div class="mpTipRow">${Object.keys(MP_KINDS).filter(k=>MP_PRICE[shop][k]).map(kind=>{ const K=MP_KINDS[kind]; return `<div class="mpTipC mp_${kind}"><div class="mpTipArt">${mpPackSVG(kind,'tip'+kind)}</div><b>${K.icon} ${K.name}</b><div class="goldT" style="font-weight:800">${money(mpPrice(shop,kind))}</div><div class="mut" style="font-size:12px">${esc(K.blurb)}</div>
      ${mpIBtn(shop,kind)}</div>`; }).join('')}</div>
    <div class="mut" style="font-size:13px;text-align:center;margin-top:8px">Click the little <b>ⓘ</b> to see every vehicle you can get and its chance.</div>
    <div class="btns" style="justify-content:center;margin-top:12px;flex-wrap:wrap"><button id="pkGoBtn" class="btn green big" onclick="${login?`goDo('shop','${shop}');`:'closeModal();'}setTimeout(()=>{const e=document.querySelector('.mpSec');if(e)e.scrollIntoView({block:'start',behavior:'smooth'});},${login?250:60})">🎁 Go</button><button id="pkCloseBtn" class="btn gold big" onclick="closeModal()">👍 Got it!</button></div>
@@ -6413,7 +6415,7 @@ function packNewsSoon(tries=0){ const s=G.state; if(!s||(s.seen&&(s.seen.packNew
   const busy=!$('overlay').classList.contains('hidden')||UI.playing||UI.q.length||TS||(typeof siOn==='function'&&siOn())||$('gameScreen').classList.contains('hidden');
   if(busy){ setTimeout(()=>packNewsSoon(tries+1),3000); return; } packTip('cars',1); }
 // A game left open while the website is updated: check every 3 minutes and offer to reload, so everyone gets new things straight away.
-const BUILD='2026-12-14-packs5';
+const BUILD='2026-12-14-packs6';
 setInterval(async()=>{ try{ if(!/^https?:/.test(location.protocol)||BUILD_TOLD) return; const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():''); const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&G.state&&!$('gameScreen').classList.contains('hidden')){ BUILD_TOLD=true; const show=()=>{ if(!$('overlay').classList.contains('hidden')||UI.playing){ setTimeout(show,3000); return; }
     modal(`<div style="text-align:center"><div style="font-size:52px">✨</div><h2 style="padding-right:0!important">Money Moves just got an update!</h2><div class="mut">New things have been added. Reload to get them. Your game is saved first.</div><div class="btns" style="justify-content:center;margin-top:12px"><button id="updGo" class="btn green big" onclick="updReload()">🔄 Reload now</button><button class="btn ghost big" onclick="closeModal()">Later</button></div></div>`); }; show(); } }catch(e){} },180000);
@@ -7103,8 +7105,12 @@ function packReveal(a,t,inner,st,W,H,avH,L){ const s=G.state, P=PACKS[t], I=pack
 const MP_KINDS={
  std:{name:'Standard',icon:'📦',tierOk:t=>t<=2,blurb:'Cheaper vehicles only',pk:{name:'STANDARD PACK',ed:'MYSTERY',bg:'#26324a',trim:['#ffffff','#c9d3e0','#6b7a90','#eef3fa']}},
  prem:{name:'Premium',icon:'💎',tierOk:t=>t<=5,blurb:'Every vehicle up to gold (gold not included)',pk:{name:'PREMIUM PACK',ed:'MYSTERY',bg:'#3d0f3a',trim:['#ffe0f4','#ff5ad1','#8a1468','#ffc2ec']}},
- spec:{name:'Special',icon:'🌈',tierOk:t=>t>=4,blurb:'Pink, gold and above – a tiny chance of the very best',pk:{name:'SPECIAL PACK',ed:'MYSTERY',bg:'#1a0838',trim:['#fff3b0','#ffd23f','#b37400','#ffe58a']}}};
-const MP_PRICE={cars:{std:10000,prem:150000,spec:1000000}, toys:{std:10000,prem:150000,spec:2000000}};
+ spec:{name:'Special',icon:'🌈',tierOk:t=>t>=4,blurb:'Pink, gold and above – a tiny chance of the very best',pk:{name:'SPECIAL PACK',ed:'MYSTERY',bg:'#1a0838',trim:['#fff3b0','#ffd23f','#b37400','#ffe58a']}},
+ myth:{name:'Mythic',icon:'🔥',tierOk:t=>t>=5,blurb:'X-wing and above only – $1M up to the Death Star',pk:{name:'MYTHIC PACK',ed:'MYSTERY',bg:'#2a0a3a',trim:['#ff5a5a','#ffd23f','#2bd97c','#29b6ff']}}};
+const MP_PRICE={cars:{std:10000,prem:150000,spec:1000000}, toys:{std:10000,prem:150000,spec:2000000,myth:8000000}};   /* Mythic pack only in Special Vehicles */
+/* Special pack (Special Vehicles): odds are worked out for a $2M pack as before, then the PRICE is set as if the 4 dearest
+   vehicles ($20M+: Annihilator, Gulfstream, Fighter Jet, Death Star) weren't in it. Those 4 keep the same chances, as a free bonus (Chris's ask). */
+const MP_EVX={toys:{spec:20000000}};
 const MP_RAR=[[0,'Common','#9aa1ab'],[3,'Rare','#c9d3e0'],[4,'Epic','#ff5ad1'],[5,'Legendary','#ffd23f'],[6,'Icon','#bfe9ff'],[7,'Mythic','linear-gradient(90deg,#ff5a5a,#ffd23f,#2bd97c,#29b6ff,#b45aff)']];   /* by card background tier, same names as the pack openings */
 function mpRar(t){ let r=MP_RAR[0]; MP_RAR.forEach(x=>{ if(t>=x[0]) r=x; }); return r; }
 function mpPool(shop){ return shop==='cars'? CAR_LIST.filter(c=>!isSpecialCar(c)).map(c=>({k:'car',id:c.id,name:c.name,price:c.price,body:c.body}))
@@ -7113,10 +7119,13 @@ function mpPool(shop){ return shop==='cars'? CAR_LIST.filter(c=>!isSpecialCar(c)
 const _MPO={};
 function mpOdds(shop,kind){ const key=shop+kind; if(_MPO[key]) return _MPO[key];
   const P=MP_PRICE[shop][kind], list=mpPool(shop).filter(x=>MP_KINDS[kind].tierOk(bgTier(x.price,'veh'))).sort((a,b)=>a.price-b.price), off=P*0.1;
+  const X=(MP_EVX[shop]||{})[kind]||Infinity;
   const ev=a=>{ let w=0,v=0; list.forEach(x=>{ const q=Math.pow(x.price+off,-a); w+=q; v+=q*x.price; }); return v/w; };
   let lo=0,hi=6; for(let i=0;i<80;i++){ const m=(lo+hi)/2; if(ev(m)>P) lo=m; else hi=m; }
   let w=0; list.forEach(x=>{ x.w=Math.pow(x.price+off,-lo); w+=x.w; }); list.forEach(x=>{ x.p=x.w/w; x.t=bgTier(x.price,'veh'); });
-  return _MPO[key]={list,a:lo,ev:list.reduce((t,x)=>t+x.p*x.price,0),price:P}; }
+  const price=X<Infinity? Math.round(list.filter(x=>x.price<X).reduce((t,x)=>t+x.p*x.price,0)/50000)*50000 : P;   /* bonus vehicles left out of the price */
+  return _MPO[key]={list,a:lo,ev:list.reduce((t,x)=>t+x.p*x.price,0),price,bonus:X<Infinity?X:0}; }
+function mpPrice(shop,kind){ return mpOdds(shop,kind).price; }
 function mpChance(p){ return p>=0.1?(p*100).toFixed(0)+'%':p>=0.01?(p*100).toFixed(1)+'%':p>=0.0001?(p*100).toFixed(2)+'%':(p*100).toFixed(3)+'%'; }
 function mpOneIn(p){ const n=1/p; return n<1.5?'':'1 in '+(n<10?n.toFixed(1):Math.round(n).toLocaleString('en-AU')); }
 function mpWhat(x){ if(x.k==='car') return x.body==='heli'?'Helicopters':x.body==='jet'?'Jets':x.body==='tank'?'Tanks':x.price>=1e6?'Hypercars & dream cars':x.price>=300000?'Supercars & movie cars':x.price>=100000?'Sports cars, 4WDs & muscle cars':x.price>=25000?'Hot hatches & sports cars':'Cheap first cars';
@@ -7130,7 +7139,7 @@ function mpTypesHTML(shop,kind,tap){ const O=mpOdds(shop,kind), L=O.list, K=MP_K
    <div class="mpLine">${esc(K.blurb)}. <b>${L.length}</b> vehicles from ${money(L[0].price)} to ${money(L[L.length-1].price)}.</div>
    <div class="mpSub">Vehicle types you can get</div><div class="mpWhat">${what.map(g=>`<span>${g.w} <small>×${g.n}</small></span>`).join('')}</div>
    <div class="mpSub">Rarity</div>${rar.map(g=>`<div class="mpRar"><i style="background:${g.r[2]}"></i><b>${g.r[1]}</b><span>${money(g.lo)}${g.hi>g.lo?' – '+money(g.hi):''}</span><b class="mpPct">${mpChance(g.p)}</b></div>`).join('')}
-   <div class="mpFair">⚖️ Fair odds: on average a pack gives you a vehicle worth about ${money(O.ev)}, the same as its price. Most packs give you something cheaper; a few give you something much better.</div>
+   <div class="mpFair">${O.bonus?`⚖️ Better than fair: the price is set as if the vehicles worth ${money(O.bonus)} or more weren't in this pack. They still drop at the chances shown, as a free bonus, so on average a pack gives you a vehicle worth about ${money(O.ev)} – more than its ${money(O.price)} price!`:`⚖️ Fair odds: on average a pack gives you a vehicle worth about ${money(O.ev)}, the same as its price. Most packs give you something cheaper; a few give you something much better.`}</div>
    <div class="mpFair">🔁 Already own it? A duplicate is sold straight away for <b>half</b> its price.</div>
    ${tap?`<div class="mpSub">Every vehicle and its chance</div>${odds}`:mpIBtn(shop,kind)}`; }
 // the little ⓘ: hovering only shows a hint; clicking opens a panel with every vehicle and its chance (✕ to close)
@@ -7142,16 +7151,16 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape') mpPanelClose(); })
 function mpInfo(shop,kind){ modal(`<div class="mpModal">${mpTypesHTML(shop,kind,1)}</div><div class="btns" style="justify-content:center"><button class="btn ghost" onclick="closeModal()">Close</button></div>`); }
 function mpSection(shop){ const s=G.state, pk=s.packs||{};
   return `<div class="card mpSec"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">🎁 Mystery Packs</h3><span class="mut">Pay once, win a random ${shop==='cars'?'car':'special vehicle'}. Press <b>ⓘ What can I get?</b> to see what's inside.</span>${pk.n?`<span class="pill">You've opened ${pk.n} · Best: ${esc(pk.best?pk.best.name:'–')}</span>`:''}</div>
-   <div class="mpRow">${Object.keys(MP_KINDS).map(kind=>{ const K=MP_KINDS[kind], P=MP_PRICE[shop][kind], p=priceTag(P,'car'), can=!p.locked&&s.cash>=P;
+   <div class="mpRow">${Object.keys(MP_KINDS).filter(k=>MP_PRICE[shop][k]).map(kind=>{ const K=MP_KINDS[kind], P=mpPrice(shop,kind), p=priceTag(P,'car'), can=!p.locked&&s.cash>=P;
     return `<div class="item mpCard mp_${kind} ${p.locked?'locked':''}">${p.locked?`<span class="lockTag">🔒 Level ${p.lv}</span>`:''}<div class="mpArt">${mpPackSVG(kind)}</div><h4>${K.icon} ${K.name} pack</h4><div class="desc">${esc(K.blurb)}</div><div class="price">${money(P)}</div>
      <button id="mp_${shop}_${kind}" class="btn small ${can?'green':'ghost'}" ${can?'':'disabled'} onclick="mpAsk('${shop}','${kind}')">${p.locked?'Locked':s.cash<P?`Need ${money(P-s.cash)} more`:'Open a pack'}</button>
      <button class="btn small ghost mpTap" onclick="mpPanel('${shop}','${kind}')">ⓘ What can I get?</button></div>`; }).join('')}</div></div>`; }
 function mpPackSVG(kind,u){ const K=MP_KINDS[kind]; return packSVG(K.pk,u||'m'+kind); }
-function mpAsk(shop,kind){ if(mathsLock()){ mathsLockMsg(); return; } const P=MP_PRICE[shop][kind], K=MP_KINDS[kind]; if(!payCheck(P)) return;
+function mpAsk(shop,kind){ if(mathsLock()){ mathsLockMsg(); return; } const P=mpPrice(shop,kind), K=MP_KINDS[kind]; if(!payCheck(P)) return;
   modal(`<div style="text-align:center"><h2 style="padding-right:0!important">Open a ${K.name} pack?</h2><div style="width:120px;height:180px;margin:6px auto">${mpPackSVG(kind,'ask'+kind)}</div><div style="font-size:26px;font-weight:800" class="goldT">${money(P)}</div><div class="mut" style="font-size:13px;margin-top:4px">Cash after: ${money(G.state.cash-P)}</div>
    <div class="infoBox" style="font-size:14px;margin:8px auto 0;max-width:400px;text-align:left">🎲 You get <b>one random ${shop==='cars'?'car':'special vehicle'}</b>. It could be worth less than you paid, or much more. Already own it? It's sold straight away for half its price.</div>
    <div class="btns" style="justify-content:center"><button id="mpGo" class="btn gold big" onclick="closeModal();mpOpen('${shop}','${kind}')">🎁 Open it!</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div></div>`); }
-function mpOpen(shop,kind){ const s=G.state, P=MP_PRICE[shop][kind], K=MP_KINDS[kind]; if(!s||!G.canAfford(P,'car')) return;
+function mpOpen(shop,kind){ const s=G.state, P=mpPrice(shop,kind), K=MP_KINDS[kind]; if(!s||!G.canAfford(P,'car')) return;
   const O=mpOdds(shop,kind); let r=Math.random(), x=O.list[O.list.length-1]; for(const y of O.list){ if((r-=y.p)<0){ x=y; break; } }
   const nw0=G.netWorth(); G.spend(P,`${K.name} mystery pack`);
   const own=x.k==='car'? s.cars.some(c=>c.id===x.id) : s.stuff.includes(x.id); let a, dup=0;
@@ -7171,7 +7180,8 @@ const MP_LADDER=[['#9aa1ab','rgba(200,210,225,.5)','Here we go…'],['#2bd9b0','
 const MP_STEP=750;
 function mpPlan(a){ const b=a.win, ds=b.type==='stuff'&&b.item.name==='Death Star', price=a.x.price, Lv=ds?8:bgTier(price,'veh'), t=ds?7:packOf(b);
   let E=1700+Lv*MP_STEP+400; const walk=!ds&&Lv>=5; if(walk) E+=2400+(Lv>=7?900:0);
-  const total=ds? E+DS_REVEAL_MS : E+(Lv>=6?7200:Lv>=4?5600:4600)+(a.dup?1800:0); return {ds,Lv,t,E,walk,total}; }
+  const card=ds? E+6500 : E;   /* when the card is revealed */
+  const total=a.dup? card+1000+3200 : ds? E+DS_REVEAL_MS : E+(Lv>=6?7200:Lv>=4?5600:4600); return {ds,Lv,t,E,walk,total,card}; }
 function mpDur(a){ return mpPlan(a).total; }
 function mysteryReveal(a,inner,st,W,H,avH,L){ const s=G.state, K=MP_KINDS[a.kind], b=a.win, pl=mpPlan(a), {ds,Lv,t,E}=pl, P=ds?null:PACKS[t], I=packInfo(b);
   const live=()=>inner.isConnected, T=(ms,fn)=>setTimeout(()=>{ if(live()) fn(); },ms);
@@ -7214,7 +7224,7 @@ function mysteryReveal(a,inner,st,W,H,avH,L){ const s=G.state, K=MP_KINDS[a.kind
     if(Lv>=5){ let n=0; const extra=(Lv-4)*5; T(E+300,()=>{ const f=setInterval(()=>{ if(!live()||++n>extra){ clearInterval(f); return; } fxFirework(inner,W*(.1+Math.random()*.8),H*(.12+Math.random()*.4),0); if(Lv>=7&&n%3===0) fxShake(st,200); },480); }); }
     if(Lv>=6) T(E+2600,()=>{ fxConfetti(inner,60+Lv*10); fxCoins(inner,20); });
   }
-  const end=pl.total-(a.dup?1800:0)-(ds?2500:1800);
+  const end=a.dup? pl.card+1000 : pl.total-(ds?2500:1800);   /* duplicate stamp 1 second after the reveal */
   T(end,()=>{ if(a.dup){ L(`<div class="mpDup">DUPLICATE!<small>You already own one · sold for half</small><b>+${money(a.dup)}</b></div>`,'left:0;right:0;top:38%','mpDupL'); fxCoins(inner,16); sound('ching'); cap(`You already own a ${I.name}`,`Duplicate sold for half its price: +${money(a.dup)}`); }
     else cap(`You won a ${I.name}!`,`Worth ${money(I.price)} – you paid ${money(a.price)}. ${I.price>=a.price?'You came out ahead! 🎉':'Not this time – that’s how chance works.'}`); }); }
 // money count-up on home tiles
