@@ -368,11 +368,17 @@ main>*{animation:fadeUp .35s ease-out both}
 .mpOdds{width:100%;border-collapse:collapse;font-size:12px}.mpOdds th{position:sticky;top:-8px;background:#0b0824;color:#ffd23f;text-align:left;padding:3px 4px}.mpOdds td{padding:3px 4px;border-top:1px solid rgba(255,255,255,.08)}.mpOdds td:nth-child(2),.mpOdds td:nth-child(3){white-space:nowrap;text-align:right}.mpOdds small{display:block;color:#9e97d6;font-size:10px}
 .mpModal{text-align:left;font-size:14px}.mpModal .mpOdds{font-size:13px}
 .mpVehH{margin:14px 0 8px}
+.mpI{display:block;width:100%;border:0;font:inherit;font-weight:800;cursor:pointer}.mpI:hover{filter:brightness(1.1)}
+.mpHint{display:none;position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:6px;white-space:nowrap;background:#0b0824;color:#fff;border:1px solid #29b6ff;border-radius:8px;padding:4px 8px;font-size:12px;font-weight:600;z-index:6;pointer-events:none}
+.mpI:hover .mpHint{display:block}
+#mpPanel{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px}
+.mpPanelIn{position:relative;width:min(460px,96vw);max-height:88vh;overflow:auto;background:linear-gradient(180deg,#1d1650,#0d0a2a);border:2px solid #29b6ff;border-radius:16px;padding:14px 16px;font-size:13px;box-shadow:0 16px 50px rgba(0,0,0,.8)}
+.mpX{position:sticky;top:0;float:right;margin:-4px -6px 0 8px;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:#e8384f;color:#fff;font-size:18px;font-weight:900;cursor:pointer;z-index:2}
 .mpTipRow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
 .mpTipC{border-radius:14px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;gap:3px;align-items:center;border:1px solid var(--line)}
 .mpTipC.mp_std{background:linear-gradient(170deg,#3a4660,#1a2132)}.mpTipC.mp_prem{background:linear-gradient(170deg,#5a1a55,#220a2a)}.mpTipC.mp_spec{background:linear-gradient(170deg,#3b1c8c,#0b0624);border-color:#ffd23f}
 .mpTipArt{width:70px;height:105px;animation:mpBob 2.6s ease-in-out infinite}
-.mpTipC .mpI{width:100%;font-size:12px;padding:5px 6px;position:static}.mpTipC .mpOddsTip{left:8px;right:8px;bottom:auto;top:12px;max-height:70vh;z-index:5}.mpTip{position:relative}
+.mpTipC .mpI{width:100%;font-size:12px;padding:5px 6px;position:relative}.mpTipC .mpOddsTip{left:8px;right:8px;bottom:auto;top:12px;max-height:70vh;z-index:5}.mpTip{position:relative}
 @media(max-width:560px){.mpTipRow{grid-template-columns:1fr}.mpTipC{flex-direction:row;flex-wrap:wrap;justify-content:center}.mpTipArt{width:46px;height:70px}}
 .mpFog{background:radial-gradient(ellipse at 30% 80%,rgba(120,90,255,.18),transparent 50%),radial-gradient(ellipse at 75% 70%,rgba(255,90,210,.14),transparent 45%);animation:mpFog 6s ease-in-out infinite alternate}
 @keyframes mpFog{to{transform:translateX(4%) scale(1.08)}}
@@ -6374,8 +6380,8 @@ function packTip(shop,login){ const s=G.state; s.seen=s.seen||{}; if(s.seen.noPa
   modal(`<div class="mpTip"><div style="text-align:center"><div style="font-size:50px;line-height:1">🎁</div><h2 style="padding-right:0!important;margin:4px 0">All new packs to open!</h2>
    <div class="mut">Pay once and win a random ${shop==='cars'?'car':'special vehicle'}. It could be worth less than you paid, or much, much more! Any duplicate is sold for half its price.</div></div>
    <div class="mpTipRow">${Object.keys(MP_KINDS).map(kind=>{ const K=MP_KINDS[kind]; return `<div class="mpTipC mp_${kind}"><div class="mpTipArt">${mpPackSVG(kind,'tip'+kind)}</div><b>${K.icon} ${K.name}</b><div class="goldT" style="font-weight:800">${money(MP_PRICE[shop][kind])}</div><div class="mut" style="font-size:12px">${esc(K.blurb)}</div>
-     <div class="mpI" tabindex="0" onclick="mpInfo('${shop}','${kind}')">ⓘ What can I get?<div class="mpOddsTip">${mpTypesHTML(shop,kind,1)}</div></div></div>`; }).join('')}</div>
-   <div class="mut" style="font-size:13px;text-align:center;margin-top:8px">Hover over the little <b>ⓘ</b> to see every vehicle you can get and its chance.</div>
+     ${mpIBtn(shop,kind)}</div>`; }).join('')}</div>
+   <div class="mut" style="font-size:13px;text-align:center;margin-top:8px">Click the little <b>ⓘ</b> to see every vehicle you can get and its chance.</div>
    <div class="btns" style="justify-content:center;margin-top:12px;flex-wrap:wrap"><button id="pkGoBtn" class="btn green big" onclick="${login?`goDo('shop','${shop}');`:'closeModal();'}setTimeout(()=>{const e=document.querySelector('.mpSec');if(e)e.scrollIntoView({block:'start',behavior:'smooth'});},${login?250:60})">🎁 Go</button><button id="pkCloseBtn" class="btn ghost big" onclick="closeModal()">Close</button></div>
    <div style="text-align:center"><button id="pkNeverBtn" class="btn ghost small" style="margin-top:10px" onclick="G.state.seen.noPackTip=1;G.save();closeModal()">Don't show me this again</button></div></div>`); return true; }
 // Everyone already playing gets the "All new packs to open!" pop-up once, as soon as nothing else is on screen after they log in.
@@ -6383,7 +6389,7 @@ function packNewsSoon(tries=0){ const s=G.state; if(!s||(s.seen&&(s.seen.packNew
   const busy=!$('overlay').classList.contains('hidden')||UI.playing||UI.q.length||TS||(typeof siOn==='function'&&siOn())||$('gameScreen').classList.contains('hidden');
   if(busy){ setTimeout(()=>packNewsSoon(tries+1),3000); return; } packTip('cars',1); }
 // A game left open while the website is updated: check every 3 minutes and offer to reload, so everyone gets new things straight away.
-const BUILD='2026-12-14-packs2';
+const BUILD='2026-12-14-packs3';
 setInterval(async()=>{ try{ if(!/^https?:/.test(location.protocol)||BUILD_TOLD) return; const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():''); const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&G.state&&!$('gameScreen').classList.contains('hidden')){ BUILD_TOLD=true; const show=()=>{ if(!$('overlay').classList.contains('hidden')||UI.playing){ setTimeout(show,3000); return; }
     modal(`<div style="text-align:center"><div style="font-size:52px">✨</div><h2 style="padding-right:0!important">Money Moves just got an update!</h2><div class="mut">New things have been added. Reload to get them. Your game is saved first.</div><div class="btns" style="justify-content:center;margin-top:12px"><button id="updGo" class="btn green big" onclick="updReload()">🔄 Reload now</button><button class="btn ghost big" onclick="closeModal()">Later</button></div></div>`); }; show(); } }catch(e){} },180000);
@@ -7101,7 +7107,13 @@ function mpTypesHTML(shop,kind,tap){ const O=mpOdds(shop,kind), L=O.list, K=MP_K
    <div class="mpSub">Rarity</div>${rar.map(g=>`<div class="mpRar"><i style="background:${g.r[2]}"></i><b>${g.r[1]}</b><span>${money(g.lo)}${g.hi>g.lo?' – '+money(g.hi):''}</span><b class="mpPct">${mpChance(g.p)}</b></div>`).join('')}
    <div class="mpFair">⚖️ Fair odds: on average a pack gives you a vehicle worth about ${money(O.ev)}, the same as its price. Most packs give you something cheaper; a few give you something much better.</div>
    <div class="mpFair">🔁 Already own it? A duplicate is sold straight away for <b>half</b> its price.</div>
-   ${tap?`<div class="mpSub">Every vehicle and its chance</div>${odds}`:`<div class="mpI" tabindex="0">ⓘ Hover here: every vehicle and its chance<div class="mpOddsTip">${odds}</div></div>`}`; }
+   ${tap?`<div class="mpSub">Every vehicle and its chance</div>${odds}`:mpIBtn(shop,kind)}`; }
+// the little ⓘ: hovering only shows a hint; clicking opens a panel with every vehicle and its chance (✕ to close)
+function mpIBtn(shop,kind){ return `<button type="button" class="mpI" onclick="event.stopPropagation();mpPanel('${shop}','${kind}')">ⓘ What can I get?<span class="mpHint">Click to see what you can get in this pack</span></button>`; }
+function mpPanel(shop,kind){ mpPanelClose(); const d=document.createElement('div'); d.id='mpPanel'; d.onclick=e=>{ if(e.target===d) mpPanelClose(); };
+  d.innerHTML=`<div class="mpPanelIn"><button class="mpX" onclick="mpPanelClose()" title="Close" aria-label="Close">✕</button>${mpTypesHTML(shop,kind,1)}</div>`; document.body.appendChild(d); }
+function mpPanelClose(){ const d=$('mpPanel'); if(d) d.remove(); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') mpPanelClose(); });
 function mpInfo(shop,kind){ modal(`<div class="mpModal">${mpTypesHTML(shop,kind,1)}</div><div class="btns" style="justify-content:center"><button class="btn ghost" onclick="closeModal()">Close</button></div>`); }
 function mpSection(shop){ const s=G.state, pk=s.packs||{};
   return `<div class="card mpSec"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">🎁 Mystery Packs</h3><span class="mut">Pay once, win a random ${shop==='cars'?'car':'special vehicle'}. Hover over a pack to see what's inside.</span>${pk.n?`<span class="pill">You've opened ${pk.n} · Best: ${esc(pk.best?pk.best.name:'–')}</span>`:''}</div>
