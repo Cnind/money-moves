@@ -305,6 +305,47 @@ main>*{animation:fadeUp .35s ease-out both}
 .coinFall{position:absolute;top:-60px;z-index:4;animation:coinFall ease-in forwards}
 @keyframes coinFall{0%{transform:translateY(0) rotate(0)}80%{transform:translateY(calc(72vh - 80px)) rotate(540deg)}90%{transform:translateY(calc(72vh - 110px)) rotate(600deg)}100%{transform:translateY(calc(72vh - 80px)) rotate(640deg);opacity:.0}}
 .raysSpin{animation:raysSpin 14s linear infinite;opacity:.9}@keyframes raysSpin{to{transform:rotate(360deg)}}
+/* Death Star mega-pack reveal */
+#animStage.epicStage{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border-radius:0;border:0;z-index:2}
+.dsStars i{position:absolute;background:#fff;border-radius:50%;animation:twinkle 1.6s ease-in-out infinite}
+.dsBeams{border-radius:50%;opacity:0;transition:opacity .6s,background .6s;background:repeating-conic-gradient(var(--bc) 0 6deg,transparent 6deg 18deg);animation:raysSpin 9s linear infinite;-webkit-mask:radial-gradient(circle,#000 0,#000 25%,transparent 60%);mask:radial-gradient(circle,#000 0,#000 25%,transparent 60%)}
+.dsBeams.on{opacity:1}
+.dsHalo{border-radius:50%;background:radial-gradient(circle,var(--bc) 0,transparent 65%);transition:background .5s,transform .5s;animation:dsHaloP 1s ease-in-out infinite alternate}
+.dsHalo.max{transform:scale(1.6);animation-duration:.25s}.dsHalo.burst{transform:scale(2.6);opacity:.8;animation-duration:1.4s}
+@keyframes dsHaloP{from{opacity:.55}to{opacity:1}}
+.dsPackDrop{animation:dsDrop .9s cubic-bezier(.3,1.5,.5,1) both;filter:drop-shadow(0 0 22px rgba(255,210,63,.6))}
+@keyframes dsDrop{0%{transform:translateY(-110vh) rotate(-14deg)}100%{transform:none}}
+.dsShake1,.dsShake2,.dsShake3{filter:drop-shadow(0 0 30px rgba(255,210,63,.8))}
+.dsShake1{animation:dsSh .22s linear infinite}.dsShake2{animation:dsSh .13s linear infinite;filter:drop-shadow(0 0 40px rgba(190,120,255,.95))}.dsShake3{animation:dsShB .07s linear infinite;filter:drop-shadow(0 0 60px #ffd23f) drop-shadow(0 0 20px #fff)}
+@keyframes dsSh{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) scale(1.02)}}
+@keyframes dsShB{0%{transform:translate(-4px,2px) rotate(-3deg) scale(1.05)}50%{transform:translate(4px,-2px) rotate(3deg) scale(1.08)}100%{transform:translate(-3px,-1px) rotate(-2deg) scale(1.05)}}
+.dsClues{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;z-index:4}
+.dsClue{background:linear-gradient(180deg,rgba(20,14,60,.92),rgba(5,3,20,.92));border:2px solid #ffd23f;border-radius:14px;padding:8px 16px;color:#fff;font-weight:800;font-size:clamp(15px,2.4vw,24px);box-shadow:0 0 24px rgba(255,210,63,.55);animation:dsClueIn .55s cubic-bezier(.2,1.6,.4,1) both;white-space:nowrap}
+.dsClue small{color:#ffd23f;font-size:.62em;letter-spacing:2px;margin-right:4px;vertical-align:middle}
+@keyframes dsClueIn{0%{transform:scale(3);opacity:0;filter:blur(8px)}100%{transform:none;opacity:1;filter:none}}
+.dsHalfL{animation:dsHalfL 1s cubic-bezier(.2,.7,.4,1) forwards}.dsHalfR{animation:dsHalfR 1s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes dsHalfL{to{transform:translate(-60vw,30vh) rotate(-70deg);opacity:0}}@keyframes dsHalfR{to{transform:translate(60vw,30vh) rotate(70deg);opacity:0}}
+.dsCard{perspective:1200px;z-index:2}
+.dsCardIn{position:relative;width:100%;height:100%;animation:dsFlip 1.3s cubic-bezier(.2,.8,.3,1) both,dsFloat 3s 1.3s ease-in-out infinite;filter:drop-shadow(0 0 30px rgba(255,210,63,.75)) drop-shadow(0 0 60px rgba(43,217,124,.45))}
+@keyframes dsFlip{0%{transform:rotateY(-900deg) scale(.15);opacity:0}25%{opacity:1}100%{transform:rotateY(0) scale(1)}}
+@keyframes dsFloat{50%{transform:translateY(-10px)}}
+.dsCardRim,.dsCardFace{position:absolute;clip-path:polygon(14% 0,86% 0,100% 7%,100% 86%,50% 100%,0 86%,0 7%)}
+.dsCardRim{inset:0;background:conic-gradient(from 0deg,#ffd23f,#fff3b0,#2bd97c,#ffd23f,#b37400,#fff3b0,#ffd23f);animation:dsRim 2.5s linear infinite}
+@keyframes dsRim{to{filter:hue-rotate(360deg)}}
+.dsCardFace{inset:.35em;background:radial-gradient(ellipse at 50% 35%,#2f2580 0%,#120c3a 55%,#05030f 100%);color:#ffe58a;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:1.4em 1.2em 0}
+.dsCardTop{position:absolute;left:1.6em;right:1.6em;top:1.5em;display:flex;justify-content:space-between;align-items:flex-start;line-height:1;z-index:1}
+.dsOvr{font-size:3.6em;font-weight:900;color:#ffd23f;text-shadow:0 0 .3em rgba(255,210,63,.8)}.dsPos{font-size:1.1em;font-weight:800;letter-spacing:.15em;color:#2bd97c;margin-top:.2em}
+.dsBadge{font-size:2.6em}
+.dsCardArt{width:66%;aspect-ratio:1;margin-top:2.2em;filter:drop-shadow(0 0 1em rgba(43,217,124,.7))}
+.dsValue{margin-top:.45em;font-size:1.5em;font-weight:900;color:#2bd97c;text-shadow:0 0 .4em rgba(43,217,124,.7)}
+.dsCardArt svg{width:100%;height:100%}
+.dsCardName{font-size:2.2em;font-weight:900;letter-spacing:.06em;color:#fff;text-shadow:0 0 .4em rgba(255,210,63,.9);border-top:2px solid rgba(255,210,63,.6);border-bottom:2px solid rgba(255,210,63,.6);width:90%;text-align:center;padding:.15em 0;margin-top:.2em}
+.dsStats{display:grid;grid-template-columns:1fr 1fr;gap:.2em 1.6em;margin-top:.45em;font-size:1.25em;font-weight:700;color:#e8e2ff}
+.dsStats b{color:#ffd23f;font-weight:900;display:inline-block;min-width:2.2em}
+.dsShine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.4) 48%,transparent 60%);transform:translateX(-120%);animation:dsShine 2.4s 1.4s ease-in-out infinite;pointer-events:none}
+@keyframes dsShine{0%{transform:translateX(-120%)}60%,100%{transform:translateX(120%)}}
+.epicStage .conf3d{animation-name:dsFall}@keyframes dsFall{100%{transform:translate(var(--drift),105vh) rotateX(900deg) rotateY(540deg)}}
+.epicStage .coinFall{animation-name:dsCoin}@keyframes dsCoin{100%{transform:translateY(105vh) rotate(600deg)}}
 .squashJump{animation:squashJump .7s cubic-bezier(.3,0,.4,1) infinite;transform-origin:50% 100%}
 @keyframes squashJump{0%,100%{transform:translateY(0) scale(1.08,.92)}15%{transform:translateY(0) scale(.94,1.08)}50%{transform:translateY(-70px) scale(1,1)}85%{transform:translateY(0) scale(1.06,.94)}}
 .squashJumpOnce{animation:squashJump .7s cubic-bezier(.3,0,.4,1) 3;transform-origin:50% 100%}
@@ -1287,7 +1328,7 @@ const HOUSE_LIST = [
  ['Eiffel Tower','eiffel',45000000,'#f4f4f2',{big:1,lake:1,night:1}],
  ['Sydney Opera House','opera',35000000,'#f6f3ec',{big:1,lake:1,night:1}],
  ['Rome Colosseum','colosseum',38000000,'#e8d2a2',{big:1,lake:1,night:1}],
- ['Cottesloe Beach House','cottesloe',30000000,'#f1e2c4',{big:1,lake:1}],
+ ['Cottesloe Beach House','cottesloe',25000000,'#f1e2c4',{big:1,lake:1}],
  ['Perth Bell Tower','belltower',32000000,'#efece6',{big:1,lake:1,night:1}],
  ['Neon Nova Sky Mansion','neon',60000000,'#f4f6fa',{big:1,lake:1,night:1}],
  ['Trillionaire\'s Estate on the Moon','moon',120000000,'#5a514a',{big:1,lake:1}],
@@ -1552,7 +1593,7 @@ const STUFF_CATS = {
  audio:{name:'Music & Audio', icon:'🎧', items:[['Wired earbuds',20,'🎧'],['Bluetooth speaker',90,'🔊'],['Wireless earbuds',300,'🎧'],['Noise-cancelling headphones',550,'🎧'],['Acoustic guitar',400,'🎸'],['Electric guitar & amp',1500,'🎸'],['DJ controller',900,'🎛️'],['Drum kit',2200,'🥁'],['Digital piano',2800,'🎹'],['Home recording studio',8000,'🎙️'],['Vintage vinyl collection',12000,'💿'],['Grand piano',90000,'🎹']]},
  gadgets:{name:'Drones & Gadgets', icon:'🚁', items:[['Fidget toy set',15,'🌀'],['Smart light strips',60,'💡'],['Mini drone',120,'🚁'],['Action camera',600,'📷'],['Smart home speaker',150,'🔈'],['Robot vacuum',900,'🤖'],['4K camera drone',1800,'🚁'],['Professional camera',4500,'📸'],['Electric skateboard',1600,'🛹'],['Racing FPV drone kit',2500,'🚁'],['3D printer',1200,'🖨️'],['Personal robot assistant',35000,'🤖']]},
  sport:{name:'Sports & Fitness', icon:'🏋️', items:[['Footy',40,'🏉'],['Basketball',50,'🏀'],['Skateboard',150,'🛹'],['Surfboard',800,'🏄'],['Mountain bike',1200,'🚵'],['Home gym set',2500,'🏋️'],['Golf clubs',2000,'⛳'],['Electric scooter',900,'🛴'],['Road bike (carbon)',6000,'🚴'],['Treadmill',3000,'🏃'],['Backyard basketball court',30000,'🏀'],['Private tennis court',80000,'🎾']]},
- toys:{name:'Special Vehicles', icon:'🚀', items:[['Remote-control car',150,'🏎️'],['Go-kart',2500,'🏁'],['Dirt bike',8000,'🏍️'],['Quad bike',12000,'🛻'],['Jet ski',18000,'🚤'],['Camper trailer',35000,'🏕️'],['Motorbike (sports)',28000,'🏍️'],['Ski boat',85000,'🚤'],['Speedboat',160000,'🚤'],['Luxury yacht',250000,'🛥️'],['Rocket car',180000,'🚀'],['Private jet',1500000,'✈️'],['Enduro dirt bike',17000,'🏍️'],['Harley-Davidson',42000,'🏍️'],['X-wing',1000000,'🚀'],['Batmobile',350000,'🦇'],['RETIRED',0,''],['Oppressor Mk II',900000,'🏍️'],['Zenith Transformer',1200000,'🤖'],['Titan Explorer',750000,'🚙'],['Orbital Strike',2500000,'🚀'],['Gravity Siege',1600000,'🛸'],['Aqua Phantom',600000,'🚤'],['Ion Rider',120000,'🏍️'],['Skystrike',2000000,'🛩️'],['Terrain Titan',450000,'🛻'],['Void Racer',950000,'🏎️'],['Death Star',50000000,'🌑']]},
+ toys:{name:'Special Vehicles', icon:'🚀', items:[['Remote-control car',150,'🏎️'],['Go-kart',2500,'🏁'],['Dirt bike',8000,'🏍️'],['Quad bike',12000,'🛻'],['Jet ski',18000,'🚤'],['Camper trailer',35000,'🏕️'],['Motorbike (sports)',28000,'🏍️'],['Ski boat',85000,'🚤'],['Speedboat',160000,'🚤'],['Luxury yacht',250000,'🛥️'],['Rocket car',180000,'🚀'],['Private jet',1500000,'✈️'],['Enduro dirt bike',17000,'🏍️'],['Harley-Davidson',42000,'🏍️'],['X-wing',1000000,'🚀'],['Batmobile',350000,'🦇'],['RETIRED',0,''],['Oppressor Mk II',900000,'🏍️'],['Zenith Transformer',1200000,'🤖'],['Titan Explorer',750000,'🚙'],['Orbital Strike',2500000,'🚀'],['Gravity Siege',1600000,'🛸'],['Aqua Phantom',600000,'🚤'],['Ion Rider',120000,'🏍️'],['Skystrike',2000000,'🛩️'],['Terrain Titan',450000,'🛻'],['Void Racer',950000,'🏎️'],['Death Star',150000000,'🌑']]},
  pets:{name:'Pets', icon:'🐶', items:[['Goldfish',15,'🐟'],['Budgie',60,'🐦'],['Rabbit',120,'🐰'],['Guinea pigs (pair)',100,'🐹'],['Rescue cat',250,'🐱'],['Rescue dog',400,'🐕'],['Bearded dragon',350,'🦎'],['Labrador puppy',2500,'🐶'],['Golden retriever puppy',3500,'🦮'],['Horse',15000,'🐴'],['Parrot (macaw)',6000,'🦜'],['Show pony + stables',60000,'🐎']]},
  collect:{name:'Collectibles & Art', icon:'🖼️', items:[['Footy card pack',10,'🃏'],['Signed footy',300,'🏉'],['Sneaker collection (5 pairs)',2500,'👟'],['Rare trading card',5000,'🃏'],['Signed basketball jersey',4000,'👕'],['Vintage arcade machine',6000,'🕹️'],['Local artist painting',8000,'🖼️'],['Gold bullion bar (1kg)',150000,'🥇'],['Classic car poster wall',1500,'🖼️'],['Meteorite chunk',20000,'☄️'],['Dinosaur fossil',250000,'🦖'],['Famous modern artwork',2000000,'🖼️']]},
 };
@@ -4453,9 +4494,27 @@ function sceneCourt(st,o={}){ const owned=courtOwned(st); if(!owned.length||st.d
     return `<g>${courtDraw('tennis',[Math.max(690,L+30),y],[975,y],[992,y+50],[Math.max(650,L),y+50],{lw:1.6,net:12})}</g>`; }
   return `<g>${courtDraw('bball',[Math.max(720,L+26),y],[960,y],[985,y+52],[Math.max(690,L),y+52],{lw:1.6,hoop:44})}</g>`; }
 /* Private jet & X-wing normally park far away behind the house; at water homes that spot is water (or hidden), so they park on the front lawn instead */
-/* the Death Star hangs in the sky (behind the house) when it is the toy on show, or no toy has been picked */
+/* the Death Star hangs in the sky (behind the house) when it is the toy on show, or no toy has been picked.
+   It sits in its own patch of starry space, glows, has fighters orbiting it, and charges + fires its superlaser every few seconds */
 function sceneDeathStar(st,MV){ const ds=STUFF_LIST.find(i=>i.name==='Death Star'); if(!ds||!(st.stuff||[]).includes(ds.id)) return ''; const dt=st.display.toy; if(dt==='none'||(dt&&dt!==ds.id&&st.stuff.includes(dt)&&STUFF[dt])) return '';
-  const r=70, cx=330, cy=112; return MV('ds',`<g class="bob"><svg x="${cx-r*1.22}" y="${cy-r*1.22}" width="${r*2.44}" height="${r*2.44}" viewBox="-10 -10 220 220" overflow="visible">${toyArtM('Death Star','dss'+(++_SA),toyModsOf(st,ds.id))}</svg></g>`); }
+  const r=82, cx=330, cy=108, u='dsh'+(++_SA), m=toyModsOf(st,ds.id)||{}, g=(m.flame&&FLAME_COL[m.flame]||FLAME_COL.green), w=m.weapons||'none', beamMod=w==='beam'||w==='both';
+  const D=8, A=(attr,vals,kt,extra='')=>`<animate attributeName="${attr}" values="${vals}" keyTimes="${kt}" dur="${D}s" repeatCount="indefinite"${extra}/>`;
+  let stars=''; for(let i=0;i<34;i++){ const a=i*2.39996, rr=96+((i*37)%52), x=100+Math.cos(a)*rr, y=100+Math.sin(a)*rr*.86; stars+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i%5?.9:1.6}" fill="#fff"><animate attributeName="opacity" values=".15;1;.15" dur="${(1.4+(i%7)*.35).toFixed(2)}s" begin="${((i%9)*.21).toFixed(2)}s" repeatCount="indefinite"/></circle>`; }
+  const fighter=`<g><path d="M-9 -10 L-9 10 M9 -10 L9 10" stroke="#3f444b" stroke-width="3"/><path d="M-9 0 L9 0" stroke="#5d636c" stroke-width="2"/><circle r="4.5" fill="#8a9099" stroke="#23262b"/><circle r="2" fill="#15181d"/><path d="M-30 0 L-12 0" stroke="${g[0]}" stroke-width="1.6" opacity=".8"/></g>`;
+  const orbit='M228 100 A128 34 0 1 1 -28 100 A128 34 0 1 1 228 100';
+  const ship=(front,begin,k)=>`<g transform="scale(${k})" opacity="0">${fighter}<animateMotion dur="7s" begin="${begin}s" repeatCount="indefinite" path="${orbit}"/><animate attributeName="opacity" values="${front?'1;0':'0;1'}" keyTimes="0;.5" calcMode="discrete" dur="7s" begin="${begin}s" repeatCount="indefinite"/></g>`;
+  const ships=front=>`<g transform="rotate(-16 100 100)">${ship(front,0,1.5)+ship(front,-2.4,1.15)+ship(front,-4.6,1.3)}</g>`;
+  /* superlaser: 8 second loop – tributary beams charge the dish, then the main beam shoots across the sky */
+  const BX=-250, BY=-8, tribs=[[-9,-4],[9,-4],[-4,9],[4,-9],[-9,5],[8,7]].map(([dx,dy])=>`<path d="M${70+dx*2.4} ${64+dy*2.4} L70 64" stroke="${g[0]}" stroke-width="1.8" stroke-linecap="round" opacity="0">${A('opacity','0;0;1;1;0;0','0;.38;.5;.62;.66;1')}</path>`).join('');
+  const beam=beamMod?'':`<g stroke-linecap="round">${[[14,'.45','url(#blur6)',g[0]],[6,'1','',g[0]],[2.4,'1','',g[1]]].map(([sw,op,f,c])=>`<path d="M70 64 L${BX} ${BY}" pathLength="100" stroke="${c}" stroke-width="${sw}" opacity="0" stroke-dasharray="100 100" stroke-dashoffset="100"${f?` filter="${f}"`:''}>${A('stroke-dashoffset','100;100;0;0;0','0;.6;.66;.8;1')}${A('opacity',`0;0;${op};${op};0;0`,'0;.6;.61;.78;.84;1')}</path>`).join('')}
+    <circle cx="${BX}" cy="${BY}" r="0" fill="${g[1]}" opacity="0">${A('r','0;0;26;40;0','0;.65;.68;.8;1')}${A('opacity','0;0;1;0;0','0;.65;.68;.8;1')}</circle></g>`;
+  const dish=`<circle cx="70" cy="64" r="6" fill="${g[0]}" opacity=".5" filter="url(#blur6)">${A('r','6;6;9;20;6;6','0;.35;.5;.64;.75;1')}${A('opacity','.5;.5;.8;1;.5;.5','0;.35;.5;.64;.75;1')}</circle><circle cx="70" cy="64" r="3" fill="${g[1]}">${A('r','3;3;4;8;3;3','0;.35;.5;.64;.75;1')}</circle>`;
+  return MV('ds',`<g class="bob"><svg x="${cx-r*1.22}" y="${cy-r*1.22}" width="${r*2.44}" height="${r*2.44}" viewBox="-10 -10 220 220" overflow="visible">
+   <defs><radialGradient id="${u}sp"><stop offset="0" stop-color="#05041a" stop-opacity="1"/><stop offset=".6" stop-color="#140f45" stop-opacity=".92"/><stop offset=".82" stop-color="#2c2080" stop-opacity=".55"/><stop offset="1" stop-color="#3a2a8a" stop-opacity="0"/></radialGradient></defs>
+   <ellipse cx="100" cy="100" rx="170" ry="150" fill="url(#${u}sp)"/>${stars}
+   <circle cx="100" cy="100" r="92" fill="none" stroke="${g[0]}" stroke-width="7" filter="url(#blur6)" opacity=".3"><animate attributeName="opacity" values=".18;.55;.18" dur="2.6s" repeatCount="indefinite"/><animate attributeName="r" values="89;96;89" dur="2.6s" repeatCount="indefinite"/></circle>
+   <g transform="rotate(-16 100 100)"><ellipse cx="100" cy="100" rx="128" ry="34" fill="none" stroke="${g[0]}" stroke-width="1.2" stroke-dasharray="4 7" opacity=".45"/></g>
+   ${ships(false)}${toyArtM('Death Star','dss'+(++_SA),m)}${tribs}${dish}${beam}${ships(true)}</svg></g>`); }
 /* lawn length in metres of each drawn weekend vehicle */
 const TOY_LEN={'Remote-control car':0.6,'Dirt bike':2.1,'Quad bike':1.9,'Jet ski':3.3,'Motorbike (sports)':2.1,'Enduro dirt bike':2.2,'Harley-Davidson':2.5,'Batmobile':4.6,'Oppressor Mk II':2.6,'Ski boat':6,'Speedboat':7,
   'Zenith Transformer':4.8,'Titan Explorer':5.6,'Orbital Strike':5.6,'Gravity Siege':6,'Ion Rider':2.6,'Skystrike':5.6,'Terrain Titan':5.4,'Void Racer':4.8};
@@ -6390,13 +6449,14 @@ function playAnim(a,done){
   if(a.type==='move') return moveAlert(a,done);
   if(a.type==='initUnlock') return initUnlockAlert(done);
   const s=G.state; const o=$('overlay'); o.classList.remove('hidden'); o.dataset.lock=1;
-  const stage=`<div id="animStage"><div class="animInner" id="animInner"></div><div class="vignette"></div><div id="animCaption">${esc(a.title||'')}</div><div id="animSub">${esc(a.sub||'')}</div><div class="skipHint">tap to skip</div></div>`;
+  const dsEpic=a.type==='stuff'&&a.item&&a.item.name==='Death Star';
+  const stage=`<div id="animStage"${dsEpic?' class="epicStage"':''}><div class="animInner" id="animInner"></div><div class="vignette"></div><div id="animCaption">${esc(a.title||'')}</div><div id="animSub">${esc(a.sub||'')}</div><div class="skipHint">tap to skip</div></div>`;
   o.innerHTML= a.btn? `<div style="margin:auto;display:flex;flex-direction:column;align-items:center;gap:16px">${stage}<div style="display:flex;gap:12px;width:min(640px,92vw)"><button id="animBtn" class="btn gold big animBtn" style="flex:1;min-width:0;white-space:normal">${esc(a.btn.label)}</button><button id="animNo" class="btn ghost big" style="flex:1;min-width:0">No thanks</button></div></div>` : stage;
   const st=$('animStage'), inner=$('animInner'); let finished=false;
   const finish=()=>{ if(finished) return; finished=true; clearTimeout(tm); closeModal(); render(); done(); };
   st.onclick=finish; if(a.btn) $('animNo').onclick=e=>{ e.stopPropagation(); finish(); }; if(a.btn) $('animBtn').onclick=e=>{ e.stopPropagation(); finish(); setTimeout(()=>{ try{ (new Function(a.btn.js))(); }catch(err){} },60); };
   const vehicle = a.type==='car' ? CAR[a.car.id].body : null;
-  const dur = a.btn? 9000 : a.type==='car'? (['heli','jet'].includes(vehicle)?5200:vehicle==='tank'?4800:6200) : a.type==='house'? 4800 : 3800;
+  const dur = dsEpic? DS_REVEAL_MS : a.btn? 9000 : a.type==='car'? (['heli','jet'].includes(vehicle)?5200:vehicle==='tank'?4800:6200) : a.type==='house'? 4800 : 3800;
   const tm=setTimeout(finish,dur);
   const W=st.clientWidth, H=st.clientHeight; const avH=Math.min(330,H*0.66);
   const L=(html,css,cls)=>fxLayer(inner,html,css,cls);
@@ -6495,6 +6555,7 @@ function playAnim(a,done){
     const tmp=JSON.parse(JSON.stringify(s.avatar)); if(!tmp.outfit.glasses) tmp.outfit.glasses='basic_shades';
     L(avatarSVG(tmp,{pose:'cheer',expr:'laugh',h:avH}),`left:${W*0.12}px;bottom:20px`,'squashJump'); fxConfetti(inner,50);
   }
+  if(dsEpic){ deathStarReveal(a,inner,st,W,H,avH,L); return; }
   if(a.type==='stuff'){
     inner.style.background='radial-gradient(circle at 62% 50%,#ffe58a 0%,#ff9f1c 25%,#5b2bd6 70%,#1d1050 100%)'; fxRays(inner);
     L(avatarSVG(s.avatar,{pose:a.item.cat==='concerts'?'cheer':'wave',expr:'laugh',h:avH}),`left:${W*0.1}px;bottom:20px`,a.item.cat==='concerts'?'squashJump':'');
@@ -6504,6 +6565,63 @@ function playAnim(a,done){
     fxConfetti(inner,40);
   }
 }
+/* ======= DEATH STAR: huge mega-pack opening when you buy it =======
+   A glowing mystery pack drops in, shakes harder and harder while clues appear one at a time
+   and the light behind it climbs white → blue → purple → gold, then it bursts open and the
+   Death Star card spins in with fireworks, coins and the avatar cheering. ~15 seconds, tap to skip. */
+const DS_REVEAL_MS=15500;
+function dsRiser(sec,f0,f1){ if(MUTE) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const t=AC.currentTime, o=AC.createOscillator(), g=AC.createGain(); o.type='sawtooth'; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+sec); g.gain.setValueAtTime(.001,t); g.gain.exponentialRampToValueAtTime(.05,t+sec*.9); g.gain.exponentialRampToValueAtTime(.001,t+sec+.1); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+sec+.15); }catch(e){} }
+function dsPackSVG(){ return `<svg viewBox="0 0 200 300" width="100%" height="100%" overflow="visible"><defs>
+  <linearGradient id="dpk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b1f8f"/><stop offset=".5" stop-color="#140b3d"/><stop offset="1" stop-color="#05030f"/></linearGradient>
+  <linearGradient id="dpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#ffd23f"/><stop offset=".6" stop-color="#b37400"/><stop offset="1" stop-color="#ffe58a"/></linearGradient>
+  <radialGradient id="dpo"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ffe58a"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
+  <clipPath id="dpc"><path d="M10 14 L190 14 L190 286 L10 286 Z"/></clipPath></defs>
+  <path d="M10 14 ${Array.from({length:18},(_,i)=>`L${15+i*10} ${i%2?14:6}`).join(' ')} L190 14 L190 286 ${Array.from({length:18},(_,i)=>`L${185-i*10} ${i%2?286:294}`).join(' ')} L10 286 Z" fill="url(#dpk)" stroke="url(#dpg)" stroke-width="6"/>
+  <g clip-path="url(#dpc)">${Array.from({length:9},(_,i)=>`<path d="M${-80+i*40} 300 L${40+i*40} 0" stroke="#fff" stroke-width="10" opacity=".05"/>`).join('')}
+   ${Array.from({length:30},(_,i)=>`<circle cx="${(i*67)%180+10}" cy="${(i*113)%260+20}" r="${i%4?1:1.8}" fill="#fff" opacity=".7"/>`).join('')}
+   <path d="M10 14 L60 14 L10 120 Z" fill="#fff" opacity=".08"/></g>
+  <rect x="22" y="26" width="156" height="248" rx="10" fill="none" stroke="url(#dpg)" stroke-width="1.6" opacity=".8"/>
+  <text x="100" y="58" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="24" fill="url(#dpg)" letter-spacing="2">MEGA PACK</text>
+  <circle cx="100" cy="150" r="62" fill="url(#dpo)" opacity=".55" class="glow"/><circle cx="100" cy="150" r="46" fill="#0b0a2e" stroke="url(#dpg)" stroke-width="4"/>
+  <text x="100" y="172" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="62" fill="url(#dpg)">?</text>
+  <text x="100" y="240" text-anchor="middle" font-family="Arial" font-weight="700" font-size="15" fill="#ffe58a" letter-spacing="3">ULTRA EDITION</text>
+  <text x="100" y="262" text-anchor="middle" font-family="Arial" font-weight="700" font-size="11" fill="#fff" opacity=".7" letter-spacing="2">MONEY MOVES</text></svg>`; }
+function dsCardHTML(it){ const st=[['99','SIZE'],['99','POWER'],['99','LASER'],['99','SHIELD'],['99','SPEED'],['99','COOL']], m=G.state&&(G.state.stuff||[]).includes(it.id)?toyModsOf(G.state,it.id):{};
+  return `<div class="dsCardIn"><div class="dsCardRim"></div><div class="dsCardFace">
+   <div class="dsCardTop"><div><div class="dsOvr">99</div><div class="dsPos">ULTRA</div></div><div class="dsBadge">🌑</div></div>
+   <div class="dsCardArt"><svg viewBox="-10 -10 220 220" overflow="visible">${toyArtM(it.name,'dsc'+(++_SA),m)}</svg></div>
+   <div class="dsCardName">${esc(it.name.toUpperCase())}</div>
+   <div class="dsStats">${st.map(([v,k])=>`<div><b>${v}</b> ${k}</div>`).join('')}</div><div class="dsValue">💰 ${money(it.price)}</div>
+   <div class="dsShine"></div></div></div>`; }
+function deathStarReveal(a,inner,st,W,H,avH,L){ const s=G.state, it=a.item, live=()=>inner.isConnected, T=(ms,fn)=>setTimeout(()=>{ if(live()) fn(); },ms);
+  const cap=(t,sub)=>{ const c=$('animCaption'), b=$('animSub'); if(c){ const n=c.cloneNode(false); n.textContent=t; c.replaceWith(n); } if(b&&sub!=null){ const n=b.cloneNode(false); n.textContent=sub; b.replaceWith(n); } };
+  inner.style.background='radial-gradient(ellipse at 50% 58%,#241a66 0%,#0c0a2a 55%,#000 100%)';
+  let sky=''; for(let i=0;i<110;i++) sky+=`<i style="left:${(i*61.8)%100}%;top:${(i*37.3)%100}%;width:${i%6?2:3}px;height:${i%6?2:3}px;animation-delay:${(i%11)*.17}s"></i>`; L(sky,'inset:0','dsStars');
+  const narrow=W<640, pH=Math.min(H*0.56,420), pW=pH*0.667, px=(W-pW)/2, py=H*0.33;
+  const beams=L('',`left:${W/2-900}px;top:${py+pH/2-900}px;width:1800px;height:1800px;--bc:rgba(255,255,255,.55)`,'dsBeams');
+  const halo=L('',`left:${W/2-pW}px;top:${py+pH/2-pW}px;width:${pW*2}px;height:${pW*2}px;--bc:rgba(255,255,255,.6)`,'dsHalo');
+  const pack=L(dsPackSVG(),`left:${px}px;top:${py}px;width:${pW}px;height:${pH}px`,'dsPackDrop');
+  const clues=L('',`left:4%;right:4%;top:${H*(narrow?0.13:0.15)}px`,'dsClues');
+  cap('📦 A MEGA PACK has arrived…','What could be inside? 👀'); sound('door');
+  const colour=c=>{ beams.style.setProperty('--bc',c); halo.style.setProperty('--bc',c); };
+  T(900,()=>{ pack.className='layer dsShake1'; beams.classList.add('on'); dsRiser(4.6,70,520); });
+  const clue=(ms,html,c,lvl,capT)=>T(ms,()=>{ const d=document.createElement('div'); d.className='dsClue'; d.innerHTML=html; clues.appendChild(d); colour(c); pack.className='layer dsShake'+lvl; fxFlash(inner,'rgba(255,255,255,.35)'); fxShake(st,300); sound('sparkle'); if(capT) cap(capT); });
+  clue(1900,'🌌 <small>FROM</small> OUTER SPACE','rgba(80,160,255,.6)',1,'Clue 1…');
+  clue(3200,`💰 <small>WORTH</small> ${money(it.price)}`,'rgba(170,90,255,.65)',2,'Clue 2…');
+  clue(4500,'⭐⭐⭐⭐⭐ <small>RARITY</small> ULTRA','rgba(255,205,60,.75)',3,'Clue 3…');
+  T(5300,()=>{ cap('It’s… it’s…!!',''); halo.classList.add('max'); sound('sparkle'); });
+  T(6300,()=>{ fxFlash(inner,'#fff'); fxShake(st,700); sound('boom'); clues.classList.add('fadeOut'); pack.remove();
+    const half=(cls,clip)=>L(dsPackSVG(),`left:${px}px;top:${py}px;width:${pW}px;height:${pH}px;clip-path:${clip}`,cls);
+    half('dsHalfL','polygon(0 0,58% 0,42% 100%,0 100%)'); half('dsHalfR','polygon(58% 0,100% 0,100% 100%,42% 100%)');
+    colour('rgba(255,215,80,.7)'); halo.classList.remove('max'); halo.classList.add('burst');
+    [[.5,.45,0],[.25,.3,150],[.75,.3,300],[.15,.6,500],[.85,.6,650],[.5,.2,800]].forEach(([x,y,d])=>fxFirework(inner,W*x,H*y,d)); fxSparkles(inner,W/2,py+pH/2,18); });
+  const cH=Math.min(H*(narrow?0.6:0.74),500), cW=cH*0.7, cx=narrow?(W-cW)/2:W*0.56-cW/2, cy=narrow?H*0.12:H*0.13;
+  T(6500,()=>{ L(dsCardHTML(it),`left:${cx}px;top:${cy}px;width:${cW}px;height:${cH}px;font-size:${cH/30}px`,'dsCard');
+    cap('THE DEATH STAR!! 🌑','ULTRA LEGENDARY! The most expensive thing in the game is YOURS!'); sound('fanfare'); });
+  T(7600,()=>{ const ah=narrow?Math.min(avH*0.55,H*0.3):avH*0.95; L(avatarSVG(s.avatar,{pose:'cheer',expr:'laugh',h:ah}),narrow?`left:6px;bottom:30px`:`left:${Math.max(8,cx-ah*0.9)}px;bottom:24px`,'squashJump');
+    fxCoins(inner,34); fxConfetti(inner,130); sound('fanfare'); });
+  let n=0; const fw=setInterval(()=>{ if(!live()||++n>14){ clearInterval(fw); return; } fxFirework(inner,W*(.1+Math.random()*.8),H*(.12+Math.random()*.4),0); },520);
+  T(11500,()=>{ fxConfetti(inner,80); fxCoins(inner,20); }); }
 // money count-up on home tiles
 function countUp(){ document.querySelectorAll('[data-count]').forEach(el=>{ const to=+el.dataset.count, k=el.dataset.key; const from=(UI.shown&&UI.shown[k]!=null)?UI.shown[k]:to; UI.shown=UI.shown||{}; UI.shown[k]=to; if(from===to){ el.textContent=money(to); return; } const t0=performance.now(), D=900; const step=t=>{ const p=Math.min(1,(t-t0)/D), e=1-Math.pow(1-p,3); el.textContent=money(from+(to-from)*e); if(p<1) requestAnimationFrame(step); else { el.textContent=money(to); el.classList.add('popNum'); setTimeout(()=>el.classList.remove('popNum'),400); } }; requestAnimationFrame(step); }); }
 const _origSound = sound;
