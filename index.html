@@ -5682,7 +5682,7 @@ function finishCreate(){ stopAvTimer(); G.state=G.newState(CR.name, CR.av, CR.ca
 
 // ======================= GAME SHELL =======================
 let TAB='home', SUB={shop:'stuff', cloth:'tops', stuff:'phones', gshow:null, sel:{}};
-function enterGame(returning){ try{ if(xmasReal()&&localStorage.getItem('mm_xmusic')==='1'&&!XMUS.on){ XMUS.on=true; const go=()=>{ document.removeEventListener('pointerdown',go,true); xmasMusicPlay(); }; document.addEventListener('pointerdown',go,true); } }catch(e){} showScreen('gameScreen'); $('ticker').innerHTML=''; LIVE.start(); TAB='home'; SUB.gshow=G.state.avatar.gender; render(); if(returning&&siOn()){ setTimeout(siStart,450); return; } if(returning&&G.state.si&&G.state.si.stage==='home'){ G.state.si={done:true}; G.save(); } if(returning && !tutSeen()) setTimeout(()=>startTutorial(),450); else if(returning) UI.queueAnim({type:'celebrate',title:`Welcome back, ${G.state.name}! 👋`,sub:`${G.dateStr()} · Net worth ${money(G.netWorth())}`}); UI.playQueue(); }
+function enterGame(returning){ try{ if(xmasDockOn()) setTimeout(()=>{ const b=$('dkXmas'); if(b){ b.classList.remove('xLand'); void b.offsetWidth; b.classList.add('xLand'); setTimeout(()=>b.classList.remove('xLand'),4200); } },900);   /* pulse the 🎄 Christmas Cheer button at login */ if(xmasMusicOk()&&xmasReal()&&localStorage.getItem('mm_xmusic')==='1'&&!XMUS.on){ XMUS.on=true; const go=()=>{ document.removeEventListener('pointerdown',go,true); xmasMusicPlay(); }; document.addEventListener('pointerdown',go,true); } }catch(e){} showScreen('gameScreen'); $('ticker').innerHTML=''; LIVE.start(); TAB='home'; SUB.gshow=G.state.avatar.gender; render(); if(returning&&siOn()){ setTimeout(siStart,450); return; } if(returning&&G.state.si&&G.state.si.stage==='home'){ G.state.si={done:true}; G.save(); } if(returning && !tutSeen()) setTimeout(()=>startTutorial(),450); else if(returning) UI.queueAnim({type:'celebrate',title:`Welcome back, ${G.state.name}! 👋`,sub:`${G.dateStr()} · Net worth ${money(G.netWorth())}`}); UI.playQueue(); }
 let HOME_BIG=false;
 function setTab(t){ sceneFullClose(); if(siOn()&&t!=='invest'){ toast(`💰 First invest all of your ${money(SI_AMT)} and press ✅ Confirm`); siGuide(); return; } if(G.state&&G.state.si&&G.state.si.stage==='home'&&t==='home'){ G.state.si={done:true}; G.save(); siHide(); TAB='home'; UI.showMore=false; render(); window.scrollTo({top:0}); setTimeout(()=>startTutorial(),350); return; } if(garPending()&&!(t==='garage'||(t==='shop'&&SUB.shop==='garage'))){ garLeave(()=>setTab(t)); return; } if(t==='home') HOME_BIG=false; if(t!=='shop') CAR_PULSE_ON=null; if(t!=='invest'&&!LEAVE_OK&&needConfirm()){ confirmLeave(()=>setTab(t)); return; } LEAVE_OK=false; if(t==='shop'&&TAB!=='shop') SUB.shop='stuff'; if(['garage','property','wardrobe'].includes(t)){ SUB.shop=t; t='shop'; } if(t==='invest'&&TAB!=='invest'&&!SUB.keepMore) SUB.invMore=false; SUB.keepMore=false; TAB=t; render(); window.scrollTo({top:0,behavior:'smooth'}); }
 // go somewhere and pulse the button the player needs to press
@@ -5696,7 +5696,7 @@ window.addEventListener('resize',()=>{ try{ fitFsScene(); }catch(e){} });
 function render(){ nwTipHide(); setTimeout(()=>{ try{ fitFsScene(); }catch(e){} },0); if($('sceneFull')) setTimeout(sceneFullFill,0); if(TAB==='shop'&&G.state) G.state.lastShopM=G.state.month; renderTop(); renderNav(); const tk=$('ticker'); if(tk && $('main').contains(tk)) $('nav').after(tk); if(!$('ticker').innerHTML) renderTicker(); const m=$('main'); const fn={home:tabHome,invest:tabInvest,maths:tabMaths,career:tabCareer,shop:tabShop,garage:tabGarage,property:tabProperty,wardrobe:tabWardrobe,stuff:tabStuff,report:tabReport,save:tabSave}[TAB]; m.innerHTML=fn(); afterRender(); }
 function renderTop(){ const s=G.state; const nw=G.netWorth(); const lvl=s.level; const next=LEVELS[lvl]||null;
   $('topbar').innerHTML=`<span class="brand">MONEY MOVES</span>
-  <button id="tutBtn" class="tutTop ${tutSeen()?'':'pulseBtn'}" title="How to play" aria-label="How to play" onclick="helpMenu()">❓</button>
+  <button id="tutBtn" class="tutTop" title="How to play" aria-label="How to play" onclick="helpMenu()">❓</button>
   <button id="homeTopBtn" class="tutTop homeTop" title="Save and go back to the start screen" aria-label="Save and go back to the start screen" onclick="homeAsk()">🏠</button>
   <div class="stat"><small>${CLOUD.on()&&canCloud(s)?`<span id="cloudIco" class="cloudIco ${CLOUD.state}" title="${esc((CLOUD_TXT[CLOUD.state]||['',''])[1])}" onclick="cloudIcoClick()">${(CLOUD_TXT[CLOUD.state]||[''])[0]}</span> `:''}${esc(s.name)} · age ${G.age()}</small><b>${G.dateStr()}</b></div>
   <div class="stat" style="cursor:help" onmouseenter="happyTip(this)" onmouseleave="nwTipHide()"><small>${s.happiness>75?'😄':s.happiness>40?'🙂':'😩'} Happiness ⓘ</small><div class="hbar"><i style="width:${s.happiness}%;background-position:${-90+s.happiness*0.9}px 0"></i></div></div>
@@ -5747,7 +5747,7 @@ function tabHome(){ const s=G.state, L=s.last; const home=G.homeObj(); const has
    <div id="hJob" class="jobRow"><span class="jobIco">💼</span><div class="jobTxt"><small>My job</small><b>${esc(G.jobLevel()[0])}</b></div><div class="jobTxt"><small>Pay per month</small><b class="pos">${money(G.salary()/12)}</b></div><button id="hJobBtn" class="btn gold" onclick="setTab('career')">💼 My job</button></div>`;
   const FSM=!!(document.fullscreenElement||document.webkitFullscreenElement);
   const sceneCard=`<div class="card" style="padding:8px" id="hScene"><div class="sceneWrap miniScene${FSM?' fsScene':''}" style="cursor:pointer" title="Click to see it full screen" onclick="sceneClick(event)">${sceneSVG(G,true)}</div></div>`;
-  return `${xmasBar()}<div class="homeGrid${FSM?' fsHome':''}"><div>
+  return `<div class="homeGrid${FSM?' fsHome':''}"><div>
    <div class="focusBox"><div class="focusTag">⭐ Focus on these each month</div>
    <button id="bigCheck" class="bigCheck ${clTodo()?'pulseSoft':'allDone'}" onclick="openChecklist()"><span style="font-size:40px">📋</span><span style="flex:1;text-align:left"><b style="font-size:24px">MY CHECKLIST</b><br><span style="font-size:15px">${clTodo()?`${clTodo()} thing${clTodo()>1?'s':''} to do before next month – tap here to see what to do!`:'All done! You can press Next Month 🎉'}</span></span><span class="bigCheckCount">${(()=>{const c=G.checklist(); return c.must.filter(i=>i.done).length+'/'+c.must.length;})()}</span></button>
    ${act}
@@ -6653,10 +6653,11 @@ function adventModal(extra=''){ const t=xmasDate(), s=G.state; const cols=['#c81
   modal(`<h2 style="margin-top:0">🎄 Advent calendar</h2>${extra}<div class="mut" style="font-size:14px">Open a door each day from 14 to 17 December for a small gift: cash, Christmas clothes or extra happiness. Missed a day? You can still open that door until the 17th.</div><div class="advGrid">${doors}</div><div class="btns" style="justify-content:center"><button class="btn gold" onclick="closeModal()">Done</button></div>`); }
 /* ---- Christmas music (Jingle Bells, played with WebAudio) + sleigh bells on purchases ---- */
 const XMUS={on:false, timer:null};
+function xmasMusicOk(){ const s=G.state; return !!(s&&(s.teacher||s.test)); }   /* Chris: Christmas music only for the teacher login and the #test page */
 function xmasBells(t0,v=.05){ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const t=t0??AC.currentTime; for(let i=0;i<7;i++){ const o=AC.createOscillator(), g=AC.createGain(); o.type='triangle'; o.frequency.setValueAtTime(2600+Math.random()*1600,t+i*.045); g.gain.setValueAtTime(0,t+i*.045); g.gain.linearRampToValueAtTime(v,t+i*.045+.005); g.gain.exponentialRampToValueAtTime(.0005,t+i*.045+.18); o.connect(g); g.connect(AC.destination); o.start(t+i*.045); o.stop(t+i*.045+.2); } }
 const JINGLE=[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[64,1],[62,1],[62,1],[64,1],[62,2],[67,2],
   [64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[67,1],[67,1],[65,1],[62,1],[60,4]];
-function xmasMusicPlay(){ if(!XMUS.on||MUTE) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const beat=.27; let t=AC.currentTime+.1;
+function xmasMusicPlay(){ if(!XMUS.on||MUTE||!xmasMusicOk()) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const beat=.27; let t=AC.currentTime+.1;
   for(const [n,b] of JINGLE){ const f=440*Math.pow(2,(n-69)/12), o=AC.createOscillator(), g=AC.createGain(), o2=AC.createOscillator(), g2=AC.createGain(); o.type='triangle'; o.frequency.value=f; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.07,t+.02); g.gain.exponentialRampToValueAtTime(.002,t+b*beat*.95); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+b*beat);
     o2.type='sine'; o2.frequency.value=f/2; g2.gain.setValueAtTime(0,t); g2.gain.linearRampToValueAtTime(.035,t+.02); g2.gain.exponentialRampToValueAtTime(.002,t+b*beat*.9); o2.connect(g2); g2.connect(AC.destination); o2.start(t); o2.stop(t+b*beat); t+=b*beat; }
   for(let k=0;k<16;k++) xmasBells(AC.currentTime+.1+k*beat*4,.018);
@@ -6671,7 +6672,7 @@ function sceneSnow(){ return `<g pointer-events="none">${Array.from({length:70},
 // ---------- tiny sound effects (WebAudio) ----------
 let AC=null, MUTE=false;
 function sound(type){ if(MUTE) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const t=AC.currentTime; const tone=(f,st,d,typ='sine',v=.12)=>{ const o=AC.createOscillator(),g=AC.createGain(); o.type=typ; o.frequency.setValueAtTime(f,t+st); g.gain.setValueAtTime(0,t+st); g.gain.linearRampToValueAtTime(v,t+st+.01); g.gain.exponentialRampToValueAtTime(.001,t+st+d); o.connect(g); g.connect(AC.destination); o.start(t+st); o.stop(t+st+d+.05); };
-  if(type==='ching'){ tone(1320,0,.15,'triangle'); tone(1760,.08,.3,'triangle'); if(xmasReal()) xmasBells(t+.05); }   /* jingle bells on purchases in December */
+  if(type==='ching'){ tone(1320,0,.15,'triangle'); tone(1760,.08,.3,'triangle'); if(xmasReal()&&xmasMusicOk()) xmasBells(t+.05); }   /* jingle bells on purchases in December */
   if(type==='low'){ tone(300,0,.25,'sine',.08); }
   if(type==='fanfare'){ [523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.3,'triangle',.1)); }
   if(type==='door'){ tone(180,0,.12,'square',.05); }
@@ -6950,7 +6951,6 @@ function placeDock(pos){ const d=$('floatDock'); if(!d) return; DOCK_POS=pos; d.
 function xmasDockOn(){ return !!(G.state&&(xmasReal()||xmasGameDec(G.state))); }
 const XMAS_ITEMS=[
   ['lights','🏡','Christmas lights for your house','Make your home glow like a real Christmas lights house: lights on every edge, a star, reindeer on the roof, an inflatable Santa, a light arch and more. (My Home → Renovations)'],
-  ['fence','🪵','White picket fence','The picket fence now goes right across your yard.'],
   ['sleigh','🛷',"Santa's sleigh","Pulled by 3 reindeer (Rudolph's nose glows!). Find it in Special Vehicles and customise it."],
   ['clothes','🎅','Christmas clothes','Santa hats, elf hats, antlers, Christmas jumpers, a Santa suit, elf boots and more.'],
   ['jumper','👕','Christmas jumper day bonus','Wear anything from the Christmas clothes in December and get a bonus each month.'],
@@ -6963,9 +6963,11 @@ function xmasGo(k){ const s=G.state; LEAVE_OK=true; SUB.sel=SUB.sel||{};
   if(k==='lights'||k==='fence'){ if(!s.houses.length){ toast('🏡 Buy a house first, then add Christmas lights to it'); goDo('shop','houses',null); return; } SUB.sel.house=s.display.home||s.houses[0].uid; goDo('shop','property','reno_'+(k==='lights'?'xmas':'fence')); return; }
   if(k==='sleigh'){ const it=STUFF_LIST.find(i=>i.name==="Santa's sleigh"); goDo('shop','toys','card_'+it.id); return; }
   if(k==='clothes'||k==='jumper'){ SUB.cloth='xmas'; goDo('shop','clothes','cloth_xmas'); return; }
-  if(k==='advent') return goDo('home',null,'xAdvent'); if(k==='music') return goDo('home',null,'xMusic'); if(k==='sale') return goDo('home',null,xmasGameDec(s)?'xSale':'xJumper');
+  if(k==='advent'){ if(!xmasReal()) return toast('🗓️ The advent calendar opens in December'); return adventModal(); }
+  if(k==='music'){ xmasMusicToggle(); return toast(XMUS.on?'🎵 Christmas music on':'🔇 Christmas music off'); }
+  if(k==='sale'){ if(!xmasGameDec(s)) toast('🎁 The Boxing Day Sale is on every December in the game'); else toast(`🎁 Boxing Day Sale: ${XSALE_PCT*100}% back, ${money(Math.max(0,XSALE_CAP-(s.saleM===s.month?s.saleUsed||0:0)))} of savings left this month`); return goDo('shop','clothes',null); }
   if(k==='maths') return goDo('home',null,'mathsAns'); goDo('home',null,'hScene'); }
-function xmasList(go){ return `<div class="xList">${XMAS_ITEMS.map(([k,ic,n,d])=>`<div class="xRow"><span class="xIc">${ic}</span><div style="flex:1;min-width:0"><b>${n}</b><div class="mut" style="font-size:13px">${d}</div></div><button class="btn gold small" onclick="${go}('${k}')">Go ➜</button></div>`).join('')}</div>`; }
+function xmasList(go){ return `<div class="xList">${XMAS_ITEMS.filter(([k])=>k!=='music'||xmasMusicOk()).map(([k,ic,n,d])=>`<div class="xRow"><span class="xIc">${ic}</span><div style="flex:1;min-width:0"><b>${n}</b><div class="mut" style="font-size:13px">${d}</div></div><button class="btn gold small" onclick="${go}('${k}')">Go ➜</button></div>`).join('')}</div>`; }
 function xmasPage(){ modal(`<h2 style="margin-top:0">🎄 Christmas Cheer in Money Moves</h2><div class="mut" style="font-size:14px;margin-bottom:6px">Everything new for Christmas Cheer. Tap Go to jump straight to it.</div>${xmasList('xmasPageGo')}<div class="btns" style="justify-content:center"><button class="btn ghost" onclick="closeModal()">Close</button></div>`); }
 function xmasPageGo(k){ closeModal(); xmasGo(k); }
 /* the pop-up: on Got it / Go it shrinks and flies into the 🎄 button, so players see where to find it again */
