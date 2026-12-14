@@ -221,6 +221,12 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 .xmasBtn2{background:rgba(255,255,255,.14)!important;color:#fff!important;border-color:rgba(255,255,255,.4)!important}
 .xBadge{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:#c8102e;color:#fff;font-size:13px}
 .xSale{flex:1;min-width:220px;color:#fff;font-weight:700;font-size:14px;text-shadow:0 1px 2px #000}
+.xList{display:flex;flex-direction:column;gap:6px;max-height:56vh;overflow:auto;padding-right:4px}
+.xRow{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border-radius:12px;padding:8px 10px}
+.xIc{font-size:28px;width:36px;text-align:center}
+.xNotice h2{color:#ffd23f}
+#floatDock #dkXmas{background:linear-gradient(180deg,#c8102e,#8e0a1f);border-color:#ffd23f}
+#floatDock #dkXmas.xLand{animation:pulseBuy .7s ease-in-out 6}
 .advGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}
 .advDoor{border:2px dashed rgba(255,255,255,.55);border-radius:10px;color:#fff;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:default;opacity:.55;font-family:inherit}
 .advDoor b{font-size:22px}.advDoor small{font-size:11px}
@@ -5742,7 +5748,7 @@ function tabHome(){ const s=G.state, L=s.last; const home=G.homeObj(); const has
   const mj=`   <div id="hMaths" class="mathsRow">${mathsCard(true)}</div>
    <div id="hJob" class="jobRow"><span class="jobIco">💼</span><div class="jobTxt"><small>My job</small><b>${esc(G.jobLevel()[0])}</b></div><div class="jobTxt"><small>Pay per month</small><b class="pos">${money(G.salary()/12)}</b></div><button id="hJobBtn" class="btn gold" onclick="setTab('career')">💼 My job</button></div>`;
   const FSM=!!(document.fullscreenElement||document.webkitFullscreenElement);
-  const sceneCard=`<div class="card" style="padding:8px"><div class="sceneWrap miniScene${FSM?' fsScene':''}" style="cursor:pointer" title="Click to see it full screen" onclick="sceneClick(event)">${sceneSVG(G,true)}</div></div>`;
+  const sceneCard=`<div class="card" style="padding:8px" id="hScene"><div class="sceneWrap miniScene${FSM?' fsScene':''}" style="cursor:pointer" title="Click to see it full screen" onclick="sceneClick(event)">${sceneSVG(G,true)}</div></div>`;
   return `${xmasBar()}<div class="homeGrid${FSM?' fsHome':''}"><div>
    <div class="focusBox"><div class="focusTag">⭐ Focus on these each month</div>
    <button id="bigCheck" class="bigCheck ${clTodo()?'pulseSoft':'allDone'}" onclick="openChecklist()"><span style="font-size:40px">📋</span><span style="flex:1;text-align:left"><b style="font-size:24px">MY CHECKLIST</b><br><span style="font-size:15px">${clTodo()?`${clTodo()} thing${clTodo()>1?'s':''} to do before next month – tap here to see what to do!`:'All done! You can press Next Month 🎉'}</span></span><span class="bigCheckCount">${(()=>{const c=G.checklist(); return c.must.filter(i=>i.done).length+'/'+c.must.length;})()}</span></button>
@@ -6199,11 +6205,11 @@ function carCard(c){ const p=priceTag(c.price,'car'); const own=G.state.cars.fil
 function specialGrid(){ const list=[...STUFF_CATS.toys.items,...CAR_LIST.filter(isSpecialCar)].sort((a,b)=>a.price-b.price); return `<div class="grid">${ownSplit(list, x=>x.body?G.state.cars.some(y=>y.id===x.id):G.state.stuff.includes(x.id), x=>x.body?carCard(x):stuffCard(x))}</div>`; }
 function ownSplit(list,isOwn,fn,mid=''){ const mine=list.filter(isOwn); if(!mine.length) return mid+list.map(fn).join('');
   return `<div class="ownSep">✅ You own</div>${mine.map(fn).join('')}${mid}<div class="ownSep buySep">🛒 Buy more</div>${list.filter(x=>!isOwn(x)).map(fn).join('')}`; }
-function stuffCard(it){ const p=priceTag(it.price,'stuff'); const n=G.state.stuff.filter(x=>x===it.id).length; const can=!p.locked&&G.state.cash>=it.price&&(it.repeat||!n); return `<div class="item ${p.locked?'locked':''}">${n?`<span class="ownTag">${it.repeat?`Been ×${n}`:'Owned'}</span>`:''}${p.locked?`<span class="lockTag">🔒 Level ${p.lv}</span>`:''}<div class="pic emoji" style="background:linear-gradient(160deg,hsl(${(it.price*7)%360} 60% 45%),#241a5c)">${stuffArt(it)}</div>${tierTag(it.price,'stuff')}<h4>${esc(it.name)}</h4>${/court$/.test(it.name)?'<div class="desc">*Added to your backyard, behind your house (shows on your home picture).</div>':''}${it.name==='Zenith Transformer'?'<div class="desc">🤖 Transforms into a giant robot! Press <b>Transform</b> to switch between car and robot.</div>':''}${p.html}<button class="btn small ${can?'green':'ghost'}" ${can?'':'disabled'} onclick="buyAsk('stuff','${it.id}')">${n&&!it.repeat?'Owned ✓':'Buy'}</button>${n&&TOY_CUST[it.name]?`<button id="cust_${it.id}" class="btn small" style="margin-top:6px;width:100%;background:linear-gradient(135deg,#8a2be2,#c13cff);color:#fff" onclick="toyCustGo('${it.id}')">🔧 Customise</button>`+(n&&it.name==='Zenith Transformer'?`<button id="zentf_${it.id}" class="btn small" style="margin-top:6px;width:100%;background:linear-gradient(135deg,#1e6bff,#29d3ff);color:#fff" onclick="zenToggle('${it.id}')">🤖 Transform ${toyCur(G.state,it.id,'mode')==='robot'?'to car':'to robot'}</button>`:''):''}</div>`; }
+function stuffCard(it){ const p=priceTag(it.price,'stuff'); const n=G.state.stuff.filter(x=>x===it.id).length; const can=!p.locked&&G.state.cash>=it.price&&(it.repeat||!n); return `<div class="item ${p.locked?'locked':''}" id="card_${it.id}">${n?`<span class="ownTag">${it.repeat?`Been ×${n}`:'Owned'}</span>`:''}${p.locked?`<span class="lockTag">🔒 Level ${p.lv}</span>`:''}<div class="pic emoji" style="background:linear-gradient(160deg,hsl(${(it.price*7)%360} 60% 45%),#241a5c)">${stuffArt(it)}</div>${tierTag(it.price,'stuff')}<h4>${esc(it.name)}</h4>${/court$/.test(it.name)?'<div class="desc">*Added to your backyard, behind your house (shows on your home picture).</div>':''}${it.name==='Zenith Transformer'?'<div class="desc">🤖 Transforms into a giant robot! Press <b>Transform</b> to switch between car and robot.</div>':''}${p.html}<button class="btn small ${can?'green':'ghost'}" ${can?'':'disabled'} onclick="buyAsk('stuff','${it.id}')">${n&&!it.repeat?'Owned ✓':'Buy'}</button>${n&&TOY_CUST[it.name]?`<button id="cust_${it.id}" class="btn small" style="margin-top:6px;width:100%;background:linear-gradient(135deg,#8a2be2,#c13cff);color:#fff" onclick="toyCustGo('${it.id}')">🔧 Customise</button>`+(n&&it.name==='Zenith Transformer'?`<button id="zentf_${it.id}" class="btn small" style="margin-top:6px;width:100%;background:linear-gradient(135deg,#1e6bff,#29d3ff);color:#fff" onclick="zenToggle('${it.id}')">🤖 Transform ${toyCur(G.state,it.id,'mode')==='robot'?'to car':'to robot'}</button>`:''):''}</div>`; }
 function stuffGrid(ck){ const cat=STUFF_CATS[ck]; return `<div class="grid">${ownSplit(cat.items, it=>!it.repeat&&G.state.stuff.includes(it.id), stuffCard)}</div>`; }
 function shopClothes(){ const s=G.state; const cat=SUB.cloth; const g=SUB.gshow||s.avatar.gender;
   const ow=s.avatar.outfit.outer&&CLOTH[s.avatar.outfit.outer]; const remBtn=ow?`<button id="removeOuterBtn" class="removeOuter" onclick="G.unequip('outer');toast('${ow.cat==='jumpers'||ow.cat==='xmas'?'Jumper':'Jacket'} taken off');render()">❌ Remove ${ow.cat==='jumpers'||ow.cat==='xmas'?'jumper':'jacket'}</button>`:'';
-  let h=`<div class="subnav">${Object.entries(CLOTH_CATS).map(([k,c])=>`<button class="${cat===k?'on':''}" onclick="SUB.cloth='${k}';render()">${c.icon} ${c.name}</button>`).join('')}${remBtn}</div>
+  let h=`<div class="subnav">${Object.entries(CLOTH_CATS).map(([k,c])=>`<button id="cloth_${k}" class="${cat===k?'on':''}" onclick="SUB.cloth='${k}';render()">${c.icon} ${c.name}</button>`).join('')}${remBtn}</div>
   <div class="optRow"><button class="opt ${g==='m'?'sel':''}" onclick="SUB.gshow='m';render()">👦 Boys' range</button><button class="opt ${g==='f'?'sel':''}" onclick="SUB.gshow='f';render()">👧 Girls' range</button></div>`;
   const items=CLOTHES.filter(c=>c.cat===cat&&c.g===g).sort((a,b)=>a.price-b.price);
   h+=`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))">${ownSplit(items, it=>s.clothes.includes(it.id), it=>{ const p=priceTag(it.price,'cloth'); const own=s.clothes.includes(it.id); const can=!p.locked&&s.cash>=it.price;
@@ -6339,7 +6345,7 @@ function tabProperty(){ const s=G.state; if(!s.houses.length) return `<div class
    </div></div>
    <div class="card" id="renoCard"><h3>🔨 Renovations</h3><div class="mut" style="font-size:13px">Renos make your home look amazing and add value.</div>
     ${renos.map(([k,r])=>{ const cost=G.renoCost(sel,k); const done=sel.renos[k]&&k!=='paint'; return k==='paint'? `<div class="label">${r.icon} ${r.name} – ${money(cost)}</div><div class="optRow">${WALL_COLOURS.map(([n,c])=>`<button class="swatch ${(RP&&RP.k==='paint'?RP.c===c:sel.renos.paintColor===c)?'sel':''}" title="${n}" style="background:${c}" onclick="RENO_PREV={u:'${sel.uid}',k:'paint',c:'${c}',n:'${n}'};renoRender()"></button>`).join('')}</div>`+(RP&&RP.k==='paint'?`<div style="display:flex;align-items:center;gap:10px;margin:6px 0 10px"><span class="mut">${esc(RP.n)}</span><span class="btn small gold pulseBtn renoBuyIn" role="button" onclick="renoBuyAsk()">Buy for ${money(cost)}</span></div>`:'')
-     : `<button class="modBtn ${done?'on':''} ${RP&&RP.k===k?'prevOn':''}" ${done?'disabled':''} onclick="RENO_PREV={u:'${sel.uid}',k:'${k}'};renoRender()"><span>${r.icon} ${r.name}<br><small>adds ≈ ${money(cost*r.val)} value</small></span>${done?'<b class="pos">✅ Done</b>':RP&&RP.k===k?`<span class="btn small gold pulseBtn renoBuyIn" role="button" onclick="event.stopPropagation();renoBuyAsk()">Buy for ${money(cost)}</span>`:`<b class="goldT">${money(cost)}</b>`}</button>`; }).join('')}
+     : `<button id="reno_${k}" class="modBtn ${done?'on':''} ${RP&&RP.k===k?'prevOn':''}" ${done?'disabled':''} onclick="RENO_PREV={u:'${sel.uid}',k:'${k}'};renoRender()"><span>${r.icon} ${r.name}<br><small>adds ≈ ${money(cost*r.val)} value</small></span>${done?'<b class="pos">✅ Done</b>':RP&&RP.k===k?`<span class="btn small gold pulseBtn renoBuyIn" role="button" onclick="event.stopPropagation();renoBuyAsk()">Buy for ${money(cost)}</span>`:`<b class="goldT">${money(cost)}</b>`}</button>`; }).join('')}
     ${Object.entries(COURT_KEYS).map(([k,n])=>{ const it=STUFF_LIST.find(i=>i.name===n); if(!it) return ''; const done=s.stuff.includes(it.id), lk=s.level<levelReq(it.price,'stuff'); return `<button class="modBtn courtOpt ${done?'on':''} ${RP&&RP.k===k?'prevOn':''}" ${done?'disabled':''} onclick="RENO_PREV={u:'${sel.uid}',k:'${k}'};renoRender()"><span>${k==='court_tennis'?'🎾':'🏀'} ${n}<br><small>${lk?`🔒 unlocks at level ${levelReq(it.price,'stuff')}`:'goes beside your home'}</small></span>${done?'<b class="pos">✅ Done</b>':RP&&RP.k===k?`<span class="btn small gold pulseBtn renoBuyIn" role="button" onclick="event.stopPropagation();renoBuyAsk()">Buy for ${money(it.price)}</span>`:`<b class="goldT">${money(it.price)}</b>`}</button>`; }).join('')}
    </div></div>`; }
 const COURT_KEYS={court_bball:'Backyard basketball court',court_tennis:'Private tennis court'};
@@ -6659,8 +6665,8 @@ function xmasMusicPlay(){ if(!XMUS.on||MUTE) return; try{ AC=AC||new (window.Aud
 function xmasMusicToggle(){ XMUS.on=!XMUS.on; try{ localStorage.setItem('mm_xmusic',XMUS.on?'1':'0'); }catch(e){} clearTimeout(XMUS.timer); if(XMUS.on) xmasMusicPlay(); else if(AC){ try{ AC.close(); }catch(e){} AC=null; } render(); }
 /* ---- festive bar on the Home screen ---- */
 function xmasBar(){ const s=G.state; if(!xmasOn(s)) return ''; const real=xmasReal(), n=real?adventReady():0, wear=xmasWearing(s), sale=xmasGameDec(s), left=sale?Math.max(0,XSALE_CAP-(s.saleM===s.month?s.saleUsed||0:0)):0;
-  return `<div class="xmasBar">${real?`<button class="btn xmasBtn ${n?'pulseBtn':''}" onclick="adventModal()">🎄 Advent calendar${n?` <span class="xBadge">${n}</span>`:''}</button><button class="btn ghost xmasBtn2" onclick="xmasMusicToggle()">${XMUS.on?'🔇 Stop music':'🎵 Christmas music'}</button>`:''}
-   <button class="btn ghost xmasBtn2" onclick="setTab('shop');SUB.shop='clothes';SUB.cloth='xmas';render()">${wear?'✅ Christmas jumper day bonus on':'👕 Wear Christmas clothes for a bonus'}</button>${sale?`<span class="xSale">🎁 BOXING DAY SALE this month: get ${XSALE_PCT*100}% back on clothes, cars, cool stuff &amp; special vehicles (${money(left)} of savings left)</span>`:''}</div>`; }
+  return `<div class="xmasBar">${real?`<button id="xAdvent" class="btn xmasBtn ${n?'pulseBtn':''}" onclick="adventModal()">🎄 Advent calendar${n?` <span class="xBadge">${n}</span>`:''}</button><button id="xMusic" class="btn ghost xmasBtn2" onclick="xmasMusicToggle()">${XMUS.on?'🔇 Stop music':'🎵 Christmas music'}</button>`:''}
+   <button id="xJumper" class="btn ghost xmasBtn2" onclick="setTab('shop');SUB.shop='clothes';SUB.cloth='xmas';render()">${wear?'✅ Christmas jumper day bonus on':'👕 Wear Christmas clothes for a bonus'}</button>${sale?`<span id="xSale" class="xSale">🎁 BOXING DAY SALE this month: get ${XSALE_PCT*100}% back on clothes, cars, cool stuff &amp; special vehicles (${money(left)} of savings left)</span>`:''}</div>`; }
 /* ---- falling snow over the home picture in December ---- */
 function sceneSnow(){ return `<g pointer-events="none">${Array.from({length:70},(_,i)=>{ const x=(i*137)%1000, r=2.2+(i%4)*1.1, du=7+(i%9)*1.3, de=-((i*1.7)%du); return `<g class="snowF" style="animation-duration:${du.toFixed(1)}s;animation-delay:${de.toFixed(1)}s"><circle cx="${x}" cy="-20" r="${r}" fill="#fff" opacity="${(0.6+(i%3)*0.15).toFixed(2)}"/></g>`; }).join('')}</g>`; }
 // ---------- tiny sound effects (WebAudio) ----------
@@ -6941,16 +6947,52 @@ let DOCK_POS='br';
 try{ const v=localStorage.getItem('mm_dock2'); if(['tl','tr','bl','br'].includes(v)) DOCK_POS=v; }catch(e){}
 function placeDock(pos){ const d=$('floatDock'); if(!d) return; DOCK_POS=pos; d.style.top=d.style.bottom=d.style.left=d.style.right='auto';
   d.style[pos[0]==='t'?'top':'bottom']='10px'; d.style[pos[1]==='l'?'left':'right']='10px'; document.body.classList.toggle('dock-tl',pos==='tl'&&d.classList.contains('show')); document.body.classList.toggle('dock-tr',pos==='tr'&&d.classList.contains('show')); document.body.classList.toggle('dock-br',pos==='br'&&d.classList.contains('show')); }
+/* ---- Christmas pop-up + 🎄 Christmas page (opened from the 🎄 button beside the floating Home button) ---- */
+function xmasDockOn(){ return !!(G.state&&(xmasReal()||xmasGameDec(G.state))); }
+const XMAS_ITEMS=[
+  ['lights','🏡','Christmas lights for your house','Make your home glow like a real Christmas lights house: lights on every edge, a star, reindeer on the roof, an inflatable Santa, a light arch and more. (My Home → Renovations)'],
+  ['fence','🪵','White picket fence','The picket fence now goes right across your yard.'],
+  ['sleigh','🛷',"Santa's sleigh","Pulled by 3 reindeer (Rudolph's nose glows!). Find it in Special Vehicles and customise it."],
+  ['clothes','🎅','Christmas clothes','Santa hats, elf hats, antlers, Christmas jumpers, a Santa suit, elf boots and more.'],
+  ['jumper','👕','Christmas jumper day bonus','Wear anything from the Christmas clothes in December and get a bonus each month.'],
+  ['advent','🗓️','Advent calendar','Open a door each school day until Christmas for a small gift.'],
+  ['music','🎵','Christmas music','Turn on Jingle Bells while you play. Listen for sleigh bells when you buy things!'],
+  ['sale','🎁','Boxing Day Sale','Every December in the game: get 25% back on clothes, cars, cool stuff and special vehicles.'],
+  ['maths','🧮','Christmas maths','Money Maths questions get a Christmas theme in December.'],
+  ['snow','❄️','Snow','Watch the snow fall on your home in December.']];
+function xmasGo(k){ const s=G.state; LEAVE_OK=true; SUB.sel=SUB.sel||{};
+  if(k==='lights'||k==='fence'){ if(!s.houses.length){ toast('🏡 Buy a house first, then add Christmas lights to it'); goDo('shop','houses',null); return; } SUB.sel.house=s.display.home||s.houses[0].uid; goDo('shop','property','reno_'+(k==='lights'?'xmas':'fence')); return; }
+  if(k==='sleigh'){ const it=STUFF_LIST.find(i=>i.name==="Santa's sleigh"); goDo('shop','toys','card_'+it.id); return; }
+  if(k==='clothes'||k==='jumper'){ SUB.cloth='xmas'; goDo('shop','clothes','cloth_xmas'); return; }
+  if(k==='advent') return goDo('home',null,'xAdvent'); if(k==='music') return goDo('home',null,'xMusic'); if(k==='sale') return goDo('home',null,xmasGameDec(s)?'xSale':'xJumper');
+  if(k==='maths') return goDo('home',null,'mathsAns'); goDo('home',null,'hScene'); }
+function xmasList(go){ return `<div class="xList">${XMAS_ITEMS.map(([k,ic,n,d])=>`<div class="xRow"><span class="xIc">${ic}</span><div style="flex:1;min-width:0"><b>${n}</b><div class="mut" style="font-size:13px">${d}</div></div><button class="btn gold small" onclick="${go}('${k}')">Go ➜</button></div>`).join('')}</div>`; }
+function xmasPage(){ modal(`<h2 style="margin-top:0">🎄 Christmas in Money Moves</h2><div class="mut" style="font-size:14px;margin-bottom:6px">Everything new for Christmas. Tap Go to jump straight to it.</div>${xmasList('xmasPageGo')}<div class="btns" style="justify-content:center"><button class="btn ghost" onclick="closeModal()">Close</button></div>`); }
+function xmasPageGo(k){ closeModal(); xmasGo(k); }
+/* the pop-up: on Got it / Go it shrinks and flies into the 🎄 button, so players see where to find it again */
+function xmasNotice(){ const s=G.state; s.xn=s.xn||{n:0}; s.xn.n++; if(s.xn.n===1) s.xn.first=s.month; G.save();
+  modal(`<div class="xNotice"><h2 style="margin-top:0">🎄 Merry Christmas, ${esc(s.name)}!</h2><div style="font-size:15px;margin-bottom:6px">Money Moves has a Christmas update. Here's what's new:</div>${xmasList('xmasNoticeGo')}<div class="mut" style="font-size:13px;margin-top:6px">You can find all of this any time with the <b>🎄 Christmas</b> button next to the Home button.</div><div class="btns" style="justify-content:center"><button class="btn gold big" onclick="xmasNoticeGo(null)">Got it!</button></div></div>`);
+  const o=$('overlay'); if(o) o.dataset.lock='1'; }
+function xmasNoticeGo(k){ const m=document.querySelector('#overlay .modal'), b=$('dkXmas'); const done=()=>{ if(b){ b.classList.add('xLand'); setTimeout(()=>b.classList.remove('xLand'),4200); } if(k) xmasGo(k); };
+  if(!m||!b||b.offsetParent===null){ closeModal(); done(); return; }
+  const r=m.getBoundingClientRect(), t=b.getBoundingClientRect(), c=m.cloneNode(true); c.id='xFly'; c.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;z-index:9999;transform-origin:0 0;animation:none;transition:transform .9s cubic-bezier(.45,0,.55,1),opacity .9s cubic-bezier(.8,0,1,1);pointer-events:none;overflow:hidden`;
+  closeModal(); document.body.appendChild(c); const sx=t.width/r.width, sy=t.height/r.height;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ c.style.transform=`translate(${t.left-r.left}px,${t.top-r.top}px) scale(${sx},${sy})`; c.style.opacity='.15'; }));
+  setTimeout(()=>{ c.remove(); done(); },930); }
+/* when to show it: players already playing see it at their next login and again 6 months later; new players at month 3, reminder at month 9 */
+function xmasNoticeDue(){ const s=G.state; if(!s||!xmasReal()) return false; if(!s.xn){ s.xn={n:0,newP:(s.month||0)<3}; }
+  const x=s.xn; if(x.newP) return (x.n===0&&s.month>=3)||(x.n===1&&s.month>=9); return x.n===0||(x.n===1&&s.month>=(x.first||0)+6); }
+setInterval(()=>{ try{ if(!G.state||$('gameScreen').classList.contains('hidden')||TS||!$('overlay').classList.contains('hidden')||(G.state.si&&!G.state.si.done)||UI.playing||(UI.q&&UI.q.length)||document.querySelector('#sceneFull,#driveScene')) return; if(xmasNoticeDue()) xmasNotice(); }catch(e){} },2000);
 function updateDock(){
   let d=$('floatDock');
-  if(!d){ document.body.insertAdjacentHTML('beforeend','<div id="floatDock" title="Drag me to another corner"><span class="grip">⋮⋮</span><button id="dkHome" title="Home" aria-label="Home"><span class="dkIco">🏠</span>Home</button><button id="dkBuy" title="Buy all your upgrades" aria-label="Buy all"></button></div>'); d=$('floatDock'); initDockDrag(d); placeDock(DOCK_POS); }
+  if(!d){ document.body.insertAdjacentHTML('beforeend','<div id="floatDock" title="Drag me to another corner"><span class="grip">⋮⋮</span><button id="dkHome" title="Home" aria-label="Home"><span class="dkIco">🏠</span>Home</button><button id="dkXmas" title="Christmas" aria-label="Christmas"><span class="dkIco">🎄</span>Christmas</button><button id="dkBuy" title="Buy all your upgrades" aria-label="Buy all"></button></div>'); d=$('floatDock'); initDockDrag(d); placeDock(DOCK_POS); }
   const inGame=!!G.state && !$('gameScreen').classList.contains('hidden');
   d.classList.toggle('show',inGame); document.body.classList.toggle('dock-tl',inGame&&DOCK_POS==='tl'); document.body.classList.toggle('dock-tr',inGame&&DOCK_POS==='tr'); document.body.classList.toggle('dock-br',inGame&&DOCK_POS==='br');
   let tip=$('dockTip'); if(!tip){ document.body.insertAdjacentHTML('beforeend','<div id="dockTip">🚗 <b>Buying a car?</b> Cars start <b>stock</b> – once you\'ve bought one you can customise it in <b>My Stuff</b>.</div>'); tip=$('dockTip'); }
   const showTip=inGame&&TAB==='shop'&&SUB.shop==='cars'; tip.classList.toggle('show',showTip);
   if(showTip) requestAnimationFrame(()=>{ const r=d.getBoundingClientRect(), right=DOCK_POS[1]==='r'; tip.style.top=tip.style.bottom=tip.style.left=tip.style.right='auto'; if(DOCK_POS[0]==='b') tip.style.bottom=(innerHeight-r.bottom)+'px'; else tip.style.top=r.top+'px'; if(right) tip.style.right=(innerWidth-r.left+10)+'px'; else tip.style.left=(r.right+10)+'px';  });
   if(!inGame) return;
-  const h=$('dkHome'), c=$('dkBuy'), src=dockBuySrc();
+  const h=$('dkHome'), c=$('dkBuy'), src=dockBuySrc(); { const x=$('dkXmas'); if(x) x.style.display=xmasDockOn()?'':'none'; }
   h.className=(TAB==='home'?'on':TAB==='shop'&&SUB.shop!=='garage'?'':'homePulse'+(HOME_BIG?' pulseTarget':''));
   /* floating Buy all: only while customising with something picked to buy – copies the Buy all button on the page */
   c.style.display=src?'':'none'; c.className=src?'buyPulse':'';
@@ -6969,7 +7011,7 @@ function initDockDrag(d){
       d.classList.remove('dragging'); placeDock(pos); try{ localStorage.setItem('mm_dock2',pos); }catch(_){} } };
   d.addEventListener('pointerup',end); d.addEventListener('pointercancel',end);
   d.addEventListener('click',e=>{ if(moved){ moved=false; e.stopPropagation(); e.preventDefault(); return; }
-    const b=e.target.closest('button'); if(!b) return; if(b.id==='dkHome') setTab('home'); else if(b.id==='dkBuy'){ const s=dockBuySrc(); if(s) s.click(); } },true);
+    const b=e.target.closest('button'); if(!b) return; if(b.id==='dkHome') setTab('home'); else if(b.id==='dkXmas') xmasPage(); else if(b.id==='dkBuy'){ const s=dockBuySrc(); if(s) s.click(); } },true);
 }
 { const _rt=renderTop; renderTop=function(){ _rt(); updateDock(); updateFinishTab(); }; const _ss=showScreen; showScreen=function(id){ _ss(id); updateDock(); updateFinishTab(); }; }
 
