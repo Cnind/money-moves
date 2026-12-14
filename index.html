@@ -366,6 +366,10 @@ main>*{animation:fadeUp .35s ease-out both}
 .mpOdds{width:100%;border-collapse:collapse;font-size:12px}.mpOdds th{position:sticky;top:-8px;background:#0b0824;color:#ffd23f;text-align:left;padding:3px 4px}.mpOdds td{padding:3px 4px;border-top:1px solid rgba(255,255,255,.08)}.mpOdds td:nth-child(2),.mpOdds td:nth-child(3){white-space:nowrap;text-align:right}.mpOdds small{display:block;color:#9e97d6;font-size:10px}
 .mpModal{text-align:left;font-size:14px}.mpModal .mpOdds{font-size:13px}
 .mpVehH{margin:14px 0 8px}
+.dsBeams.mpRain{background:repeating-conic-gradient(rgba(255,90,90,.75) 0 6deg,transparent 6deg 12deg,rgba(255,210,63,.75) 12deg 18deg,transparent 18deg 24deg,rgba(43,217,124,.75) 24deg 30deg,transparent 30deg 36deg,rgba(41,182,255,.75) 36deg 42deg,transparent 42deg 48deg,rgba(180,90,255,.8) 48deg 54deg,transparent 54deg 60deg)}
+.mpMeter{display:flex;gap:6px;z-index:3}.mpMeter i{width:22px;height:8px;border-radius:4px;background:rgba(255,255,255,.12);transition:.3s}.mpMeter i.on{background:var(--c);box-shadow:0 0 10px var(--c)}
+.mpMeter i:last-child.on{background:linear-gradient(90deg,#ff5a5a,#ffd23f,#2bd97c,#29b6ff,#b45aff)}
+.mpBig .dsCardIn{animation:dsFlip 1.6s cubic-bezier(.2,.8,.3,1) both,dsFloat 3s 1.6s ease-in-out infinite}
 .mpI{display:block;width:100%;border:0;font:inherit;font-weight:800;cursor:pointer}.mpI:hover{filter:brightness(1.1)}
 .mpHint{display:none;position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:6px;white-space:nowrap;background:#0b0824;color:#fff;border:1px solid #29b6ff;border-radius:8px;padding:4px 8px;font-size:12px;font-weight:600;z-index:6;pointer-events:none}
 .mpI:hover .mpHint{display:block}
@@ -6387,7 +6391,7 @@ function packNewsSoon(tries=0){ const s=G.state; if(!s||(s.seen&&(s.seen.packNew
   const busy=!$('overlay').classList.contains('hidden')||UI.playing||UI.q.length||TS||(typeof siOn==='function'&&siOn())||$('gameScreen').classList.contains('hidden');
   if(busy){ setTimeout(()=>packNewsSoon(tries+1),3000); return; } packTip('cars',1); }
 // A game left open while the website is updated: check every 3 minutes and offer to reload, so everyone gets new things straight away.
-const BUILD='2026-12-14-packs4';
+const BUILD='2026-12-14-packs5';
 setInterval(async()=>{ try{ if(!/^https?:/.test(location.protocol)||BUILD_TOLD) return; const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():''); const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&G.state&&!$('gameScreen').classList.contains('hidden')){ BUILD_TOLD=true; const show=()=>{ if(!$('overlay').classList.contains('hidden')||UI.playing){ setTimeout(show,3000); return; }
     modal(`<div style="text-align:center"><div style="font-size:52px">✨</div><h2 style="padding-right:0!important">Money Moves just got an update!</h2><div class="mut">New things have been added. Reload to get them. Your game is saved first.</div><div class="btns" style="justify-content:center;margin-top:12px"><button id="updGo" class="btn green big" onclick="updReload()">🔄 Reload now</button><button class="btn ghost big" onclick="closeModal()">Later</button></div></div>`); }; show(); } }catch(e){} },180000);
@@ -7136,31 +7140,59 @@ function mpOpen(shop,kind){ const s=G.state, P=MP_PRICE[shop][kind], K=MP_KINDS[
   if(!pk.best||x.price>pk.best.price) pk.best={name:x.name,price:x.price};
   G.log(`🎁 ${K.name} pack: ${x.name} (worth ${money(x.price)})${dup?` – duplicate, sold for ${money(dup)}`:''}`, x.price>=P?'good':'');
   G.save(); UI.queueAnim({type:'mystery',kind,shop,price:P,win:a,x,dup}); render(); UI.playQueue(); }
-const MYST_MS=5200;
-function mpDur(a){ const b=a.win, ds=b.type==='stuff'&&b.item.name==='Death Star', t=ds?0:packOf(b); return MYST_MS+(ds?DS_REVEAL_MS:PACKS[t].ms)+(a.dup?2600:1400); }
-function mysteryReveal(a,inner,st,W,H,avH,L){ const s=G.state, K=MP_KINDS[a.kind], b=a.win, ds=b.type==='stuff'&&b.item.name==='Death Star', t=ds?7:packOf(b), P=ds?null:PACKS[t], I=packInfo(b);
+/* Mystery pack opening. No shape of the vehicle is ever shown before the reveal. Every pack starts the same (grey glow),
+   then the glow climbs up the rarity colours one step at a time: grey → teal → blue → purple → pink → orange → gold → rainbow.
+   It stops at the colour of the vehicle you actually won, so you never know how far it will go. Gold and better get a
+   "walkout" (clues + "It's… it's…!!"), and the celebration (fireworks, confetti, coins, shaking, rays) grows with every step. */
+const MP_LADDER=[['#9aa1ab','rgba(200,210,225,.5)','Here we go…'],['#2bd9b0','rgba(43,217,176,.6)','It’s glowing…'],['#4aa8ff','rgba(74,168,255,.65)','BLUE!'],['#9b6bff','rgba(155,107,255,.7)','PURPLE!! 😮'],['#ff5ad1','rgba(255,90,209,.75)','PINK?! 😲'],['#ffa63d','rgba(255,166,61,.8)','ORANGE!!! 😱'],['#ffd23f','rgba(255,210,63,.85)','GOLD!!!! 🤩'],['#ff7ae0','rgba(255,120,240,.9)','🌈 RAINBOW!!! NO WAY!!! 🤯'],['#ff3b3b','rgba(255,60,60,.95)','IT’S STILL GOING?!?! 💥']];
+const MP_STEP=750;
+function mpPlan(a){ const b=a.win, ds=b.type==='stuff'&&b.item.name==='Death Star', price=a.x.price, Lv=ds?8:bgTier(price,'veh'), t=ds?7:packOf(b);
+  let E=1700+Lv*MP_STEP+400; const walk=!ds&&Lv>=5; if(walk) E+=2400+(Lv>=7?900:0);
+  const total=ds? E+DS_REVEAL_MS : E+(Lv>=6?7200:Lv>=4?5600:4600)+(a.dup?1800:0); return {ds,Lv,t,E,walk,total}; }
+function mpDur(a){ return mpPlan(a).total; }
+function mysteryReveal(a,inner,st,W,H,avH,L){ const s=G.state, K=MP_KINDS[a.kind], b=a.win, pl=mpPlan(a), {ds,Lv,t,E}=pl, P=ds?null:PACKS[t], I=packInfo(b);
   const live=()=>inner.isConnected, T=(ms,fn)=>setTimeout(()=>{ if(live()) fn(); },ms);
   const cap=(tx,sub)=>{ const c=$('animCaption'), d=$('animSub'); if(c){ const n=c.cloneNode(false); n.textContent=tx; c.replaceWith(n); } if(d&&sub!=null){ const n=d.cloneNode(false); n.textContent=sub; d.replaceWith(n); } };
-  const glow=ds?'rgba(255,60,60,.9)':P.dull?'rgba(200,210,225,.55)':P.glow, beam=ds?'rgba(255,80,80,.55)':P.beam[P.beam.length-1];
-  inner.style.background='radial-gradient(ellipse at 50% 60%,#1b1440 0%,#07051a 55%,#000 100%)';
-  L('','inset:0','mpFog'); let sky=''; for(let i=0;i<40;i++) sky+=`<i style="left:${(i*61.8)%100}%;top:${(i*37.3)%100}%;animation-delay:${(i%9)*.2}s"></i>`; L(sky,'inset:0','dsStars');
-  const narrow=W<640, pH=Math.min(H*0.44,340), pW=pH*0.667, px=(W-pW)/2, py=H*0.44;
-  const beams=L('',`left:${W/2-900}px;top:${py+pH/2-900}px;width:1800px;height:1800px;--bc:${beam}`,'dsBeams');
-  const sil=L(`<div class="mpSilIn${I.wide?' wide':''}">${I.art}</div>`,`left:${W/2-Math.min(W*0.42,330)}px;width:${Math.min(W*0.84,660)}px;top:${H*0.1}px;height:${H*0.22}px;--sg:${glow}`,'mpSil');
-  const pack=L(mpPackSVG(a.kind,'mx'+a.kind),`left:${px}px;top:${py}px;width:${pW}px;height:${pH}px`,'dsPackDrop');
-  const qs=L(Array.from({length:7},(_,i)=>`<b style="left:${8+i*13}%;animation-delay:${i*.3}s">?</b>`).join(''),'inset:0','mpQs');
-  cap(`🤫 A ${K.name} mystery pack…`,'Nobody knows what is inside. Not even us.'); sound('door');
-  T(900,()=>{ pack.className='layer dsShake1'; cap('Shhh… something is moving in there…','👂'); sound('click'); });
-  T(1900,()=>{ sil.classList.add('on'); fxFlash(inner,'rgba(255,255,255,.15)'); cap('👀 Who’s that vehicle?!','Can you guess it from its shadow?'); sound('sparkle'); });
-  T(3000,()=>{ const d=L(`<div class="dsClue" style="border-color:${glow}">${I.em} <small>TYPE</small> ${I.kind}</div>`,`left:4%;right:4%;top:${H*0.335}px`,'dsClues'); beams.classList.add('on'); pack.className='layer dsShake2'; pack.style.setProperty('--lk',glow); pack.classList.add('mpLeak'); fxShake(st,250); cap('Light is leaking out…','The colour shows how rare it is!'); sound('sparkle'); dsRiser(1.6,80,520); });
-  T(4200,()=>{ pack.className='layer dsShake3 mpLeak'; cap('Tear it open!! ✋','');  });
-  T(4700,()=>{ fxFlash(inner,'#fff'); fxShake(st,400); sound('boom'); pack.remove(); qs.remove(); sil.classList.add('gone');
-    const half=(cls,clip)=>L(mpPackSVG(a.kind,'mh'+cls+a.kind),`left:${px}px;top:${py}px;width:${pW}px;height:${pH}px;clip-path:${clip}`,cls);
-    half('dsHalfL','polygon(0 0,100% 0,100% 18%,0 26%)'); half('dsHalfR','polygon(0 26%,100% 18%,100% 100%,0 100%)'); fxSparkles(inner,W/2,py+pH/2,18); });
-  T(MYST_MS,()=>{ inner.innerHTML=''; inner.style.background=''; if(ds) deathStarReveal(b,inner,st,W,H,avH,L); else packReveal(b,t,inner,st,W,H,avH,L);
-    if(!ds) T(60,()=>cap(`Inside was… a ${P.name}! ${t===7?'🤯':t>=5?'😱':t>=3?'😮':'🙂'}`,P.dull?'Hmm… a plain one.':'Ooh, the colour means it’s a good one…')); });
-  const end=MYST_MS+(ds?DS_REVEAL_MS:P.ms);
-  T(end-1600,()=>{ if(a.dup){ L(`<div class="mpDup">DUPLICATE!<small>You already own one · sold for half</small><b>+${money(a.dup)}</b></div>`,'left:0;right:0;top:38%','mpDupL'); fxCoins(inner,16); sound('ching'); cap(`You already own a ${I.name}`,`Duplicate sold for half its price: +${money(a.dup)}`); }
+  inner.style.background='radial-gradient(ellipse at 50% 60%,#1b1440 0%,#07051a 55%,#000 100%)'; inner.style.transition='background 0.6s';
+  L('','inset:0','mpFog'); let sky=''; for(let i=0;i<50;i++) sky+=`<i style="left:${(i*61.8)%100}%;top:${(i*37.3)%100}%;animation-delay:${(i%9)*.2}s"></i>`; const stars=L(sky,'inset:0','dsStars'); stars.style.opacity=.25;
+  const narrow=W<640, pH=Math.min(H*0.5,370), pW=pH*0.667, px=(W-pW)/2, py=H*0.3;
+  const beams=L('',`left:${W/2-900}px;top:${py+pH/2-900}px;width:1800px;height:1800px;--bc:${MP_LADDER[0][1]}`,'dsBeams');
+  const halo=L('',`left:${W/2-pW}px;top:${py+pH/2-pW}px;width:${pW*2}px;height:${pW*2}px;--bc:${MP_LADDER[0][1]}`,'dsHalo');
+  const pack=L(mpPackSVG(a.kind,'mx'+a.kind),`left:${px}px;top:${py}px;width:${pW}px;height:${pH}px;transition:transform .35s`,'dsPackDrop');
+  const meter=L(MP_LADDER.slice(0,8).map((c,i)=>`<i style="--c:${c[0]}"></i>`).join(''),`left:50%;transform:translateX(-50%);top:${py+pH+16}px`,'mpMeter');
+  cap(`🤫 A ${K.name} mystery pack…`,'What will it be? Watch the colour…'); sound('door');
+  T(800,()=>{ pack.className='layer dsShake1'; pack.style.setProperty('--lk',MP_LADDER[0][1]); pack.classList.add('mpLeak'); cap(MP_LADDER[0][2],''); sound('click'); });
+  for(let k=1;k<=Lv;k++){ const c=MP_LADDER[k];
+    T(1700+(k-1)*MP_STEP,()=>{ beams.style.setProperty('--bc',c[1]); halo.style.setProperty('--bc',c[1]); if(k>=2) beams.classList.add('on'); pack.style.setProperty('--lk',c[1]);
+      pack.className='layer mpLeak '+(k>=6?'dsShake3':k>=3?'dsShake2':'dsShake1'); pack.style.transform=`scale(${1+k*0.035})`;
+      const m=meter.children[Math.min(k,7)]; if(m) m.classList.add('on'); if(meter.children[0]) meter.children[0].classList.add('on');
+      inner.style.background=`radial-gradient(ellipse at 50% 55%,${c[1]} 0%,#07051a ${50+k*2}%,#000 100%)`; stars.style.opacity=Math.min(1,.25+k*.12);
+      fxFlash(inner,k>=6?'rgba(255,255,255,.55)':'rgba(255,255,255,.25)'); fxShake(st,100+k*60); sound('sparkle'); if(k>=4) fxSparkles(inner,W/2,py+pH/2,4+k*2);
+      if(k>=7){ beams.classList.add('mpRain'); inner.style.background='radial-gradient(ellipse at 50% 55%,rgba(255,120,240,.55) 0%,rgba(80,160,255,.35) 35%,#07051a 70%,#000 100%)'; } if(k===8) halo.classList.add('max'); cap(c[2],k>=5?'Keep going… keep going…':''); });
+  }
+  if(Lv>=3) T(1700+Math.max(0,Lv-2)*MP_STEP,()=>dsRiser(Lv*0.35,80,300+Lv*60));
+  let w=1700+Lv*MP_STEP+400;
+  if(pl.walk){ const clues=L('',`left:4%;right:4%;top:${H*(narrow?0.13:0.15)}px`,'dsClues'); const col=MP_LADDER[Lv][0];
+    [[`${I.em} <small>TYPE</small> ${I.kind}`,0],[`💰 <small>WORTH</small> ${money(I.price)}`,1100]].forEach(([h,dt])=>T(w-400+dt,()=>{ const d=document.createElement('div'); d.className='dsClue'; d.style.borderColor=col; d.innerHTML=h; clues.appendChild(d); fxFlash(inner,'rgba(255,255,255,.3)'); fxShake(st,250); sound('sparkle'); cap(dt?'Clue 2…':'Clue 1…',''); }));
+    if(Lv>=7) T(w+1900,()=>{ cap('It’s… it’s…!!',''); halo.classList.add('max'); pack.className='layer mpLeak dsShake3'; sound('sparkle'); });
+    T(E-150,()=>clues.classList.add('fadeOut')); }
+  if(ds){ T(E-200,()=>{ cap('Beyond rainbow…?!','😱😱😱'); fxFlash(inner,'#fff'); });
+    T(E,()=>{ inner.innerHTML=''; inner.style.background=''; deathStarReveal(b,inner,st,W,H,avH,L); }); }
+  else {
+    T(E-250,()=>{ meter.remove(); fxFlash(inner,Lv>=3?'#fff':'rgba(255,255,255,.4)'); fxShake(st,Lv>=6?800:Lv>=3?400:150); sound(Lv>=3?'boom':'pop'); pack.remove();
+      const half=(cls,clip)=>L(mpPackSVG(a.kind,'mh'+cls+a.kind),`left:${px}px;top:${py}px;width:${pW}px;height:${pH}px;clip-path:${clip}`,cls);
+      half('dsHalfL','polygon(0 0,58% 0,42% 100%,0 100%)'); half('dsHalfR','polygon(58% 0,100% 0,100% 100%,42% 100%)'); halo.classList.remove('max'); halo.classList.add('burst');
+      const fw=Math.max(0,Lv-2)*2; for(let i=0;i<Math.min(6,fw);i++) fxFirework(inner,W*[.5,.25,.75,.15,.85,.5][i],H*[.45,.3,.3,.6,.6,.2][i],i*150); if(Lv>=3) fxSparkles(inner,W/2,py+pH/2,6+Lv*3); });
+    const cH=Math.min(H*(narrow?0.6:0.72),480), cW=cH*0.7, cx=narrow?(W-cW)/2:W*0.56-cW/2, cy=narrow?H*0.12:H*0.14;
+    T(E,()=>{ L(packCardHTML(I,P),`left:${cx}px;top:${cy}px;width:${cW}px;height:${cH}px;font-size:${cH/30}px`,'dsCard'+(Lv>=6?' mpBig':''));
+      cap(`${I.name}!! ${I.em}`,Lv>=7?'One of the coolest things in the whole game!':Lv>=6?'Super rare – only the richest players get these!':Lv>=5?'A legendary pull!':Lv>=4?'An epic pull!':Lv>=3?'A rare pull!':'A common one. Better luck next time!'); if(Lv>=3) sound('fanfare'); });
+    T(E+900,()=>{ const ah=narrow?Math.min(avH*0.55,H*0.3):avH*0.9; L(avatarSVG(s.avatar,{pose:Lv>=3?'cheer':'wave',expr:Lv>=2?'laugh':'smile',h:ah}),narrow?`left:6px;bottom:30px`:`left:${Math.max(8,cx-ah*0.9)}px;bottom:24px`,Lv>=3?'squashJump':'');
+      if(Lv>=1) fxConfetti(inner,Lv*20); if(Lv>=4) fxCoins(inner,Lv*4); });
+    if(Lv>=5){ let n=0; const extra=(Lv-4)*5; T(E+300,()=>{ const f=setInterval(()=>{ if(!live()||++n>extra){ clearInterval(f); return; } fxFirework(inner,W*(.1+Math.random()*.8),H*(.12+Math.random()*.4),0); if(Lv>=7&&n%3===0) fxShake(st,200); },480); }); }
+    if(Lv>=6) T(E+2600,()=>{ fxConfetti(inner,60+Lv*10); fxCoins(inner,20); });
+  }
+  const end=pl.total-(a.dup?1800:0)-(ds?2500:1800);
+  T(end,()=>{ if(a.dup){ L(`<div class="mpDup">DUPLICATE!<small>You already own one · sold for half</small><b>+${money(a.dup)}</b></div>`,'left:0;right:0;top:38%','mpDupL'); fxCoins(inner,16); sound('ching'); cap(`You already own a ${I.name}`,`Duplicate sold for half its price: +${money(a.dup)}`); }
     else cap(`You won a ${I.name}!`,`Worth ${money(I.price)} – you paid ${money(a.price)}. ${I.price>=a.price?'You came out ahead! 🎉':'Not this time – that’s how chance works.'}`); }); }
 // money count-up on home tiles
 function countUp(){ document.querySelectorAll('[data-count]').forEach(el=>{ const to=+el.dataset.count, k=el.dataset.key; const from=(UI.shown&&UI.shown[k]!=null)?UI.shown[k]:to; UI.shown=UI.shown||{}; UI.shown[k]=to; if(from===to){ el.textContent=money(to); return; } const t0=performance.now(), D=900; const step=t=>{ const p=Math.min(1,(t-t0)/D), e=1-Math.pow(1-p,3); el.textContent=money(from+(to-from)*e); if(p<1) requestAnimationFrame(step); else { el.textContent=money(to); el.classList.add('popNum'); setTimeout(()=>el.classList.remove('popNum'),400); } }; requestAnimationFrame(step); }); }
