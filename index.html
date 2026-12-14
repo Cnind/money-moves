@@ -2333,6 +2333,8 @@ TOY_CUST["Santa's sleigh"]={vb:'0 40 200 140',def:'#c8102e',paint:[['#e8384f',.2
    groups:['paint','flame','glow','lights','decal','flag','trail'],names:{flame:'Magic Dust Colour',glow:'Magic Glow',trail:'Sparkle Trail'}};
 
 function custToys(s){ return [...new Set((s&&s.stuff)||[])].filter(id=>STUFF[id]&&TOY_CUST[STUFF[id].name]); }
+const STUFF_RESALE={'Death Star':100000000};   /* stuff you can sell back, and what you get */
+function stuffResale(it){ return (it&&STUFF_RESALE[it.name])||0; }
 function toyModsOf(s,id){ return (s&&s.toyMods&&s.toyMods[id]&&s.toyMods[id].mods)||{}; }
 function toyDef(T,k){ return {paint:'stock',rims:'stock',spoiler:'none',kit:'none',decal:'none',glow:'none',flame:T.flameDef||'orange',exhaust:'stock',livery:'stock',tail:'same',lights:'none',weapons:'none',flag:'none',trail:'none',droid:'blue',laser:'none',mode:'car',shield:'none'}[k]; }
 function toyName(T,k){ return (T.names&&T.names[k])||CAR_MODS[k].name; }
@@ -4955,7 +4957,10 @@ const G = {
   lifestyle(){ return Math.max(0,Math.min(1,(Math.log10(1+this.lifestyleValue())-3.5)/3.5)); },
   bizValue(){ return (this.state.biz||[]).reduce((t,b)=>t+((BIZ[b.id]||{}).price||0),0); },
   bizIncome(){ return (this.state.biz||[]).reduce((t,b)=>t+((BIZ[b.id]||{}).income||0),0); },
-  netWorth(){ return this.state.cash + this.investTotal() + this.propertyEquity() + this.carValue() + this.bizValue(); },
+  netWorth(){ return this.state.cash + this.investTotal() + this.propertyEquity() + this.carValue() + this.bizValue() + this.stuffValue(); },
+  /* things you can sell back (only the Death Star for now) count in net worth at their sell price, like cars do */
+  stuffValue(){ return (this.state.stuff||[]).reduce((t,id)=>t+stuffResale(STUFF[id]),0); },
+  sellStuff(id){ const s=this.state, it=STUFF[id], amt=stuffResale(it), i=(s.stuff||[]).indexOf(id); if(i<0||!amt) return; s.stuff.splice(i,1); this.earn(amt,`Sold ${it.name}`); if(!s.stuff.includes(id)){ if(s.display.toy===id) s.display.toy=null; if(s.display.held===id) s.display.held=null; if(s.toyMods) delete s.toyMods[id]; } this.save(); },
   calcLevel(){ const nw=this.netWorth(); let l=1; LEVELS.forEach((v,i)=>{ if(nw>=v) l=i+1; }); return l; },
   displayCarObj(){ return this.state.cars.find(c=>c.uid===this.state.display.car); },
   homeObj(){ return this.state.houses.find(h=>h.uid===this.state.display.home); },
@@ -6428,7 +6433,7 @@ function barber(k,v,cost){ const s=G.state; if(s.avatar[k]===v) return; if(s.cas
 
 // ---------- MY STUFF ----------
 function tabStuff(){ const s=G.state; const counts={}; s.stuff.forEach(id=>counts[id]=(counts[id]||0)+1);
-  const coolCard=it=>`<div class="item" style="text-align:center"><div style="width:110px;height:110px;margin:0 auto">${stuffArt(it)}</div><b style="font-size:14px">${esc(it.name)}</b>${counts[it.id]>1?`<div class="pill">×${counts[it.id]}</div>`:''}${TOY_CUST[it.name]?`<button id="mscust_${it.id}" class="btn small" style="margin-top:6px;width:100%;background:linear-gradient(135deg,#8a2be2,#c13cff);color:#fff" onclick="toyCustGo('${it.id}')">🔧 Customise</button>`:''}${it.name==='Zenith Transformer'?`<button id="zentf_${it.id}" class="btn small" style="margin-top:6px;width:100%;background:linear-gradient(135deg,#1e6bff,#29d3ff);color:#fff" onclick="zenToggle('${it.id}')">🤖 Transform ${toyCur(G.state,it.id,'mode')==='robot'?'to car':'to robot'}</button>`:''}</div>`;
+  const coolCard=it=>`<div class="item" style="text-align:center"><div style="width:110px;height:110px;margin:0 auto">${stuffArt(it)}</div><b style="font-size:14px">${esc(it.name)}</b>${counts[it.id]>1?`<div class="pill">×${counts[it.id]}</div>`:''}${TOY_CUST[it.name]?`<button id="mscust_${it.id}" class="btn small" style="margin-top:6px;width:100%;background:linear-gradient(135deg,#8a2be2,#c13cff);color:#fff" onclick="toyCustGo('${it.id}')">🔧 Customise</button>`:''}${it.name==='Zenith Transformer'?`<button id="zentf_${it.id}" class="btn small" style="margin-top:6px;width:100%;background:linear-gradient(135deg,#1e6bff,#29d3ff);color:#fff" onclick="zenToggle('${it.id}')">🤖 Transform ${toyCur(G.state,it.id,'mode')==='robot'?'to car':'to robot'}</button>`:''}${stuffResale(it)?`<button id="mssell_${it.id}" class="btn small gold" style="margin-top:6px;width:100%" onclick="confirmBox('Sell your ${esc(it.name).replace(/'/g,'')} for ${money(stuffResale(it))}?',()=>{G.sellStuff('${it.id}');toast('💵 Sold for ${money(stuffResale(it))}');render();})">Sell for ${money(stuffResale(it))}</button>`:''}</div>`;
   const nItems=s.cars.length+s.houses.length+(s.biz||[]).length+Object.keys(counts).length+s.clothes.length;
   const nToys=Object.keys(counts).filter(id=>STUFF[id]&&STUFF[id].cat==='toys').length;
   const jump=[['msCars','🚗 Cars',s.cars.filter(c=>!isSpecialCar(c)).length],['msSpecial','🚀 Special vehicles',s.cars.filter(isSpecialCar).length+nToys],['msHomes','🏡 Homes',s.houses.length],['msBiz','🏪 Businesses',(s.biz||[]).length],['msCool','🎁 Cool stuff',Object.keys(counts).length-nToys],['msClothes','👕 Clothes',s.clothes.length],['msTrips','🛂 Trips',s.trips.length]].filter(x=>x[2]);
