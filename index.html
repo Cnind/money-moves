@@ -368,6 +368,12 @@ main>*{animation:fadeUp .35s ease-out both}
 .mpOdds{width:100%;border-collapse:collapse;font-size:12px}.mpOdds th{position:sticky;top:-8px;background:#0b0824;color:#ffd23f;text-align:left;padding:3px 4px}.mpOdds td{padding:3px 4px;border-top:1px solid rgba(255,255,255,.08)}.mpOdds td:nth-child(2),.mpOdds td:nth-child(3){white-space:nowrap;text-align:right}.mpOdds small{display:block;color:#9e97d6;font-size:10px}
 .mpModal{text-align:left;font-size:14px}.mpModal .mpOdds{font-size:13px}
 .mpVehH{margin:14px 0 8px}
+.mpTipRow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.mpTipC{border-radius:14px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;gap:3px;align-items:center;border:1px solid var(--line)}
+.mpTipC.mp_std{background:linear-gradient(170deg,#3a4660,#1a2132)}.mpTipC.mp_prem{background:linear-gradient(170deg,#5a1a55,#220a2a)}.mpTipC.mp_spec{background:linear-gradient(170deg,#3b1c8c,#0b0624);border-color:#ffd23f}
+.mpTipArt{width:70px;height:105px;animation:mpBob 2.6s ease-in-out infinite}
+.mpTipC .mpI{width:100%;font-size:12px;padding:5px 6px;position:static}.mpTipC .mpOddsTip{left:8px;right:8px;bottom:auto;top:12px;max-height:70vh;z-index:5}.mpTip{position:relative}
+@media(max-width:560px){.mpTipRow{grid-template-columns:1fr}.mpTipC{flex-direction:row;flex-wrap:wrap;justify-content:center}.mpTipArt{width:46px;height:70px}}
 .mpFog{background:radial-gradient(ellipse at 30% 80%,rgba(120,90,255,.18),transparent 50%),radial-gradient(ellipse at 75% 70%,rgba(255,90,210,.14),transparent 45%);animation:mpFog 6s ease-in-out infinite alternate}
 @keyframes mpFog{to{transform:translateX(4%) scale(1.08)}}
 .mpSil{opacity:0;transition:opacity 1s,transform 1s;transform:scale(.8);z-index:1;display:flex;justify-content:center;align-items:center}.mpSil.on{opacity:1;transform:none;animation:mpSilP 1.3s ease-in-out infinite alternate}.mpSil.gone{opacity:0;transform:scale(1.4);transition:.4s}
@@ -6358,8 +6364,18 @@ function modBuyAllAsk(u){ if(mathsLock()){ mathsLockMsg(); return; } const car=G
     <div class="btns" style="justify-content:center"><button id="modBuyAllBtn" class="btn green big" ${G.state.cash<total?'disabled':''} onclick="modBuyAll('${u}')">${G.state.cash<total?`Need ${money(total-G.state.cash)} more`:`Buy all for ${money(total)}`}</button><button class="btn ghost big" onclick="closeModal()">Cancel</button></div></div>`); }
 /* leaving the garage with previewed (unbought) upgrades → ask first */
 function garPending(){ return typeof TAB!=='undefined'&&TAB==='shop'&&SUB.shop==='garage'&&G.state&&SUB.pend&&Object.keys(SUB.pend.mods||{}).length>0&&G.state.cars.some(c=>c.uid===SUB.pend.uid); }
-function shopSub(k){ if(k!=='garage'&&garPending()){ garLeave(()=>shopSub(k)); return; } SUB.shop=k; render(); if(k==='cars') specialTip(); }
+function shopSub(k){ if(k!=='garage'&&garPending()){ garLeave(()=>shopSub(k)); return; } SUB.shop=k; render(); if((k==='cars'||k==='toys')&&packTip(k)) return; if(k==='cars') specialTip(); }
 /* opening the Cars tab suggests Special Vehicles, until the player picks "Don't show me this again" (kept in the save) */
+// "All new packs to open!" pop-up the first times a player opens Cars or Special Vehicles (until they open a pack or say don't show again).
+// It replaces the Special Vehicles pop-up on that visit, so only one pop-up shows at a time.
+function packTip(shop){ const s=G.state; s.seen=s.seen||{}; if(s.seen.noPackTip||(s.packs&&s.packs.n)) return false;
+  modal(`<div class="mpTip"><div style="text-align:center"><div style="font-size:50px;line-height:1">🎁</div><h2 style="padding-right:0!important;margin:4px 0">All new packs to open!</h2>
+   <div class="mut">Pay once and win a random ${shop==='cars'?'car':'special vehicle'}. It could be worth less than you paid, or much, much more! Any duplicate is sold for half its price.</div></div>
+   <div class="mpTipRow">${Object.keys(MP_KINDS).map(kind=>{ const K=MP_KINDS[kind]; return `<div class="mpTipC mp_${kind}"><div class="mpTipArt">${mpPackSVG(kind,'tip'+kind)}</div><b>${K.icon} ${K.name}</b><div class="goldT" style="font-weight:800">${money(MP_PRICE[shop][kind])}</div><div class="mut" style="font-size:12px">${esc(K.blurb)}</div>
+     <div class="mpI" tabindex="0" onclick="mpInfo('${shop}','${kind}')">ⓘ What can I get?<div class="mpOddsTip">${mpTypesHTML(shop,kind,1)}</div></div></div>`; }).join('')}</div>
+   <div class="mut" style="font-size:13px;text-align:center;margin-top:8px">Hover over the little <b>ⓘ</b> to see every vehicle you can get and its chance.</div>
+   <div class="btns" style="justify-content:center;margin-top:12px;flex-wrap:wrap"><button id="pkGoBtn" class="btn green big" onclick="closeModal();setTimeout(()=>{const e=document.querySelector('.mpSec');if(e)e.scrollIntoView({block:'start',behavior:'smooth'});},60)">🎁 Go</button><button id="pkCloseBtn" class="btn ghost big" onclick="closeModal()">Close</button></div>
+   <div style="text-align:center"><button id="pkNeverBtn" class="btn ghost small" style="margin-top:10px" onclick="G.state.seen.noPackTip=1;G.save();closeModal()">Don't show me this again</button></div></div>`); return true; }
 function specialTip(){ const s=G.state; s.seen=s.seen||{}; if(s.seen.noSpecialTip) return;
   modal(`<div style="text-align:center"><div style="font-size:56px">🚀</div><h2 style="padding-right:0!important">Why not check out the Special Vehicles?</h2><div class="mut">Bikes, boats, helicopters, jets, the tank and more!</div>
     <div class="btns" style="justify-content:center;margin-top:14px;flex-wrap:wrap"><button id="spGoBtn" class="btn green big" onclick="goDo('shop','toys')">🚀 Go</button><button id="spCloseBtn" class="btn ghost big" onclick="closeModal()">Close</button></div>
@@ -7045,7 +7061,7 @@ const MP_KINDS={
  prem:{name:'Premium',icon:'💎',tierOk:t=>t<=5,blurb:'Every vehicle up to gold (gold not included)',pk:{name:'PREMIUM PACK',ed:'MYSTERY',bg:'#3d0f3a',trim:['#ffe0f4','#ff5ad1','#8a1468','#ffc2ec']}},
  spec:{name:'Special',icon:'🌈',tierOk:t=>t>=4,blurb:'Pink, gold and above – a tiny chance of the very best',pk:{name:'SPECIAL PACK',ed:'MYSTERY',bg:'#1a0838',trim:['#fff3b0','#ffd23f','#b37400','#ffe58a']}}};
 const MP_PRICE={cars:{std:10000,prem:150000,spec:1000000}, toys:{std:10000,prem:150000,spec:2000000}};
-const MP_RAR=[[0,'Common','#9aa1ab'],[3,'Rare','#c9d3e0'],[4,'Epic','#ff5ad1'],[5,'Legendary','#ffd23f'],[6,'Icon','#bfe9ff'],[7,'Mythic','#ff7ae0']];   /* by card background tier, same names as the pack openings */
+const MP_RAR=[[0,'Common','#9aa1ab'],[3,'Rare','#c9d3e0'],[4,'Epic','#ff5ad1'],[5,'Legendary','#ffd23f'],[6,'Icon','#bfe9ff'],[7,'Mythic','linear-gradient(90deg,#ff5a5a,#ffd23f,#2bd97c,#29b6ff,#b45aff)']];   /* by card background tier, same names as the pack openings */
 function mpRar(t){ let r=MP_RAR[0]; MP_RAR.forEach(x=>{ if(t>=x[0]) r=x; }); return r; }
 function mpPool(shop){ return shop==='cars'? CAR_LIST.filter(c=>!isSpecialCar(c)).map(c=>({k:'car',id:c.id,name:c.name,price:c.price,body:c.body}))
   : [...STUFF_CATS.toys.items.map(t=>({k:'stuff',id:t.id,name:t.name,price:t.price})),...CAR_LIST.filter(isSpecialCar).map(c=>({k:'car',id:c.id,name:c.name,price:c.price,body:c.body}))]; }
