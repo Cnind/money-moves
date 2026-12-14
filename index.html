@@ -6933,6 +6933,7 @@ function deathStarReveal(a,inner,st,W,H,avH,L){ const s=G.state, it=a.item, live
    Silver (Rare) → Epic → Gold (Legendary) → Platinum (Icon) → Rainbow (Mythic). Death Star stays the coolest (Ultra). Tap to skip. */
 const PACK_FROM=3;
 const PACKS={
+ b:{name:'BASIC PACK',ed:'COMMON',stars:'⭐',ovr:70,ms:4200,clues:[],fw:0,conf:0,bg:'#3a3f48',trim:['#d5d9df','#9aa1ab','#5b6270','#c3c8cf'],beam:['rgba(255,255,255,.06)'],rim:'#8b929c',glow:'rgba(0,0,0,.35)',dull:1},
  3:{name:'SILVER PACK',ed:'RARE',stars:'⭐⭐',ovr:84,ms:6000,clues:['worth'],fw:2,conf:50,bg:'#1d2a44',trim:['#ffffff','#c9d3e0','#6b7a90','#eef3fa'],beam:['rgba(200,220,255,.3)'],rim:'conic-gradient(#e8eef6,#9aa7b8,#ffffff,#7b8796,#e8eef6)',glow:'rgba(200,220,255,.7)'},
  4:{name:'EPIC PACK',ed:'EPIC',stars:'⭐⭐⭐',ovr:88,ms:7400,clues:['type','worth'],fw:4,conf:70,bg:'#3d0f3a',trim:['#ffe0f4','#ff5ad1','#8a1468','#ffc2ec'],beam:['rgba(255,140,220,.5)','rgba(255,90,210,.6)'],rim:'conic-gradient(#ff5ad1,#ffd0f0,#b02a8f,#ff9be0,#ff5ad1)',glow:'rgba(255,90,210,.75)'},
  5:{name:'GOLD PACK',ed:'LEGENDARY',stars:'⭐⭐⭐⭐',ovr:92,ms:8600,clues:['type','worth'],fw:6,conf:90,bg:'#3a1a00',trim:['#fff3b0','#ffd23f','#b37400','#ffe58a'],beam:['rgba(255,200,90,.5)','rgba(255,215,80,.65)'],rim:'conic-gradient(#ffd23f,#fff3b0,#b37400,#ffe58a,#ffd23f)',glow:'rgba(255,210,63,.8)'},
@@ -6943,7 +6944,7 @@ function packOf(a){ let price,kind;
   else if(a.type==='stuff'&&a.item&&a.item.cat==='toys'&&a.item.name!=='Death Star'){ price=a.item.price; kind='veh'; }
   else if(a.type==='house'&&a.pack&&a.house&&HOUSE[a.house.id]){ price=HOUSE[a.house.id].price; kind='house'; }
   else return 0;
-  const t=bgTier(price,kind); return t>=PACK_FROM?t:0; }
+  const t=bgTier(price,kind); return t>=PACK_FROM?t:'b'; }   /* everything else gets the plain Basic pack */
 function packSVG(P,t){ const k=P.trim, u='pk'+t; return dsPackSVG().replace('"#3b1f8f"',`"${P.bg}"`)
   .replace('stop-color="#fff3b0"/><stop offset=".35" stop-color="#ffd23f"/><stop offset=".6" stop-color="#b37400"/><stop offset="1" stop-color="#ffe58a"',`stop-color="${k[0]}"/><stop offset=".35" stop-color="${k[1]}"/><stop offset=".6" stop-color="${k[2]}"/><stop offset="1" stop-color="${k[3]}"`)
   .replace(/id="dp(k|g|o|c)"/g,`id="${u}$1"`).replace(/url\(#dp(k|g|o|c)\)/g,`url(#${u}$1)`)
@@ -6954,12 +6955,12 @@ function packInfo(a){ if(a.type==='car'){ const C=CAR[a.car.id]; return {name:C.
 function packCardHTML(I,P){ const keys=I.house?['SIZE','VIEW','LUXURY','STYLE','WOW','COOL']:['SPEED','POWER','STYLE','LOOKS','WOW','COOL'];
   let h=0; for(const c of I.name) h=(h*31+c.charCodeAt(0))%9973;
   const st=keys.map((k,i)=>[Math.min(99,P.ovr-5+((h>>i)+i*3)%8),k]);
-  return `<div class="dsCardIn" style="filter:drop-shadow(0 0 30px ${P.glow})"><div class="dsCardRim" style="background:${P.rim}"></div><div class="dsCardFace">
+  return `<div class="dsCardIn" style="filter:drop-shadow(0 0 30px ${P.glow})"><div class="dsCardRim" style="background:${P.rim}"></div><div class="dsCardFace"${P.dull?' style="background:radial-gradient(ellipse at 50% 35%,#4a505b 0%,#2c3038 60%,#1c1f25 100%)"':''}>
    <div class="dsCardTop"><div><div class="dsOvr" style="color:${P.trim[1]}">${P.ovr}</div><div class="dsPos">${P.ed}</div></div><div class="dsBadge">${I.em}</div></div>
    <div class="dsCardArt${I.wide?' wide':''}">${I.art}</div>
    <div class="dsCardName pkName${I.name.length>16?' long':''}">${esc(I.name.toUpperCase())}</div>
    <div class="dsStats">${st.map(([v,k])=>`<div><b>${v}</b> ${k}</div>`).join('')}</div><div class="dsValue">💰 ${money(I.price)}</div>
-   <div class="dsShine"></div></div></div>`; }
+   ${P.dull?'':'<div class="dsShine"></div>'}</div></div>`; }
 function packReveal(a,t,inner,st,W,H,avH,L){ const s=G.state, P=PACKS[t], I=packInfo(a), live=()=>inner.isConnected, T=(ms,fn)=>setTimeout(()=>{ if(live()) fn(); },ms);
   const cap=(tx,sub)=>{ const c=$('animCaption'), b=$('animSub'); if(c){ const n=c.cloneNode(false); n.textContent=tx; c.replaceWith(n); } if(b&&sub!=null){ const n=b.cloneNode(false); n.textContent=sub; b.replaceWith(n); } };
   inner.style.background=`radial-gradient(ellipse at 50% 58%,${P.bg} 0%,#0c0a2a 55%,#000 100%)`;
@@ -6972,23 +6973,24 @@ function packReveal(a,t,inner,st,W,H,avH,L){ const s=G.state, P=PACKS[t], I=pack
   cap(`📦 A ${P.name} has arrived…`,'What could be inside? 👀'); sound('door');
   const colour=c=>{ beams.style.setProperty('--bc',c); halo.style.setProperty('--bc',c); };
   const CL={type:`${I.em} <small>TYPE</small> ${I.kind}`, worth:`💰 <small>WORTH</small> ${money(I.price)}`, rarity:`${P.stars} <small>RARITY</small> ${P.ed}`};
-  T(700,()=>{ pack.className='layer dsShake1'; beams.classList.add('on'); });
+  if(P.dull) pack.style.filter='drop-shadow(0 6px 10px rgba(0,0,0,.5))';
+  T(700,()=>{ pack.className='layer dsShake1'; if(!P.dull) beams.classList.add('on'); });
   const gap=t>=6?1250:1100; let ms=1500;
   P.clues.forEach((k,i)=>{ const lvl=Math.min(3,i+1+(t>=6?1:0)), c=P.beam[Math.min(i,P.beam.length-1)];
     T(ms,()=>{ const d=document.createElement('div'); d.className='dsClue'; d.style.borderColor=P.trim[1]; d.innerHTML=CL[k]; clues.appendChild(d); colour(c); pack.className='layer dsShake'+lvl; fxFlash(inner,'rgba(255,255,255,.3)'); fxShake(st,250); sound('sparkle'); cap(P.clues.length>1?`Clue ${i+1}…`:'A clue…'); });
     ms+=gap; });
-  T(ms-gap+200,()=>dsRiser(P.big?1.9:0.95,90,500));
+  if(P.clues.length) T(ms-gap+200,()=>dsRiser(P.big?1.9:0.95,90,500));
   if(P.big){ T(ms-200,()=>{ cap('It’s… it’s…!!',''); halo.classList.add('max'); pack.className='layer dsShake3'; sound('sparkle'); }); ms+=900; } else ms-=200;
-  T(ms,()=>{ fxFlash(inner,'#fff'); fxShake(st,t>=6?700:400); sound('boom'); clues.classList.add('fadeOut'); pack.remove();
+  T(ms,()=>{ fxFlash(inner,P.dull?'rgba(255,255,255,.35)':'#fff'); fxShake(st,t>=6?700:P.dull?150:400); sound(P.dull?'pop':'boom'); clues.classList.add('fadeOut'); pack.remove();
     const half=(cls,clip)=>L(packSVG(P,t),`left:${px}px;top:${py}px;width:${pW}px;height:${pH}px;clip-path:${clip}`,cls);
     half('dsHalfL','polygon(0 0,58% 0,42% 100%,0 100%)'); half('dsHalfR','polygon(58% 0,100% 0,100% 100%,42% 100%)');
     colour(P.beam[P.beam.length-1]); halo.classList.remove('max'); halo.classList.add('burst');
-    for(let i=0;i<Math.min(6,P.fw);i++) fxFirework(inner,W*[.5,.25,.75,.15,.85,.5][i],H*[.45,.3,.3,.6,.6,.2][i],i*150); fxSparkles(inner,W/2,py+pH/2,8+t*2); });
+    for(let i=0;i<Math.min(6,P.fw);i++) fxFirework(inner,W*[.5,.25,.75,.15,.85,.5][i],H*[.45,.3,.3,.6,.6,.2][i],i*150); if(!P.dull) fxSparkles(inner,W/2,py+pH/2,8+t*2); });
   const cH=Math.min(H*(narrow?0.6:0.72),480), cW=cH*0.7, cx=narrow?(W-cW)/2:W*0.56-cW/2, cy=narrow?H*0.12:H*0.14;
   T(ms+200,()=>{ L(packCardHTML(I,P),`left:${cx}px;top:${cy}px;width:${cW}px;height:${cH}px;font-size:${cH/30}px`,'dsCard');
-    cap(`${I.name}!! ${I.em}`,`${t===7?'One of the coolest things in the whole game!':t===6?'Super rare – only the richest players get these!':t===5?'A legendary buy!':t===4?'An epic buy!':'A rare buy!'}`); sound('fanfare'); });
-  T(ms+1200,()=>{ const ah=narrow?Math.min(avH*0.55,H*0.3):avH*0.9; L(avatarSVG(s.avatar,{pose:'cheer',expr:'laugh',h:ah}),narrow?`left:6px;bottom:30px`:`left:${Math.max(8,cx-ah*0.9)}px;bottom:24px`,'squashJump');
-    fxConfetti(inner,P.conf); if(t>=5) fxCoins(inner,10+t*3); });
+    cap(`${I.name}!! ${I.em}`,`${t===7?'One of the coolest things in the whole game!':t===6?'Super rare – only the richest players get these!':t===5?'A legendary buy!':t===4?'An epic buy!':P.dull?'A common one. Save up for something cooler!':'A rare buy!'}`); if(!P.dull) sound('fanfare'); });
+  T(ms+1200,()=>{ const ah=narrow?Math.min(avH*0.55,H*0.3):avH*0.9; L(avatarSVG(s.avatar,{pose:P.dull?'wave':'cheer',expr:P.dull?'smile':'laugh',h:ah}),narrow?`left:6px;bottom:30px`:`left:${Math.max(8,cx-ah*0.9)}px;bottom:24px`,P.dull?'':'squashJump');
+    if(P.conf) fxConfetti(inner,P.conf); if(t>=5) fxCoins(inner,10+t*3); });
   let n=0; const extra=P.fw-6; if(extra>0) T(ms+400,()=>{ const fw=setInterval(()=>{ if(!live()||++n>extra){ clearInterval(fw); return; } fxFirework(inner,W*(.1+Math.random()*.8),H*(.12+Math.random()*.4),0); },550); }); }
 // money count-up on home tiles
 function countUp(){ document.querySelectorAll('[data-count]').forEach(el=>{ const to=+el.dataset.count, k=el.dataset.key; const from=(UI.shown&&UI.shown[k]!=null)?UI.shown[k]:to; UI.shown=UI.shown||{}; UI.shown[k]=to; if(from===to){ el.textContent=money(to); return; } const t0=performance.now(), D=900; const step=t=>{ const p=Math.min(1,(t-t0)/D), e=1-Math.pow(1-p,3); el.textContent=money(from+(to-from)*e); if(p<1) requestAnimationFrame(step); else { el.textContent=money(to); el.classList.add('popNum'); setTimeout(()=>el.classList.remove('popNum'),400); } }; requestAnimationFrame(step); }); }
