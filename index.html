@@ -367,6 +367,9 @@ main>*{animation:fadeUp .35s ease-out both}
 @keyframes dsShine{0%{transform:translateX(-120%)}60%,100%{transform:translateX(120%)}}
 .epicStage .conf3d{animation-name:dsFall}@keyframes dsFall{100%{transform:translate(var(--drift),105vh) rotateX(900deg) rotateY(540deg)}}
 .epicStage .coinFall{animation-name:dsCoin}@keyframes dsCoin{100%{transform:translateY(105vh) rotate(600deg)}}
+/* Pack openings for cool items (packReveal): card art for wide things (cars, houses) */
+.dsCardArt.wide{width:92%;aspect-ratio:1.55;margin-top:3.2em}.dsCardArt.wide svg{overflow:visible}
+.pkName{font-size:1.7em}.pkName.long{font-size:1.25em}
 .squashJump{animation:squashJump .7s cubic-bezier(.3,0,.4,1) infinite;transform-origin:50% 100%}
 @keyframes squashJump{0%,100%{transform:translateY(0) scale(1.08,.92)}15%{transform:translateY(0) scale(.94,1.08)}50%{transform:translateY(-70px) scale(1,1)}85%{transform:translateY(0) scale(1.06,.94)}}
 .squashJumpOnce{animation:squashJump .7s cubic-bezier(.3,0,.4,1) 3;transform-origin:50% 100%}
@@ -5099,7 +5102,7 @@ const G = {
     this.spend(upfront, `Bought ${H.name}${mortgage?' (15% deposit + stamp duty)':''}`);
     const h={uid:uid(),id,renos:jettyFree(H)?{jetty:true}:{},color:H.color,value:H.price,loan:mortgage?hc.loan:0,repay,startLoan:mortgage?hc.loan:0,interestPaid:0}; s.houses.push(h);
     s.display.home=h.uid;
-    this.happy(Math.min(20,4+Math.log10(H.price)*2)); this.save(); UI.queueAnim({type:'house',house:h,title:'You got the keys! 🔑',sub:H.name}); return 'ok'; },
+    this.happy(Math.min(20,4+Math.log10(H.price)*2)); this.save(); UI.queueAnim({type:'house',house:h,title:'You got the keys! 🔑',sub:H.name,pack:1}); return 'ok'; },
   houseSale(h){ return Math.round(h.value*0.7 - h.loan); },   /* you get 70% of the house value back, minus any loan */
   sellHouse(u){ const s=this.state, i=s.houses.findIndex(h=>h.uid===u); if(i<0) return; const h=s.houses[i]; const net=this.houseSale(h); s.cash+=net; this.log(`Sold ${HOUSE[h.id].name} for ${money(net)}${h.loan>0?` (70% of ${money(h.value)}, loan of ${money(h.loan)} paid off)`:''}`,'earn'); s.houses.splice(i,1); if(s.display.home===u) s.display.home=s.houses[s.houses.length-1]?.uid||null; this.coverNegative(); this.save(); },
   payLoan(u,amt){ const s=this.state,h=s.houses.find(h=>h.uid===u); if(!h||h.loan<=0) return; amt=Math.min(amt,h.loan,s.cash); if(amt<=0) return; s.cash-=amt; h.loan-=amt; if(h.loan<1){h.loan=0;h.repay=0;} else h.repay=Math.min(h.repay, this.repayment(h.loan)); this.log(`Extra mortgage repayment: ${money(amt)}`,'spend'); this.save(); },
@@ -6755,18 +6758,19 @@ function playAnim(a,done){
   if(a.type==='move') return moveAlert(a,done);
   if(a.type==='initUnlock') return initUnlockAlert(done);
   const s=G.state; const o=$('overlay'); o.classList.remove('hidden'); o.dataset.lock=1;
-  const dsEpic=a.type==='stuff'&&a.item&&a.item.name==='Death Star';
-  const stage=`<div id="animStage"${dsEpic?' class="epicStage"':''}><div class="animInner" id="animInner"></div><div class="vignette"></div><div id="animCaption">${esc(a.title||'')}</div><div id="animSub">${esc(a.sub||'')}</div><div class="skipHint">tap to skip</div></div>`;
+  const dsEpic=a.type==='stuff'&&a.item&&a.item.name==='Death Star', pk=dsEpic||a.btn?0:packOf(a);
+  const stage=`<div id="animStage"${dsEpic||pk?' class="epicStage"':''}><div class="animInner" id="animInner"></div><div class="vignette"></div><div id="animCaption">${esc(a.title||'')}</div><div id="animSub">${esc(a.sub||'')}</div><div class="skipHint">tap to skip</div></div>`;
   o.innerHTML= a.btn? `<div style="margin:auto;display:flex;flex-direction:column;align-items:center;gap:16px">${stage}<div style="display:flex;gap:12px;width:min(640px,92vw)"><button id="animBtn" class="btn gold big animBtn" style="flex:1;min-width:0;white-space:normal">${esc(a.btn.label)}</button><button id="animNo" class="btn ghost big" style="flex:1;min-width:0">No thanks</button></div></div>` : stage;
   const st=$('animStage'), inner=$('animInner'); let finished=false;
   const finish=()=>{ if(finished) return; finished=true; clearTimeout(tm); closeModal(); render(); done(); };
   st.onclick=finish; if(a.btn) $('animNo').onclick=e=>{ e.stopPropagation(); finish(); }; if(a.btn) $('animBtn').onclick=e=>{ e.stopPropagation(); finish(); setTimeout(()=>{ try{ (new Function(a.btn.js))(); }catch(err){} },60); };
   const vehicle = a.type==='car' ? CAR[a.car.id].body : null;
-  const dur = dsEpic? DS_REVEAL_MS : a.btn? 9000 : a.type==='car'? (['heli','jet'].includes(vehicle)?5200:vehicle==='tank'?4800:6200) : a.type==='house'? 4800 : 3800;
+  const dur = dsEpic? DS_REVEAL_MS : pk? PACKS[pk].ms : a.btn? 9000 : a.type==='car'? (['heli','jet'].includes(vehicle)?5200:vehicle==='tank'?4800:6200) : a.type==='house'? 4800 : 3800;
   const tm=setTimeout(finish,dur);
   const W=st.clientWidth, H=st.clientHeight; const avH=Math.min(330,H*0.66);
   const L=(html,css,cls)=>fxLayer(inner,html,css,cls);
   sound('fanfare');
+  if(pk){ packReveal(a,pk,inner,st,W,H,avH,L); return; }
   if(a.type==='celebrate'){
     inner.style.background='radial-gradient(circle at 50% 60%,#ffb3e6 0%,#9b4dff 45%,#2a0f6b 100%)';
     fxRays(inner); L(avatarSVG(s.avatar,{pose:'cheer',expr:'laugh',h:avH}),`left:50%;bottom:24px;margin-left:-${avH/3}px`,'squashJump');
@@ -6928,6 +6932,68 @@ function deathStarReveal(a,inner,st,W,H,avH,L){ const s=G.state, it=a.item, live
     fxCoins(inner,34); fxConfetti(inner,130); sound('fanfare'); });
   let n=0; const fw=setInterval(()=>{ if(!live()||++n>14){ clearInterval(fw); return; } fxFirework(inner,W*(.1+Math.random()*.8),H*(.12+Math.random()*.4),0); },520);
   T(11500,()=>{ fxConfetti(inner,80); fxCoins(inner,20); }); }
+/* ======= PACK OPENINGS for every item with a cool shop background (tier 3+ of tierPic) =======
+   Same idea as the Death Star mega pack, but shorter and simpler for cheaper things:
+   Silver (Rare) → Epic → Gold (Legendary) → Platinum (Icon) → Rainbow (Mythic). Death Star stays the coolest (Ultra). Tap to skip. */
+const PACK_FROM=3;
+const PACKS={
+ 3:{name:'SILVER PACK',ed:'RARE',stars:'⭐⭐',ovr:84,ms:6000,clues:['worth'],fw:2,conf:50,bg:'#1d2a44',trim:['#ffffff','#c9d3e0','#6b7a90','#eef3fa'],beam:['rgba(200,220,255,.3)'],rim:'conic-gradient(#e8eef6,#9aa7b8,#ffffff,#7b8796,#e8eef6)',glow:'rgba(200,220,255,.7)'},
+ 4:{name:'EPIC PACK',ed:'EPIC',stars:'⭐⭐⭐',ovr:88,ms:7400,clues:['type','worth'],fw:4,conf:70,bg:'#3d0f3a',trim:['#ffe0f4','#ff5ad1','#8a1468','#ffc2ec'],beam:['rgba(255,140,220,.5)','rgba(255,90,210,.6)'],rim:'conic-gradient(#ff5ad1,#ffd0f0,#b02a8f,#ff9be0,#ff5ad1)',glow:'rgba(255,90,210,.75)'},
+ 5:{name:'GOLD PACK',ed:'LEGENDARY',stars:'⭐⭐⭐⭐',ovr:92,ms:8600,clues:['type','worth'],fw:6,conf:90,bg:'#3a1a00',trim:['#fff3b0','#ffd23f','#b37400','#ffe58a'],beam:['rgba(255,200,90,.5)','rgba(255,215,80,.65)'],rim:'conic-gradient(#ffd23f,#fff3b0,#b37400,#ffe58a,#ffd23f)',glow:'rgba(255,210,63,.8)'},
+ 6:{name:'PLATINUM PACK',ed:'ICON',stars:'⭐⭐⭐⭐',ovr:95,ms:10400,clues:['type','worth','rarity'],fw:9,conf:110,bg:'#14213d',trim:['#ffffff','#bfe9ff','#ffd23f','#ffffff'],beam:['rgba(150,210,255,.55)','rgba(255,255,255,.6)','rgba(255,220,100,.7)'],rim:'conic-gradient(#ffffff,#ffd23f,#bfe9ff,#ffffff,#ffd23f,#ffffff)',glow:'rgba(190,230,255,.85)'},
+ 7:{name:'RAINBOW PACK',ed:'MYTHIC',stars:'⭐⭐⭐⭐⭐',ovr:98,ms:12400,clues:['type','worth','rarity'],big:1,fw:13,conf:130,bg:'#1a0838',trim:['#ff5a5a','#ffd23f','#2bd97c','#29b6ff'],beam:['rgba(80,160,255,.6)','rgba(190,90,255,.65)','rgba(255,90,170,.7)'],rim:'conic-gradient(#ff5a5a,#ffd23f,#2bd97c,#29b6ff,#b45aff,#ff5a5a)',glow:'rgba(255,120,240,.85)'}};
+function packOf(a){ let price,kind;
+  if(a.type==='car'&&a.car&&CAR[a.car.id]){ price=CAR[a.car.id].price; kind='veh'; }
+  else if(a.type==='stuff'&&a.item&&a.item.cat==='toys'&&a.item.name!=='Death Star'){ price=a.item.price; kind='veh'; }
+  else if(a.type==='house'&&a.pack&&a.house&&HOUSE[a.house.id]){ price=HOUSE[a.house.id].price; kind='house'; }
+  else return 0;
+  const t=bgTier(price,kind); return t>=PACK_FROM?t:0; }
+function packSVG(P,t){ const k=P.trim, u='pk'+t; return dsPackSVG().replace('"#3b1f8f"',`"${P.bg}"`)
+  .replace('stop-color="#fff3b0"/><stop offset=".35" stop-color="#ffd23f"/><stop offset=".6" stop-color="#b37400"/><stop offset="1" stop-color="#ffe58a"',`stop-color="${k[0]}"/><stop offset=".35" stop-color="${k[1]}"/><stop offset=".6" stop-color="${k[2]}"/><stop offset="1" stop-color="${k[3]}"`)
+  .replace(/id="dp(k|g|o|c)"/g,`id="${u}$1"`).replace(/url\(#dp(k|g|o|c)\)/g,`url(#${u}$1)`)
+  .replace('font-size="24" fill',`font-size="${Math.min(24,Math.floor(210/P.name.length))}" fill`).replace('>MEGA PACK<',`>${P.name}<`).replace('>ULTRA EDITION<',`>${P.ed} EDITION<`).replace('font-size="15" fill="#ffe58a" letter-spacing="3"',`font-size="${Math.min(15,Math.floor(190/(P.ed.length+8)))}" fill="${k[1]}" letter-spacing="${P.ed.length>6?1.5:3}"`); }
+function packInfo(a){ if(a.type==='car'){ const C=CAR[a.car.id]; return {name:C.name,price:C.price,house:0,em:C.body==='heli'||C.body==='jet'?'✈️':C.body==='tank'?'💥':'🚗',kind:C.body==='heli'?'HELICOPTER':C.body==='jet'?'JET':C.body==='tank'?'TANK':'CAR',art:carSVG(a.car),wide:1}; }
+  if(a.type==='house'){ const H=HOUSE[a.house.id], ex=houseExtras({id:H.id,renos:{}}), hs=houseSVG({id:H.id,renos:{},color:H.color}); return {name:H.name,price:H.price,house:1,em:'🏡',kind:'HOME',art:`<svg viewBox="0 0 600 340" overflow="visible">${ex.back}${hs.svg}${ex.front}</svg>`,wide:1}; }
+  const it=a.item; return {name:it.name,price:it.price,house:0,em:'🚀',kind:'VEHICLE',art:stuffArt(it,undefined,1),wide:0}; }
+function packCardHTML(I,P){ const keys=I.house?['SIZE','VIEW','LUXURY','STYLE','WOW','COOL']:['SPEED','POWER','STYLE','LOOKS','WOW','COOL'];
+  let h=0; for(const c of I.name) h=(h*31+c.charCodeAt(0))%9973;
+  const st=keys.map((k,i)=>[Math.min(99,P.ovr-5+((h>>i)+i*3)%8),k]);
+  return `<div class="dsCardIn" style="filter:drop-shadow(0 0 30px ${P.glow})"><div class="dsCardRim" style="background:${P.rim}"></div><div class="dsCardFace">
+   <div class="dsCardTop"><div><div class="dsOvr" style="color:${P.trim[1]}">${P.ovr}</div><div class="dsPos">${P.ed}</div></div><div class="dsBadge">${I.em}</div></div>
+   <div class="dsCardArt${I.wide?' wide':''}">${I.art}</div>
+   <div class="dsCardName pkName${I.name.length>16?' long':''}">${esc(I.name.toUpperCase())}</div>
+   <div class="dsStats">${st.map(([v,k])=>`<div><b>${v}</b> ${k}</div>`).join('')}</div><div class="dsValue">💰 ${money(I.price)}</div>
+   <div class="dsShine"></div></div></div>`; }
+function packReveal(a,t,inner,st,W,H,avH,L){ const s=G.state, P=PACKS[t], I=packInfo(a), live=()=>inner.isConnected, T=(ms,fn)=>setTimeout(()=>{ if(live()) fn(); },ms);
+  const cap=(tx,sub)=>{ const c=$('animCaption'), b=$('animSub'); if(c){ const n=c.cloneNode(false); n.textContent=tx; c.replaceWith(n); } if(b&&sub!=null){ const n=b.cloneNode(false); n.textContent=sub; b.replaceWith(n); } };
+  inner.style.background=`radial-gradient(ellipse at 50% 58%,${P.bg} 0%,#0c0a2a 55%,#000 100%)`;
+  if(t>=5){ let sky=''; for(let i=0;i<(t-3)*25;i++) sky+=`<i style="left:${(i*61.8)%100}%;top:${(i*37.3)%100}%;width:${i%6?2:3}px;height:${i%6?2:3}px;animation-delay:${(i%11)*.17}s"></i>`; L(sky,'inset:0','dsStars'); }
+  const narrow=W<640, pH=Math.min(H*0.5,380), pW=pH*0.667, px=(W-pW)/2, py=H*0.35;
+  const beams=L('',`left:${W/2-900}px;top:${py+pH/2-900}px;width:1800px;height:1800px;--bc:${P.beam[0]}`,'dsBeams');
+  const halo=L('',`left:${W/2-pW}px;top:${py+pH/2-pW}px;width:${pW*2}px;height:${pW*2}px;--bc:${P.beam[0]}`,'dsHalo');
+  const pack=L(packSVG(P,t),`left:${px}px;top:${py}px;width:${pW}px;height:${pH}px`,'dsPackDrop');
+  const clues=L('',`left:4%;right:4%;top:${H*(narrow?0.13:0.15)}px`,'dsClues');
+  cap(`📦 A ${P.name} has arrived…`,'What could be inside? 👀'); sound('door');
+  const colour=c=>{ beams.style.setProperty('--bc',c); halo.style.setProperty('--bc',c); };
+  const CL={type:`${I.em} <small>TYPE</small> ${I.kind}`, worth:`💰 <small>WORTH</small> ${money(I.price)}`, rarity:`${P.stars} <small>RARITY</small> ${P.ed}`};
+  T(700,()=>{ pack.className='layer dsShake1'; beams.classList.add('on'); });
+  const gap=t>=6?1250:1100; let ms=1500;
+  P.clues.forEach((k,i)=>{ const lvl=Math.min(3,i+1+(t>=6?1:0)), c=P.beam[Math.min(i,P.beam.length-1)];
+    T(ms,()=>{ const d=document.createElement('div'); d.className='dsClue'; d.style.borderColor=P.trim[1]; d.innerHTML=CL[k]; clues.appendChild(d); colour(c); pack.className='layer dsShake'+lvl; fxFlash(inner,'rgba(255,255,255,.3)'); fxShake(st,250); sound('sparkle'); cap(P.clues.length>1?`Clue ${i+1}…`:'A clue…'); });
+    ms+=gap; });
+  T(ms-gap+200,()=>dsRiser(P.big?1.9:0.95,90,500));
+  if(P.big){ T(ms-200,()=>{ cap('It’s… it’s…!!',''); halo.classList.add('max'); pack.className='layer dsShake3'; sound('sparkle'); }); ms+=900; } else ms-=200;
+  T(ms,()=>{ fxFlash(inner,'#fff'); fxShake(st,t>=6?700:400); sound('boom'); clues.classList.add('fadeOut'); pack.remove();
+    const half=(cls,clip)=>L(packSVG(P,t),`left:${px}px;top:${py}px;width:${pW}px;height:${pH}px;clip-path:${clip}`,cls);
+    half('dsHalfL','polygon(0 0,58% 0,42% 100%,0 100%)'); half('dsHalfR','polygon(58% 0,100% 0,100% 100%,42% 100%)');
+    colour(P.beam[P.beam.length-1]); halo.classList.remove('max'); halo.classList.add('burst');
+    for(let i=0;i<Math.min(6,P.fw);i++) fxFirework(inner,W*[.5,.25,.75,.15,.85,.5][i],H*[.45,.3,.3,.6,.6,.2][i],i*150); fxSparkles(inner,W/2,py+pH/2,8+t*2); });
+  const cH=Math.min(H*(narrow?0.6:0.72),480), cW=cH*0.7, cx=narrow?(W-cW)/2:W*0.56-cW/2, cy=narrow?H*0.12:H*0.14;
+  T(ms+200,()=>{ L(packCardHTML(I,P),`left:${cx}px;top:${cy}px;width:${cW}px;height:${cH}px;font-size:${cH/30}px`,'dsCard');
+    cap(`${I.name}!! ${I.em}`,`${t===7?'One of the coolest things in the whole game!':t===6?'Super rare – only the richest players get these!':t===5?'A legendary buy!':t===4?'An epic buy!':'A rare buy!'}`); sound('fanfare'); });
+  T(ms+1200,()=>{ const ah=narrow?Math.min(avH*0.55,H*0.3):avH*0.9; L(avatarSVG(s.avatar,{pose:'cheer',expr:'laugh',h:ah}),narrow?`left:6px;bottom:30px`:`left:${Math.max(8,cx-ah*0.9)}px;bottom:24px`,'squashJump');
+    fxConfetti(inner,P.conf); if(t>=5) fxCoins(inner,10+t*3); });
+  let n=0; const extra=P.fw-6; if(extra>0) T(ms+400,()=>{ const fw=setInterval(()=>{ if(!live()||++n>extra){ clearInterval(fw); return; } fxFirework(inner,W*(.1+Math.random()*.8),H*(.12+Math.random()*.4),0); },550); }); }
 // money count-up on home tiles
 function countUp(){ document.querySelectorAll('[data-count]').forEach(el=>{ const to=+el.dataset.count, k=el.dataset.key; const from=(UI.shown&&UI.shown[k]!=null)?UI.shown[k]:to; UI.shown=UI.shown||{}; UI.shown[k]=to; if(from===to){ el.textContent=money(to); return; } const t0=performance.now(), D=900; const step=t=>{ const p=Math.min(1,(t-t0)/D), e=1-Math.pow(1-p,3); el.textContent=money(from+(to-from)*e); if(p<1) requestAnimationFrame(step); else { el.textContent=money(to); el.classList.add('popNum'); setTimeout(()=>el.classList.remove('popNum'),400); } }; requestAnimationFrame(step); }); }
 const _origSound = sound;
