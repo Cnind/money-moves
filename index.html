@@ -354,10 +354,8 @@ main>*{animation:fadeUp .35s ease-out both}
 .mpCard.mp_std{background:linear-gradient(170deg,#3a4660,#1a2132)}.mpCard.mp_prem{background:linear-gradient(170deg,#5a1a55,#220a2a)}.mpCard.mp_spec{background:linear-gradient(170deg,#3b1c8c,#0b0624);border-color:#ffd23f;box-shadow:0 0 18px rgba(255,210,63,.35)}
 .mpArt{width:110px;height:165px;margin:4px auto 6px;animation:mpBob 2.6s ease-in-out infinite;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
 .mp_spec .mpArt{filter:drop-shadow(0 0 14px rgba(255,120,240,.7)) drop-shadow(0 0 24px rgba(255,210,63,.5))}
-.mpCard:hover .mpArt{animation:dsSh .2s linear infinite}
 @keyframes mpBob{50%{transform:translateY(-6px) rotate(2deg)}}
 .mpPop{display:none;position:absolute;left:50%;top:150px;transform:translateX(-50%);width:330px;max-width:92vw;z-index:40;text-align:left;background:linear-gradient(180deg,#1d1650,#0d0a2a);border:2px solid #ffd23f;border-radius:14px;padding:12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.7);font-size:13px}
-.mpCard:hover .mpPop{display:block}
 .mpHead{font-size:16px;margin-bottom:4px}.mpLine{color:#d9d4ff}.mpSub{margin:8px 0 4px;font-weight:800;color:#ffd23f;font-size:12px;letter-spacing:1px;text-transform:uppercase}
 .mpWhat{display:flex;flex-wrap:wrap;gap:5px}.mpWhat span{background:rgba(255,255,255,.1);border-radius:10px;padding:2px 8px}
 .mpRar{display:flex;align-items:center;gap:6px;padding:2px 0}.mpRar i,.mpOdds i{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none;margin-right:5px}.mpRar span{flex:1;color:#cfc9f5;font-size:12px}.mpPct{color:#2bd97c}
@@ -6376,7 +6374,7 @@ function shopSub(k){ if(k!=='garage'&&garPending()){ garLeave(()=>shopSub(k)); r
 /* opening the Cars tab suggests Special Vehicles, until the player picks "Don't show me this again" (kept in the save) */
 // "All new packs to open!" pop-up the first times a player opens Cars or Special Vehicles (until they open a pack or say don't show again).
 // It replaces the Special Vehicles pop-up on that visit, so only one pop-up shows at a time.
-function packTip(shop,login){ const s=G.state; s.seen=s.seen||{}; if(s.seen.noPackTip||(s.packs&&s.packs.n)) return false; if(login){ s.seen.packNews=1; G.save(); }
+function packTip(shop,login){ const s=G.state; s.seen=s.seen||{}; if(s.seen.noPackTip||s.seen.packNews||(s.packs&&s.packs.n)) return false; s.seen.packNews=1; G.save();   /* shows once in total per player */
   modal(`<div class="mpTip"><div style="text-align:center"><div style="font-size:50px;line-height:1">🎁</div><h2 style="padding-right:0!important;margin:4px 0">All new packs to open!</h2>
    <div class="mut">Pay once and win a random ${shop==='cars'?'car':'special vehicle'}. It could be worth less than you paid, or much, much more! Any duplicate is sold for half its price.</div></div>
    <div class="mpTipRow">${Object.keys(MP_KINDS).map(kind=>{ const K=MP_KINDS[kind]; return `<div class="mpTipC mp_${kind}"><div class="mpTipArt">${mpPackSVG(kind,'tip'+kind)}</div><b>${K.icon} ${K.name}</b><div class="goldT" style="font-weight:800">${money(MP_PRICE[shop][kind])}</div><div class="mut" style="font-size:12px">${esc(K.blurb)}</div>
@@ -6389,7 +6387,7 @@ function packNewsSoon(tries=0){ const s=G.state; if(!s||(s.seen&&(s.seen.packNew
   const busy=!$('overlay').classList.contains('hidden')||UI.playing||UI.q.length||TS||(typeof siOn==='function'&&siOn())||$('gameScreen').classList.contains('hidden');
   if(busy){ setTimeout(()=>packNewsSoon(tries+1),3000); return; } packTip('cars',1); }
 // A game left open while the website is updated: check every 3 minutes and offer to reload, so everyone gets new things straight away.
-const BUILD='2026-12-14-packs3';
+const BUILD='2026-12-14-packs4';
 setInterval(async()=>{ try{ if(!/^https?:/.test(location.protocol)||BUILD_TOLD) return; const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():''); const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&G.state&&!$('gameScreen').classList.contains('hidden')){ BUILD_TOLD=true; const show=()=>{ if(!$('overlay').classList.contains('hidden')||UI.playing){ setTimeout(show,3000); return; }
     modal(`<div style="text-align:center"><div style="font-size:52px">✨</div><h2 style="padding-right:0!important">Money Moves just got an update!</h2><div class="mut">New things have been added. Reload to get them. Your game is saved first.</div><div class="btns" style="justify-content:center;margin-top:12px"><button id="updGo" class="btn green big" onclick="updReload()">🔄 Reload now</button><button class="btn ghost big" onclick="closeModal()">Later</button></div></div>`); }; show(); } }catch(e){} },180000);
@@ -7109,19 +7107,18 @@ function mpTypesHTML(shop,kind,tap){ const O=mpOdds(shop,kind), L=O.list, K=MP_K
    <div class="mpFair">🔁 Already own it? A duplicate is sold straight away for <b>half</b> its price.</div>
    ${tap?`<div class="mpSub">Every vehicle and its chance</div>${odds}`:mpIBtn(shop,kind)}`; }
 // the little ⓘ: hovering only shows a hint; clicking opens a panel with every vehicle and its chance (✕ to close)
-function mpIBtn(shop,kind){ return `<button type="button" class="mpI" onclick="event.stopPropagation();mpPanel('${shop}','${kind}')">ⓘ What can I get?<span class="mpHint">Click to see what you can get in this pack</span></button>`; }
+function mpIBtn(shop,kind){ return `<button type="button" class="mpI" title="Click to see what you can get in this pack" onclick="event.stopPropagation();mpPanel('${shop}','${kind}')">ⓘ What can I get?</button>`; }
 function mpPanel(shop,kind){ mpPanelClose(); const d=document.createElement('div'); d.id='mpPanel'; d.onclick=e=>{ if(e.target===d) mpPanelClose(); };
   d.innerHTML=`<div class="mpPanelIn"><button class="mpX" onclick="mpPanelClose()" title="Close" aria-label="Close">✕</button>${mpTypesHTML(shop,kind,1)}</div>`; document.body.appendChild(d); }
 function mpPanelClose(){ const d=$('mpPanel'); if(d) d.remove(); }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') mpPanelClose(); });
 function mpInfo(shop,kind){ modal(`<div class="mpModal">${mpTypesHTML(shop,kind,1)}</div><div class="btns" style="justify-content:center"><button class="btn ghost" onclick="closeModal()">Close</button></div>`); }
 function mpSection(shop){ const s=G.state, pk=s.packs||{};
-  return `<div class="card mpSec"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">🎁 Mystery Packs</h3><span class="mut">Pay once, win a random ${shop==='cars'?'car':'special vehicle'}. Hover over a pack to see what's inside.</span>${pk.n?`<span class="pill">You've opened ${pk.n} · Best: ${esc(pk.best?pk.best.name:'–')}</span>`:''}</div>
+  return `<div class="card mpSec"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">🎁 Mystery Packs</h3><span class="mut">Pay once, win a random ${shop==='cars'?'car':'special vehicle'}. Press <b>ⓘ What can I get?</b> to see what's inside.</span>${pk.n?`<span class="pill">You've opened ${pk.n} · Best: ${esc(pk.best?pk.best.name:'–')}</span>`:''}</div>
    <div class="mpRow">${Object.keys(MP_KINDS).map(kind=>{ const K=MP_KINDS[kind], P=MP_PRICE[shop][kind], p=priceTag(P,'car'), can=!p.locked&&s.cash>=P;
     return `<div class="item mpCard mp_${kind} ${p.locked?'locked':''}">${p.locked?`<span class="lockTag">🔒 Level ${p.lv}</span>`:''}<div class="mpArt">${mpPackSVG(kind)}</div><h4>${K.icon} ${K.name} pack</h4><div class="desc">${esc(K.blurb)}</div><div class="price">${money(P)}</div>
      <button id="mp_${shop}_${kind}" class="btn small ${can?'green':'ghost'}" ${can?'':'disabled'} onclick="mpAsk('${shop}','${kind}')">${p.locked?'Locked':s.cash<P?`Need ${money(P-s.cash)} more`:'Open a pack'}</button>
-     <button class="btn small ghost mpTap" onclick="mpInfo('${shop}','${kind}')">ℹ️ What's inside?</button>
-     <div class="mpPop">${mpTypesHTML(shop,kind,0)}</div></div>`; }).join('')}</div></div>`; }
+     <button class="btn small ghost mpTap" onclick="mpPanel('${shop}','${kind}')">ⓘ What can I get?</button></div>`; }).join('')}</div></div>`; }
 function mpPackSVG(kind,u){ const K=MP_KINDS[kind]; return packSVG(K.pk,u||'m'+kind); }
 function mpAsk(shop,kind){ if(mathsLock()){ mathsLockMsg(); return; } const P=MP_PRICE[shop][kind], K=MP_KINDS[kind]; if(!payCheck(P)) return;
   modal(`<div style="text-align:center"><h2 style="padding-right:0!important">Open a ${K.name} pack?</h2><div style="width:120px;height:180px;margin:6px auto">${mpPackSVG(kind,'ask'+kind)}</div><div style="font-size:26px;font-weight:800" class="goldT">${money(P)}</div><div class="mut" style="font-size:13px;margin-top:4px">Cash after: ${money(G.state.cash-P)}</div>
