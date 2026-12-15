@@ -2146,7 +2146,7 @@ const TOY_CUST={
  'X-wing':{vb:'0 10 200 190',def:'#b5544a',paint:[['#b5544a',0],['#8a4038',-.3]],flame:[['#ff6a3d',0]],engines:[[104,80,9],[110,100,8],[70,104,11],[78,122,11]],decal:[100,108,46,14,30],groups:['paint','flame','decal'],names:{paint:'Stripe Colour',flame:'Engine Glow'}},
  'Oppressor Mk II':{vb:'-18 50 216 130',def:'#2c323a',paint:[['#5b6470',.3],['#2c323a',0],['#14171b',-.5]],flame:[['#29d3ff',0],['#1e9bff',0],['#1e6bff',0],['#7ee8ff',1]],flameDef:'blue',decal:[62,112,80,13],groups:['paint','flame','decal'],names:{flame:'Fan & Jet Glow'}},
  'Private jet':{vb:'0 40 200 115',def:'#ffffff',viaCar:1,groups:['paint','livery','tail','decal','lights','weapons']},
- 'Remote-control car':{vb:'10 20 190 150',def:'#e8302f',paint:[['#e8302f',0],['#7a0010',-.5]],wheels:[[58,140,0,11],[152,140,0,11]],wing:[24,103,26,.8],decal:[96,106,44,18],glow:[100,160,80,6],groups:['paint','rims','spoiler','decal','glow']},
+ 'Remote-control car':{vb:'10 20 190 150',def:'#e8302f',paint:[['#e8302f',0],['#7a0010',-.5]],wheels:[[58,140,0,11],[152,140,0,11]],wing:[28,105,26,.8],wingHide:['<path d="M30 104 L22 92 L58 92" stroke="#111" stroke-width="4" fill="none"/>'],decal:[96,106,44,18],glow:[100,160,80,6],groups:['paint','rims','spoiler','decal','glow']},
  'Go-kart':{vb:'10 50 180 110',def:'#e8302f',paint:[['#e8302f',0],['#7a0c0c',-.5]],wheels:[[52,128,0,10],[150,130,0,9]],wing:[30,112,24,.8],decal:[94,113,40,12],glow:[100,150,78,6],groups:['paint','rims','spoiler','decal','glow']},
  'Quad bike':{vb:'0 40 200 140',def:'#e8302f',paint:[['#e8302f',0],['#7a0010',-.5]],wheels:[[46,138,0,16.5],[156,138,0,16.5]],decal:[128,90,50,12],glow:[100,170,88,6],groups:['paint','rims','decal','glow']},
  'Camper trailer':{vb:'0 40 200 120',def:'#2e8b57',paint:[['#2e8b57',0],['#1c5a37',-.4]],wheels:[[92,136,0,8]],decal:[124,62,24,30],groups:['paint','rims','decal']},
@@ -2162,7 +2162,7 @@ const _TX={
  'Dirt bike':{flag:[36,90,46,18,-1],trail:[16,156,-.15,-1,.8],add:['flag','trail']},
  'Enduro dirt bike':{flag:[14,82,40,18,1],trail:[14,158,-.15,-1,.8],add:['flag','trail']},
  'Harley-Davidson':{flag:[24,104,56,18,-1],trail:[10,156,-.15,-1,.8],add:['flag','trail']},
- 'Jet ski':{wing:[164,95,26,1.35],flag:[140,84,50,18,-1],trail:[182,100,.2,0,1,'spray'],lights:['M4 110 Q2 100 14 98 L60 92 L86 86 L98 92 L176 94 Q192 96 194 106 L194 114 Q120 118 6 116 Z',[[8,104],[190,100]],[[108,58],[160,66]]],add:['spoiler','flag','lights','trail'],names:{trail:'Spray Colour'}},
+ 'Jet ski':{wing:[172,96,20,1.35],flag:[140,84,50,18,-1],trail:[182,100,.2,0,1,'spray'],lights:['M4 110 Q2 100 14 98 L60 92 L86 86 L98 92 L176 94 Q192 96 194 106 L194 114 Q120 118 6 116 Z',[[8,104],[190,100]],[[108,58],[160,66]]],add:['spoiler','flag','lights','trail'],names:{trail:'Spray Colour'}},
  'X-wing':{droid:'#2f6fd6',lasers:[[188,38.4],[212,90.4],[50,146.4],[76,198.4]],laserDir:[.928,.371],trail:[64,104,-.93,-.37,1],lights:['M66 84 L92 74 L168 120 Q178 128 170 136 L160 140 L74 112 Z',[[152,24],[14,132]],[[176,76],[40,184]]],add:['droid','laser','lights','trail']},
  'Oppressor Mk II':{guns:[172,124,.42,1],rockets:[104,129,.38,1],glow:[100,172,72,5],trail:[-4,98,-.35,-.9,.8],lights:['M22 92 L44 96 L70 104 L96 104 Q108 88 130 86 L150 88 Q174 92 188 106 L192 116 Q172 126 140 128 L60 128 Q34 126 26 112 Z',[[26,100],[188,110]],[[164,70],[48,140]]],add:['weapons','glow','lights','trail']},
  'Remote-control car':{flag:[60,98,52,18,-1],trail:[30,150,-.2,-1,.8],lights:['M28 134 L30 108 Q34 96 50 94 L80 82 Q100 74 124 76 L146 92 Q170 96 178 104 L180 134 Z',[[30,110],[178,112]],[[124,78]]],add:['flag','lights','trail']},
@@ -2311,7 +2311,7 @@ function deathStarWeapons(w,u,m){ const g=(m&&m.flame&&FLAME_COL[m.flame]||FLAME
 const _dsBody='M18 100 A82 82 0 1 0 182 100 A82 82 0 1 0 18 100 Z';
 Object.assign(TOY_CUST,{
  'Zenith Transformer':{vb:'0 40 200 136',def:'#e9edf2',paint:[['#e9edf2',0],['#c4cad2',-.18],['#8e96a0',-.4]],flame:[['#2f8bff',0],['#d6f0ff',1]],flameDef:'blue',
-   wheels:[[48,150,0,13],[150,150,0,13]],glow:[100,166,90,6],wing:[12,116,30,1],kit:{split:[150,196,140],skirt:[70,128,143],diff:[8,28,130,142]},decal:[72,112,46,16],
+   wheels:[[48,150,0,13],[150,150,0,13]],glow:[100,166,90,6],wing:[12,116,30,1],wingHide:['<path d="M62 107 L20 112 L16 106 L60 101 Z" fill="#c4cad2" stroke="#15181d" stroke-width="1.2"/>'],kit:{split:[150,196,140],skirt:[70,128,143],diff:[8,28,130,142]},decal:[72,112,46,16],
    groups:['paint','mode','flame','rims','spoiler','kit','decal','glow'],names:{flame:'Glow Colour'}},
  'Titan Explorer':{vb:'0 44 200 134',def:'#eef0f3',paint:[['#eef0f3',0],['#c8ccd2',-.15],['#9097a0',-.38]],flame:[['#ff9f1c',0],['#fff3b0',1]],
    wheels:[[40,148,0,13],[98,148,0,13],[156,148,0,13]],glow:[100,170,94,6],decal:[30,94,80,12],flag:[24,86,42,18,-1],
@@ -2450,6 +2450,7 @@ function toyDress(T,s,u,m){ m=m||{}; const map=[];
   if(fl&&T.flame) T.flame.forEach(([h,i])=>map.push([h,fl[i]]));
   if(m.exhaust&&m.exhaust!=='stock'&&T.exhaust) T.exhaust.forEach(h=>map.push([h,EXH_COL[m.exhaust]]));
   if(m.droid&&m.droid!=='blue'&&T.droid) map.push([T.droid,m.droid]);
+  if(m.spoiler&&m.spoiler!=='none'&&T.wingHide) T.wingHide.forEach(h=>{ s=s.split(h).join(''); }); /* a fitted wing replaces the built-in one */
   s=recol(s,map); let under='', over='';
   if(m.glow&&m.glow!=='none'&&T.glow){ const [x,y,rx,ry]=T.glow; under=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry*1.8}" fill="${m.glow}" opacity=".7" filter="url(#blur6)"/><ellipse cx="${x}" cy="${y}" rx="${rx*.8}" ry="${ry*.6}" fill="${m.glow}" opacity=".85"/>`; }
   if(m.trail&&m.trail!=='none'&&T.trail) under+=trailArt(T.trail,m.trail,u);
@@ -2486,7 +2487,7 @@ TOY_ART['Voltstream Hypercar']=u=>{ const g='#2f8bff', l='#d6f0ff'; return `<def
   ${_neon('M32 122 Q80 114 120 112 Q150 110 176 116',g,l,1.8)}${_neon('M178 128 L196 132',g,l,2.6)}${_neon('M90 106 Q128 101 162 104',g,l,1.1)}${_neon('M104 146 L140 144',g,l,1.4)}
   <path d="M186 136 L198 138 L195 143 L182 144 Z" fill="#0c0e12"/>${[0,1,2].map(i=>`<path d="M${185+i*4} 137 L${184+i*4} 143" stroke="${g}" stroke-width=".8" opacity=".8"/>`).join('')}`; };
 TOY_CUST['Voltstream Hypercar']={vb:'-4 76 206 104',def:'#3c424c',paint:[['#f2f5f9',.45],['#9aa3ae',.25],['#3c424c',0],['#7a828e',.15],['#14171c',-.45]],flame:[['#2f8bff',0],['#d6f0ff',1]],flameDef:'blue',
-   glow:[108,170,88,6],decal:[66,130,34,8],wing:[26,110,30,.8],flag:[40,104,40,18,-1],trail:[4,124,-1,0,1],
+   glow:[108,170,88,6],decal:[66,130,34,8],wing:[30,118,30,.8],flag:[40,104,40,18,-1],trail:[4,124,-1,0,1],
    lights:['M18 128 Q24 120 44 117 L78 112 Q100 88 130 86 Q154 86 166 102 Q188 108 198 128 Q201 137 194 141 L178 145 Q168 151 150 151 L66 151 Q46 151 34 146 Q18 141 18 128 Z',[[20,126],[197,134]],[[130,83]]],
    groups:['paint','flame','decal','spoiler','flag','lights','trail','glow'],names:{flame:'Light Colour',trail:'Jet Trail'}};
 function toyArtM(name,u,m){ const T=TOY_CUST[name]; if(T&&T.robot&&m&&m.mode==='robot') return toyDress({...ZEN_ROBOT_T,paint:T.paint,flame:T.flame,flameDef:T.flameDef},T.robot(u),u,{paint:m.paint,flame:m.flame,glow:m.glow}); if(name==='Rocket car') return rocketCarSVG(m,u); if(name==='Go-kart') return gokartSVG(m); if(name==='Camper trailer') return camperSVG(m); if(!T) return TOY_ART[name](u); if(T.viaCar) return TOY_ART[name](u,m||{}); return toyDress(T,TOY_ART[name](u),u,m); }
@@ -3218,10 +3219,10 @@ function sigCarArt(B,u,m){ let s=''; const CL=x=>`<g clip-path="url(#cl${u})">${
     s+=`<path d="M186 61.5 L60 70 L34 80 L36 84 L118 76 L170 64 Z" fill="url(#bd${u})" stroke="#000" stroke-opacity=".5" stroke-width="1"/><path d="M184 62 L60 70.6" stroke="#fff" stroke-opacity=".55" stroke-width="1"/>`;
     s+=`${[0,1,2,3,4].map(i=>`<path d="M${84+i*13} ${78.5-i*2.4} l9 -1.4" stroke="#111" stroke-width="2.2" stroke-linecap="round"/>`).join('')}`;
     s+=`<path d="M11 93 L36 86 L33 92 L13 99 Z" fill="#ff2d3c" stroke="#5a0008" stroke-width="1"/>`;
-    /* big rear wing on tall swan-neck struts */
-    s+=`<path d="M50 80 L42 50 M76 76 L70 50" stroke="#141414" stroke-width="5" stroke-linecap="round"/>`;
+    /* big rear wing on tall swan-neck struts (left off when a spoiler is fitted, so the two never stack) */
+    if(!(m&&m.spoiler&&m.spoiler!=='none')){ s+=`<path d="M50 80 L42 50 M76 76 L70 50" stroke="#141414" stroke-width="5" stroke-linecap="round"/>`;
     s+=`<path d="M4 41 L102 44 Q110 48 102 54 L4 51 Z" fill="url(#bd${u})" stroke="#111" stroke-width="1.4"/><path d="M5 50.5 L102 53.5" stroke="#0b0b0b" stroke-width="3"/><path d="M6 43 L100 45.5" stroke="#fff" stroke-opacity=".5" stroke-width="1"/>`;
-    s+=`<path d="M2 32 L16 35 L16 64 L2 61 Z" fill="#141414"/><path d="M2 61 L16 64" stroke="#e0182d" stroke-width="1.6"/>`; }
+    s+=`<path d="M2 32 L16 35 L16 64 L2 61 Z" fill="#141414"/><path d="M2 61 L16 64" stroke="#e0182d" stroke-width="1.6"/>`; } }
   if(B.cyber){ /* Cybertruck: brushed steel, black cladding, light bars */
     s+=CL(`${Array.from({length:22},(_,i)=>`<path d="M0 ${30+i*4.2} L400 ${30+i*4.2}" stroke="#fff" stroke-opacity="${i%3?.08:.16}" stroke-width="1"/>`).join('')}<path d="M0 104 L400 104 L400 160 L0 160 Z" fill="#26282b"/><path d="M0 104 L400 104" stroke="#111" stroke-width="1.4"/>`);
     s+=`<path d="M206 27 L206 104 M132 74 L388 82" stroke="#000" stroke-opacity=".28" stroke-width="1.2" fill="none"/><path d="M302 60 L306 104" stroke="#000" stroke-opacity=".28" stroke-width="1.2"/>`;
@@ -3552,19 +3553,19 @@ function airLights(lt,body,red,white,u){ if(!lt) return ''; let s='';
    Drawn in a 400x200 box with the ground at y=172, shown in the usual 0 0 400 160 car viewBox (moved up 20).
    P = {u, col, F (paint fill), glass, rims, cal, spin}. Every car faces right (rear on the left). */
 const ART_CARS={
- delorean:{len:4.2,hgt:1.14,x:[44,364],z:[70,330,130],r:[46,150],s:[54,124,84],k:[52,356,158],w:[[100,26],[306,26]]},
- g6x6:{len:5.9,hgt:2.25,x:[14,390],z:[206,356,106],r:[20,104],nr:1,s:[20,74,64],k:[22,380,120],w:[[50,34],[124,34],[326,34]]},
- hover:{len:4.8,hgt:1.3,x:[30,372],z:[60,340,118],r:[32,124],nw:1,s:[36,118,74],k:[44,356,140],w:[]},
- amphi:{len:4.6,hgt:1.3,x:[40,372],z:[80,340,122],r:[44,130],s:[48,104,72],k:[66,346,150],w:[[112,22],[300,22]]},
- limo:{len:9,hgt:1.5,x:[10,392],z:[30,370,120],r:[12,134],s:[16,110,62],k:[16,384,150],w:[[56,22],[340,22]]},
- mlimo:{len:10,hgt:3.6,x:[10,394],z:[24,380,96],r:[12,100],big:1,s:[16,68,74],k:[16,386,118],w:[[70,34],[200,34],[330,34]]},
- dragster:{len:7.6,hgt:1.25,x:[6,396],z:[200,370,146],r:[62,136],s:[30,74,80],post:[66,74,126],k:[80,380,156],w:[[90,44],[365,14]]},
- f1:{len:5.6,hgt:0.95,x:[10,398],z:[120,300,128],r:[14,128],s:[12,112,60],k:[44,384,148],w:[[96,30],[320,27]]},
- rally:{len:4.3,hgt:1.45,x:[34,366],z:[60,340,118],r:[36,140],s:[40,108,66],k:[40,356,150],w:[[96,24],[304,24]]},
- surfvan:{len:4.5,hgt:2.0,x:[30,370],z:[40,360,122],r:[32,136],s:[32,62,44],k:[36,362,150],w:[[90,22],[310,22]]},
- hotrod:{len:4.0,hgt:1.4,x:[40,362],z:[60,240,128],r:[44,140],s:[46,96,72],k:[44,354,150],w:[[94,28],[318,22]]},
- glambo:{len:4.94,hgt:1.14,x:[18,388],z:[190,330,124],r:[20,128],s:[20,104,72],k:[28,378,146],w:[[106,26],[318,25]]},
- neon:{len:4.6,hgt:1.25,x:[50,384],z:[90,330,126],r:[52,140],nw:1,neon:1,s:[56,120,70],k:[54,374,150],w:[[110,24],[320,24]]}};
+ delorean:{len:4.2,hgt:1.14,x:[44,364],z:[70,330,130],r:[46,150],s:[44,116,38],st:[[52,125],[70,124]],k:[52,356,158],w:[[100,26],[306,26]]},
+ g6x6:{len:5.9,hgt:2.25,x:[14,390],z:[206,356,106],r:[20,104],nr:1,s:[20,74,46],st:[[30,76],[56,76]],k:[22,380,120],w:[[50,34],[124,34],[326,34]]},
+ hover:{len:4.8,hgt:1.3,x:[30,372],z:[60,340,118],r:[32,124],nw:1,s:[34,106,62],st:[[48,112],[80,101]],k:[44,356,140],w:[]},
+ amphi:{len:4.6,hgt:1.3,x:[40,372],z:[80,340,122],r:[44,130],s:[48,104,60],st:[[60,98],[92,96]],k:[66,346,150],w:[[112,22],[300,22]]},
+ limo:{len:9,hgt:1.5,x:[10,392],z:[30,370,120],r:[12,134],s:[16,110,62],st:[[28,113],[59,110]],k:[16,384,150],w:[[56,22],[340,22]]},
+ mlimo:{len:10,hgt:3.6,x:[10,394],z:[24,380,96],r:[12,100],big:1,s:[16,68,74],st:[[31,71],[68,68]],k:[16,386,118],w:[[70,34],[200,34],[330,34]]},
+ dragster:{len:7.6,hgt:1.25,x:[6,396],z:[200,370,146],r:[62,136],s:[30,74,80],st:[[60,76],[78,76]],post:[66,74,126],k:[80,380,156],w:[[90,44],[365,14]]},
+ f1:{len:5.6,hgt:0.95,x:[10,398],z:[120,300,128],r:[14,128],s:[14,96,54],st:[[38,114],[56,112]],wingOnly:1,k:[44,384,148],w:[[96,30],[320,27]]},
+ rally:{len:4.3,hgt:1.45,x:[34,366],z:[60,340,118],r:[36,140],s:[40,108,66],st:[[53,111],[86,107]],k:[40,356,150],w:[[96,24],[304,24]]},
+ surfvan:{len:4.5,hgt:2.0,x:[30,370],z:[40,360,122],r:[32,136],s:[32,62,44],st:[[41,69],[63,55]],k:[36,362,150],w:[[90,22],[310,22]]},
+ hotrod:{len:4.0,hgt:1.4,x:[40,362],z:[60,240,128],r:[44,140],s:[46,96,72],st:[[60,98],[96,96]],k:[44,354,150],w:[[94,28],[318,22]]},
+ glambo:{len:4.94,hgt:1.14,x:[18,388],z:[190,330,124],r:[20,128],s:[20,104,72],st:[[34,108],[70,103]],k:[28,378,146],w:[[106,26],[318,25]]},
+ neon:{len:4.6,hgt:1.25,x:[50,384],z:[90,330,126],r:[52,140],nw:1,neon:1,s:[56,120,70],st:[[70,120],[105,116]],k:[54,374,150],w:[[110,24],[320,24]]}};
 const ART_BODIES=Object.keys(ART_CARS);
 const ART_MODS_OK=['paint','finish','rims','tint','glow','spoiler','kit','artdec','artfx','calip'];
 function artModOk(b,k){ const A=ART_CARS[b]; if(!ART_MODS_OK.includes(k)) return false; if((k==='rims'||k==='calip')&&A.nw) return false; return true; }
@@ -3658,7 +3659,8 @@ ${P.spK?'':`<rect x="40" y="36" width="70" height="14" rx="3" fill="#222"/><rect
 <path d="M150 96 l-14 -8 l6 6 l-10 -2" stroke="#ff7a00" stroke-width="3" fill="none"/>${P.dec}
 ${tyreAndRim(90,128,44,P.rims,P.cal,P.spin,u)}${tyreAndRim(365,158,14,P.rims,false,P.spin,u)}`; },
  f1:P=>{ const {F,u}=P; return `<defs><linearGradient id="fb${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f44"/><stop offset="1" stop-color="#050607"/></linearGradient><linearGradient id="ft${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00f0d6"/><stop offset="1" stop-color="#00a19c"/></linearGradient></defs>
-${P.spK?'':`<rect x="10" y="56" width="10" height="88" rx="2" fill="url(#fb${u})"/><rect x="14" y="56" width="56" height="10" rx="2" fill="url(#fb${u})"/><rect x="14" y="68" width="50" height="6" rx="2" fill="url(#ft${u})"/>
+${P.spK?`<rect x="10" y="${{lip:82,gt:74,race:62,twin:52}[P.spK]||40}" width="10" height="${144-({lip:82,gt:74,race:62,twin:52}[P.spK]||40)}" rx="2" fill="url(#fb${u})"/>
+<path d="M18 118 L56 114 L56 124 L18 128 Z" fill="#111"/><path d="M18 136 L44 134 L44 142 L18 144 Z" fill="#111"/>`:`<rect x="10" y="56" width="10" height="88" rx="2" fill="url(#fb${u})"/><rect x="14" y="56" width="56" height="10" rx="2" fill="url(#fb${u})"/><rect x="14" y="68" width="50" height="6" rx="2" fill="url(#ft${u})"/>
 <text x="20" y="64" font-size="6.5" font-weight="900" fill="#00f0d6" font-family="Arial">PETRONAS</text>
 <path d="M18 118 L56 114 L56 124 L18 128 Z" fill="#111"/><path d="M18 136 L44 134 L44 142 L18 144 Z" fill="#111"/><path d="M36 74 L42 74 L50 116 L42 116 Z" fill="#111"/><path d="M54 72 L60 72 L66 112 L58 112 Z" fill="#111"/>`}
 <rect x="12" y="122" width="10" height="8" rx="2" fill="#ff2a2a" class="glow"/><path d="M44 146 L352 146 L356 152 L40 152 Z" fill="#0b0b0b"/>
@@ -3718,14 +3720,17 @@ ${[110,320].map(x=>`<circle cx="${x}" cy="148" r="26" fill="#07090d" stroke="${n
 
 /* spoilers + body kits for the hand-drawn cars, placed from ART_CARS anchors (s = rear deck, k = sill line, w = wheels) */
 function artSpoiler(k,A,F,u){ if(!k||k==='none') return ''; const pst=A.post?`<rect x="${A.post[0]}" y="${A.post[1]}" width="6" height="${A.post[2]-A.post[1]}" fill="#222"/><rect x="${A.post[0]-10}" y="${A.post[1]}" width="26" height="5" fill="#222"/>`:''; return pst+artSpoilerW(k,A,F,u); }
-function artSpoilerW(k,A,F,u){ const [x,y,w]=A.s, cb=`url(#cf${u})`, ST=(sx,top)=>`<path d="M${sx} ${top} L${sx+4} ${top} L${sx+6} ${y+2} L${sx-2} ${y+2} Z" fill="#141414"/>`;
+function artSpoilerW(k,A,F,u){ const [x,y,w]=A.s, cb=`url(#cf${u})`, sp=A.st||[[x+w*0.2,y+2],[x+w*0.7,y+2]];
+  /* struts run from under the wing down to the body surface (st = [x, body top] per strut) so nothing floats */
+  const ST=(i,top)=>{ const [sx,by]=sp[i]; return `<path d="M${sx-2} ${top} L${sx+2} ${top} L${sx+4} ${by} L${sx-4} ${by} Z" fill="#141414"/>`; };
   const plane=(py,h,fill,ww=w,x0=x)=>`<path d="M${x0-4} ${py+h} L${x0-2} ${py} L${x0+ww} ${py-2} L${x0+ww+2} ${py+h-2} Z" fill="${fill}" stroke="#111" stroke-width="1.5"/><path d="M${x0} ${py+1.5} L${x0+ww-2} ${py-0.5}" stroke="#fff" stroke-width="1" opacity=".45"/>`;
   const end=(py,h,x0=x,ww=w)=>`<rect x="${x0-6}" y="${py-4}" width="6" height="${h+8}" rx="1.5" fill="#141414"/><rect x="${x0+ww}" y="${py-6}" width="6" height="${h+8}" rx="1.5" fill="#141414"/>`;
-  if(k==='lip') return `<path d="M${x-2} ${y+4} L${x-6} ${y-8} L${x+w*0.55} ${y-2} L${x+w*0.6} ${y+3} Z" fill="${F}" stroke="#111" stroke-width="1.5"/>`;
-  if(k==='gt') return ST(x+w*0.22,y-16)+ST(x+w*0.68,y-17)+plane(y-22,7,F);
-  if(k==='race') return ST(x+w*0.2,y-24)+ST(x+w*0.7,y-25)+plane(y-30,9,cb)+end(y-30,9);
-  if(k==='twin') return ST(x+w*0.2,y-22)+ST(x+w*0.7,y-23)+plane(y-28,7,cb)+plane(y-40,7,F)+end(y-40,19);
-  if(k==='mega'){ const ww=w*1.15, x0=x-w*0.1; return `<path d="M${x+w*0.3} ${y+2} Q${x+w*0.2} ${y-24} ${x+w*0.34} ${y-44}" stroke="#141414" stroke-width="5" fill="none"/><path d="M${x+w*0.72} ${y+2} Q${x+w*0.62} ${y-24} ${x+w*0.76} ${y-45}" stroke="#141414" stroke-width="5" fill="none"/>`+plane(y-52,10,cb,ww,x0)+end(y-52,10,x0,ww); }
+  if(k==='lip'&&A.wingOnly) return ST(0,y-10)+ST(1,y-11)+plane(y-14,5,F);
+  if(k==='lip'){ const ly=A.st?sp[0][1]-2:y; return `<path d="M${x-2} ${ly+4} L${x-6} ${ly-8} L${x+w*0.55} ${ly-2} L${x+w*0.6} ${ly+3} Z" fill="${F}" stroke="#111" stroke-width="1.5"/>`; }
+  if(k==='gt') return ST(0,y-17)+ST(1,y-18)+plane(y-22,7,F);
+  if(k==='race') return ST(0,y-23)+ST(1,y-24)+plane(y-30,9,cb)+end(y-30,9);
+  if(k==='twin') return ST(0,y-23)+ST(1,y-24)+plane(y-28,7,cb)+plane(y-40,7,F)+end(y-40,19);
+  if(k==='mega'){ const H=Math.min(52,y-26), ww=w*1.15, x0=x-w*0.1, cv=([sx,by],i)=>`<path d="M${sx} ${by} Q${sx-w*0.1} ${(by+y-H)/2} ${sx+w*0.04} ${y-H+8-i}" stroke="#141414" stroke-width="5" fill="none"/>`; return cv(sp[0],0)+cv(sp[1],1)+plane(y-H,10,cb,ww,x0)+end(y-H,10,x0,ww); }
   return ''; }
 function artKit(k,A,F,u){ if(!k||k==='none') return ''; const [x1,x2,y]=A.k, wh=A.w||[], cb=`url(#cf${u})`, CB=k==='caero'||k==='carbon', dark=CB?cb:'#1a1a1a';
   /* side skirt only between the wheels */ const gaps=[]; let a=x1; for(const [cx,r] of [...wh].sort((p,q)=>p[0]-q[0])){ if(cx-r-3>a) gaps.push([a,cx-r-3]); a=Math.max(a,cx+r+3); } if(x2>a) gaps.push([a,x2]);
@@ -6490,7 +6495,7 @@ function packNewsSoon(tries=0){ const s=G.state; if(!s||(s.seen&&(s.seen.packNew
   const busy=!$('overlay').classList.contains('hidden')||UI.playing||UI.q.length||TS||(typeof siOn==='function'&&siOn())||$('gameScreen').classList.contains('hidden');
   if(busy){ setTimeout(()=>packNewsSoon(tries+1),3000); return; } packTip('cars',1); }
 // A game left open while the website is updated: check every 3 minutes and offer to reload, so everyone gets new things straight away.
-const BUILD='2026-12-15-deathstar-sky2';
+const BUILD='2026-12-15-deathstar-sky3';
 setInterval(async()=>{ try{ if(!/^https?:/.test(location.protocol)||BUILD_TOLD) return; const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():''); const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&G.state&&!$('gameScreen').classList.contains('hidden')){ BUILD_TOLD=true; const show=()=>{ if(!$('overlay').classList.contains('hidden')||UI.playing){ setTimeout(show,3000); return; }
     modal(`<div style="text-align:center"><div style="font-size:52px">✨</div><h2 style="padding-right:0!important">Money Moves just got an update!</h2><div class="mut">New things have been added. Reload to get them. Your game is saved first.</div><div class="btns" style="justify-content:center;margin-top:12px"><button id="updGo" class="btn green big" onclick="updReload()">🔄 Reload now</button><button class="btn ghost big" onclick="closeModal()">Later</button></div></div>`); }; show(); } }catch(e){} },180000);
