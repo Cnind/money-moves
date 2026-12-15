@@ -580,7 +580,11 @@ function loadArt(){
   return ART;
 }
 let UNQ=0;
-function uniq(svg){ const p='pd'+(++UNQ)+'_'; return String(svg||'').replace(/\bid="([^"]+)"/g,`id="${p}$1"`).replace(/url\(#([^)]+)\)/g,`url(#${p}$1)`).replace(/href="#([^"]+)"/g,`href="#${p}$1"`); }
+/* only ids the picture defines itself are renamed: the game's shared colours (pool water, glass, leaves, tyres...) keep their names and come from podDefs() */
+function uniq(svg){ const p='pd'+(++UNQ)+'_', s=String(svg||''), own=new Set([...s.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1])), r=(m,a,id,b)=>own.has(id)?a+p+id+b:m;
+  return s.replace(/\bid="([^"]+)"/g,`id="${p}$1"`).replace(/(url\(#)([^)]+)(\))/g,r).replace(/(href="#)([^"]+)(")/g,r); }
+/* the game keeps its shared colours and patterns in one hidden picture on its page; the podium needs a copy too */
+function podDefs(w){ if($('podDefs')) return; try{ const d=w.eval('GLOBAL_DEFS'); if(d) document.body.insertAdjacentHTML('afterbegin',`<div id="podDefs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">${d}</div>`); }catch(e){} }
 // a student's game, made safe to draw: anything missing or odd falls back to a new game's value
 function podState(w,row,i){
   const sh=(row&&row.show)||{}, A=Array.isArray, O=v=>v&&typeof v==='object'&&!A(v);
@@ -640,6 +644,7 @@ async function podStart(){
 function podStartPlain(){ if(PS) podBuild(); }
 async function podBuild(){
   const pod=$('pod'); if(!pod||!PS) return; let w=null; try{ w=await loadArt(); }catch(e){ w=null; } if(!$('pod')) return;
+  if(w) podDefs(w);
   const art=PS.rows.map((row,i)=>{ if(w){ try{ return podArt(w,row,i); }catch(e){ console.warn(e); } } const e=['🧑‍🎤','🧑‍🚀','🧑‍💼'][i]; const em=`<div class="emo">${e}</div>`; return {name:row.name,netWorth:row.netWorth,stand:em,walk:em,wave:em,cheer:em,scene:'',items:[],avSmall:em}; });
   PS.art=art; PS.step=0;
   const spot=i=>`<div class="spot p${i+1}"><div class="block"><div class="plate"><b>${MEDAL[i]} ${esc(art[i].name)}</b><span>💎 ${money(art[i].netWorth)}</span></div><div class="av hidden" id="pav${i}"><div class="body"></div></div><div class="num">${i+1}</div></div></div>`;
