@@ -6587,7 +6587,7 @@ function packNewsSoon(tries=0){ const s=G.state; if(!s||(s.seen&&(s.seen.packNew
   const busy=!$('overlay').classList.contains('hidden')||UI.playing||UI.q.length||TS||(typeof siOn==='function'&&siOn())||$('gameScreen').classList.contains('hidden');
   if(busy){ setTimeout(()=>packNewsSoon(tries+1),3000); return; } packTip('cars',1); }
 // A game left open while the website is updated: check every 3 minutes and offer to reload, so everyone gets new things straight away.
-const BUILD='2026-12-15-fair-marks-v2';
+const BUILD='2026-12-15-move-class';
 function freshReload(){ location.replace(location.pathname+'?u='+Date.now()+location.hash); }   /* a fresh copy of the page, not one the browser kept */
 // An old copy of the page (kept by the browser) opened before anyone logs in: swap to the new version straight away.
 (async()=>{ try{ if(!/^https?:/.test(location.protocol)) return; const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():''); const m=t.match(/const BUILD='([^']+)'/);
