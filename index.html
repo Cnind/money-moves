@@ -4600,7 +4600,7 @@ function sceneSVG(g,mini){
   const HPAD=!!(H&&home&&((home.renos&&home.renos.heli)||H.opts.heli)), FLY_FAR=!!(flyCar&&!(CAR[flyCar.id].body==='heli'&&HPAD)&&!FAR_AIR_FRONT);
   if(FLY_FAR){ /* helicopter or jet with no helipad and no water behind: parked out the back, on the right, smaller as it's further away */ const C3=CAR[flyCar.id], R3=vehicleReal(C3), pp=Math.min(Math.min(26,sceneScale(H).hp*0.8),300/R3.len), len=R3.len*pp, sc3=len/R3.u, gy=334, x0=Math.min(990-len,800-len/2);
     SCENE_ZOOM.fly=flyCar; s+=MV('fly',`<g data-zoom="fly">${nest(x0-R3.x0*sc3,gy-R3.g*sc3,400*sc3,160*sc3,'0 0 400 160',carSVG(flyCar,{}).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,''),'overflow="visible"')}</g>`); }
-  s+=sceneToys(st,true,false,JET); const DSTAR=sceneDeathStar(st,MV,H,home,H&&LAKE_COVE[H.type]?LAKE_COVE[H.type][0]:0); if(!H) s+=DSTAR; const RECTS=[]; if(H&&H.type==='cityview'&&!(home.renos&&home.renos.palms)) RECTS.push([925,958,0]);   /* trailers park clear of the palm tree */ if(!JET&&!H) s+='<!--TRAILERS-->';
+  s+=sceneToys(st,true,false,JET); const DSTAR=sceneSky(st,MV,H,home,H&&LAKE_COVE[H.type]?LAKE_COVE[H.type][0]:0); if(!H) s+=DSTAR; const RECTS=[]; if(H&&H.type==='cityview'&&!(home.renos&&home.renos.palms)) RECTS.push([925,958,0]);   /* trailers park clear of the palm tree */ if(!JET&&!H) s+='<!--TRAILERS-->';
   const HXS=H&&LAKE_COVE[H.type]?LAKE_COVE[H.type][0]:0, SY=H&&STAND_Y[H.type]||0; SCENE_GND=SY||436; let DRIVE=null, DRV='', GATE='', FOOT=[190,490]; { const hb=houseBox(home||{id:'parents',renos:{},color:'#d9b48c'}); FOOT=[hb[0]+40+HXS+(OFF.house||0), hb[1]+40+HXS+(OFF.house||0)]; if(H&&H.type==='castle') FOOT=[300,700]; if(H&&H.type==='hogwarts') FOOT=[40,600]; } if(!H||(!['castle','treehouse','palace','taj','hogwarts'].includes(H.type)&&!H.opts.ground&&!H.opts.site)){ const gar=H&&home.renos&&home.renos.garage&&!['penthouse','skytower','tent','antilia','taj','buckingham','palace'].includes(H.type); const hsv=houseSVG(home||{id:'parents',renos:{},color:'#d9b48c'});
     /* house coordinates: the driveway starts at the front door (or garage) and runs straight down to the road */
     const cvg=H&&H.type==='cityview', dw=cvg?96:gar?112:84, dcx=cvg?546:gar?525:hsv.door[0], yT=(gar||cvg)?300:hsv.door[1]-2, yB=448-60, x0=dcx-dw/2, x1=dcx+dw/2, sp=dw*0.24*(yB-yT)/90; DRIVE=[40+HXS+dcx+(OFF.house||0),dw];
@@ -4813,9 +4813,28 @@ function sceneCourt(st,o={}){ const owned=courtOwned(st); if(!owned.length||st.d
 /* the Death Star hangs in the sky whenever it is owned (it never takes a lawn spot, so another vehicle can be on show too; only its own
    "In the sky: None" choice hides it). It sits behind the house on whichever side has the most open sky, so the house never covers it.
    It sits in its own patch of starry space, glows, has fighters orbiting it, and charges + fires its superlaser every few seconds */
+const SKY_TOYS=['Death Star','X-wing'];   /* these fly in the sky instead of taking a lawn / flying-vehicle spot */
+const skyOwn=(st,n)=>{ const it=STUFF_LIST.find(i=>i.name===n); return it&&(st.stuff||[]).includes(it.id)?it:null; };
+function skySide(H,home,HXS){ let hb=[150,450]; try{ hb=houseBox(home||{id:'parents',renos:{},color:'#d9b48c'}); }catch(e){} const hx=H&&H.type==='castle'?200:40+(HXS||0), x0=hx+hb[0], x1=hx+hb[1]; return {right:1000-x1>=x0,x0,x1}; }
+function sceneSky(st,MV,H,home,HXS){ return sceneDeathStar(st,MV,H,home,HXS)+sceneXWing(st,MV,H,home,HXS); }
+/* the X-wing flies in the sky like the Death Star (Chris, 2026-12-15): on the open-sky side behind the house, or swooping in on the Death Star
+   when that is in the sky too. It bobs, its engines glow and it fires its 4 lasers every few seconds. "In the sky" can hide it. */
+function sceneXWing(st,MV,H,home,HXS){ const it=skyOwn(st,'X-wing'); if(!it||st.display.xw==='none') return '';
+  const {right,x0,x1}=skySide(H,home,HXS), withDS=!!skyOwn(st,'Death Star')&&st.display.ds!=='none';
+  /* alone it flies in the open sky beside the house; with the Death Star it attacks it from above, flying towards it */
+  const w=withDS?120:170, dsCx=right?Math.min(1000-96,Math.max(x1+52,860)):Math.max(96,Math.min(x0-52,140));
+  const cx=withDS?(right?dsCx-150:dsCx+150):(right?Math.min(1000-w/2-10,Math.max(x1+w/2-30,760)):Math.max(w/2+10,Math.min(x0-w/2+30,240))), cy=withDS?72:135;   /* alone: just below and in front of the sun */
+  const m=toyModsOf(st,it.id)||{}, gl=(m.flame&&FLAME_COL[m.flame]||['#ff6a3d'])[0], D=4.5, k=v=>v.toFixed(3);
+  /* the art points down-right (its lasers fire along .928,.371), so it is turned 21.8° to fly level */
+  const eng=[[104,80,9],[110,100,8],[70,104,11],[78,122,11]].map(([x,y,r],i)=>`<ellipse cx="${x-r*1.6}" cy="${y-r*.64}" rx="${r*2.2}" ry="${r*.75}" transform="rotate(21.8 ${x} ${y})" fill="${gl}" opacity=".55" filter="url(#blur6)"><animate attributeName="opacity" values=".35;.8;.35" dur="${(.5+i*.07).toFixed(2)}s" repeatCount="indefinite"/></ellipse>`).join('');
+  const bolts=[[188,38.4],[212,90.4],[50,146.4],[76,198.4]].map(([x,y],i)=>{ const b=((i%2?.18:0)+(i>1?.09:0))/D, far=`${(.928*260).toFixed(0)} ${(.371*260).toFixed(0)}`;
+    return `<path d="M${x} ${y} l${(.928*26).toFixed(1)} ${(.371*26).toFixed(1)}" stroke="#ff3b3b" stroke-width="4" stroke-linecap="round" opacity="0"><animateTransform attributeName="transform" type="translate" values="0 0;0 0;${far};${far}" keyTimes="0;${k(.62+b)};${k(.82+b)};1" dur="${D}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;${k(.619+b)};${k(.62+b)};${k(.8+b)};${k(.82+b)};1" dur="${D}s" repeatCount="indefinite"/></path>`; }).join('');
+  const flip=withDS?!right:right;   /* the art faces right: flip it to face the open sky (alone) or the Death Star */
+  const art=`<g transform="rotate(-21.8 120 110)">${eng}${bolts}${toyArtM('X-wing','xws'+(++_SA),m)}</g>`;
+  return MV('xw',`<g${flip?` transform="translate(${2*cx} 0) scale(-1 1)"`:''}><g class="bob"><svg x="${cx-w/2}" y="${cy-w*0.35}" width="${w}" height="${w*0.7}" viewBox="20 30 200 140" overflow="visible">${art}</svg></g></g>`); }
 function sceneDeathStar(st,MV,H,home,HXS){ const ds=STUFF_LIST.find(i=>i.name==='Death Star'); if(!ds||!(st.stuff||[]).includes(ds.id)||st.display.ds==='none') return '';
-  let hb=[150,450]; try{ hb=houseBox(home||{id:'parents',renos:{},color:'#d9b48c'}); }catch(e){} const hx=H&&H.type==='castle'?200:40+(HXS||0), x0=hx+hb[0], x1=hx+hb[1];
-  const right=1000-x1>=x0, r=82, cx=right?Math.min(1000-r-14,Math.max(x1+r-30,860)):Math.max(r+14,Math.min(x0-r+30,140)), cy=108, u='dsh'+(++_SA), m=toyModsOf(st,ds.id)||{}, g=(m.flame&&FLAME_COL[m.flame]||FLAME_COL.green), w=m.weapons||'none', beamMod=w==='beam'||w==='both';
+  const {right,x0,x1}=skySide(H,home,HXS);
+  const r=82, cx=right?Math.min(1000-r-14,Math.max(x1+r-30,860)):Math.max(r+14,Math.min(x0-r+30,140)), cy=108, u='dsh'+(++_SA), m=toyModsOf(st,ds.id)||{}, g=(m.flame&&FLAME_COL[m.flame]||FLAME_COL.green), w=m.weapons||'none', beamMod=w==='beam'||w==='both';
   const D=8, A=(attr,vals,kt,extra='')=>`<animate attributeName="${attr}" values="${vals}" keyTimes="${kt}" dur="${D}s" repeatCount="indefinite"${extra}/>`;
   let stars=''; for(let i=0;i<34;i++){ const a=i*2.39996, rr=96+((i*37)%52), x=100+Math.cos(a)*rr, y=100+Math.sin(a)*rr*.86; stars+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i%5?.9:1.6}" fill="#fff"><animate attributeName="opacity" values=".15;1;.15" dur="${(1.4+(i%7)*.35).toFixed(2)}s" begin="${((i%9)*.21).toFixed(2)}s" repeatCount="indefinite"/></circle>`; }
   const fighter=`<g><path d="M-9 -10 L-9 10 M9 -10 L9 10" stroke="#3f444b" stroke-width="3"/><path d="M-9 0 L9 0" stroke="#5d636c" stroke-width="2"/><circle r="4.5" fill="#8a9099" stroke="#23262b"/><circle r="2" fill="#15181d"/><path d="M-30 0 L-12 0" stroke="${g[0]}" stroke-width="1.6" opacity=".8"/></g>`;
@@ -4839,7 +4858,7 @@ const TOY_LEN={"Santa's sleigh":5.6,'Remote-control car':0.6,'Dirt bike':2.1,'Qu
 const FAR_AIR=['Private jet','X-wing']; let FAR_AIR_FRONT=false;
 function sceneToys(st,far,oneSlot,jetty,spot=null){ const fz=it=>!!TOY_REAL[it.name][3]&&!(FAR_AIR_FRONT&&FAR_AIR.includes(it.name)); const own=[...new Set((st.stuff||[]))].map(id=>STUFF[id]).filter(it=>it&&it.cat==='toys'&&TOY_REAL[it.name]&&!BOAT_LEN[it.name]&&!(jetty&&it.name==='Luxury yacht')&&!(far&&it.name==='Luxury yacht'&&trailerBoats(st).length)).sort((a,b)=>b.price-a.price);
   /* the chosen large special vehicles, motorbike and flying vehicle (the Death Star and boats are drawn elsewhere); the yacht goes far out if there's no jetty or trailer */
-  const P=showPick(st); let pick=[...P.big,P.bike,P.flyToy].filter(it=>it&&TOY_REAL[it.name]&&it.name!=='Death Star'&&fz(it)===!!far);
+  const P=showPick(st); let pick=[...P.big,P.bike,P.flyToy].filter(it=>it&&TOY_REAL[it.name]&&!SKY_TOYS.includes(it.name)&&fz(it)===!!far);
   if(far&&P.boats) pick.push(...own.filter(it=>it.name==='Luxury yacht')); let out='';
   pick.forEach((it,i)=>{ const [em,hm,fill]=TOY_REAL[it.name];
     const SCx=sceneScale(HOUSE[(st.houses.find(h=>h.uid===st.display.home)||{}).id]), ppm=far?Math.min(26,SCx.hp*0.8):SCx.fp*0.88, ground=far?330:SCENE_GND; let cx=far?(i?920:790):(i===0?75:720); const hpx=hm*ppm;
@@ -4916,7 +4935,7 @@ function showPick(st){ const d=st.display||{};
   const cars=[d.car,d.car2].filter((u,i,a)=>u&&a.indexOf(u)===i).map(u=>st.cars.find(c=>c.uid===u)).filter(c=>c&&!isFlyCar(c));
   const bigs=ownToys(st,'big'), big=(Array.isArray(d.big)?d.big.map(id=>bigs.find(it=>it.id===id)).filter(Boolean):bigs).slice(0,Math.max(0,2-cars.length));
   const bikes=ownToys(st,'bike'), bike=d.bike==='none'?null:(bikes.find(it=>it.id===d.bike)||bikes[0]||null);
-  const flyT=ownToys(st,'fly').filter(it=>it.name!=='Death Star'), flyC=st.cars.filter(isFlyCar); let fly=null;   /* the Death Star has its own spot in the sky */
+  const flyT=ownToys(st,'fly').filter(it=>!SKY_TOYS.includes(it.name)), flyC=st.cars.filter(isFlyCar); let fly=null;   /* the Death Star and X-wing have their own spots in the sky */
   if(d.fly!=='none'){ fly=(d.fly&&String(d.fly).startsWith('car:')? flyC.find(c=>c.uid===d.fly.slice(4)) : flyT.find(it=>it.id===d.fly))||null;
     if(!fly){ const all=[...flyT.map(it=>[it.price,it]),...flyC.map(c=>[CAR[c.id].price,c])].sort((x,y)=>y[0]-x[0]); fly=all.length?all[0][1]:null; } }
   const flyCar=fly&&fly.uid?fly:null;
@@ -4924,7 +4943,7 @@ function showPick(st){ const d=st.display||{};
 /* something new was bought (or won in a pack): show it at home in its own slot */
 function showNew(st,c,id){ const d=st.display; if(c){ if(isFlyCar(c)) d.fly='car:'+c.uid; else d.car=c.uid; return; }
   const it=STUFF[id]; if(!it||it.cat!=='toys') return; const k=vehKind(it);
-  if(it.name==='Death Star') return; if(k==='fly') d.fly=id; else if(k==='bike') d.bike=id; else if(k==='boat') delete d.boats;
+  if(it.name==='Death Star') return; if(it.name==='X-wing'){ delete d.xw; return; } if(k==='fly') d.fly=id; else if(k==='bike') d.bike=id; else if(k==='boat') delete d.boats;
   else { const was=Array.isArray(d.big)?d.big:ownToys(st,'big').map(x=>x.id); d.big=[id,...was.filter(x=>x!==id)].slice(0,2); if(d.car&&d.car2&&d.car2!==d.car) d.car2=null; } }
 /* a vehicle was sold: take it out of the picture */
 function showGone(st,id){ const d=st.display; if(d.fly===id) d.fly=null; if(d.bike===id) d.bike=null; if(Array.isArray(d.big)) d.big=d.big.filter(x=>x!==id); }
@@ -4935,7 +4954,7 @@ function showMigrate(s){ const d=s.display; if(!d) return;
   if('toy' in d){ const t=d.toy; delete d.toy;
     if(t==='none'){ d.big=[]; d.bike='none'; d.boats='none'; if(d.fly==null) d.fly='none'; }
     else if(t&&STUFF[t]&&STUFF[t].cat==='toys'){ const k=vehKind(STUFF[t]); if(k==='fly') d.fly=t; else if(k==='bike') d.bike=t; else if(k==='big') d.big=[t]; } }
-  if(d.fly&&STUFF[d.fly]&&STUFF[d.fly].name==='Death Star') d.fly=null; }   /* the Death Star has its own spot in the sky */
+  if(d.fly&&STUFF[d.fly]&&SKY_TOYS.includes(STUFF[d.fly].name)) d.fly=null; }   /* the Death Star has its own spot in the sky */
 function sceneModal(){ const st=G.state, d=st.display, P=showPick(st);
   const opt=(sel,onc,art,label)=>`<div class="thumb sceneOpt ${sel?'sel chosen':''}" style="min-width:130px;width:130px;flex:0 0 130px;cursor:pointer" onclick="${onc}">${sel?'<span class="chosenTick">✓</span>':''}${art}<b style="display:block">${label}</b></div>`;
   const toyOpt=(it,sel,onc)=>opt(sel,onc,`<div style="width:90px;height:90px;margin:0 auto">${stuffArt(it)}</div>`,esc(it.name));
@@ -4949,10 +4968,10 @@ function sceneModal(){ const st=G.state, d=st.display, P=showPick(st);
   const bikes=ownToys(st,'bike');
   if(bikes.length) h+=`<div class="label">🏍️ Motorbike – choose 1</div><div class="thumbRow">${none(!P.bike,`sceneSet('bike','none')`)}${bikes.map(it=>toyOpt(it,P.bike===it,`sceneSet('bike','${it.id}')`)).join('')}</div>`;
   /* 3. one flying vehicle */
-  const flyT=ownToys(st,'fly').filter(it=>it.name!=='Death Star'), flyC=[...st.cars].reverse().filter(isFlyCar);
+  const flyT=ownToys(st,'fly').filter(it=>!SKY_TOYS.includes(it.name)), flyC=[...st.cars].reverse().filter(isFlyCar);
   if(flyT.length||flyC.length) h+=`<div class="label">✈️ Flying vehicle – choose 1</div><div class="thumbRow">${none(!P.flyCar&&!P.flyToy,`sceneSet('fly','none')`)}${flyC.map(c=>opt(P.flyCar===c,`sceneSet('fly','car:${c.uid}')`,carSVG(c),esc(CAR[c.id].name))).join('')}${flyT.map(it=>toyOpt(it,P.flyToy===it,`sceneSet('fly','${it.id}')`)).join('')}</div>`;
-  const dsIt=STUFF_LIST.find(i=>i.name==='Death Star'), dsOwn=!!(dsIt&&st.stuff.includes(dsIt.id));
-  if(dsOwn) h+=`<div class="label">🌌 In the sky</div><div class="thumbRow">${opt(d.ds==='none',`G.state.display.ds='none';G.save();render();sceneModal()`,'<div style="font-size:60px;line-height:90px">🚫</div>','None')}${opt(d.ds!=='none',`delete G.state.display.ds;G.save();render();sceneModal()`,`<div style="width:90px;height:90px;margin:0 auto">${stuffArt(dsIt)}</div>`,'Death Star')}</div>`;
+  const dsIt=skyOwn(st,'Death Star'), xwIt=skyOwn(st,'X-wing'), skyIt=[[dsIt,'ds'],[xwIt,'xw']].filter(x=>x[0]);
+  if(skyIt.length) h+=`<div class="label">🌌 In the sky${skyIt.length>1?' <span class="mut" style="font-weight:400">(click to show or hide each)</span>':''}</div><div class="thumbRow">${opt(skyIt.every(([,k])=>d[k]==='none'),`${skyIt.map(([,k])=>`G.state.display.${k}='none';`).join('')}G.save();render();sceneModal()`,'<div style="font-size:60px;line-height:90px">🚫</div>','None')}${skyIt.map(([it,k])=>opt(d[k]!=='none',d[k]==='none'?`delete G.state.display.${k};G.save();render();sceneModal()`:`G.state.display.${k}='none';G.save();render();sceneModal()`,`<div style="width:90px;height:90px;margin:0 auto">${stuffArt(it)}</div>`,esc(it.name))).join('')}</div>`;
   /* 4. boats (at the jetty, or on trailers) */
   const boats=ownToys(st,'boat');
   if(boats.length) h+=`<div class="label">🚤 Boats</div><div class="thumbRow">${none(!P.boats,`sceneSet('boats','none')`,'Hide boats')}${opt(P.boats,`sceneSet('boats',null)`,`<div style="width:90px;height:90px;margin:0 auto">${stuffArt(boats[0])}</div>`,boats.length>1?'Show my boats':'Show '+esc(boats[0].name))}</div>`;
@@ -5297,7 +5316,7 @@ const G = {
   unequip(slot){ const of=this.state.avatar.outfit; if(slot==='dress'){ of.dress=null; of.top=of.top||'basic_tee_w'; of.bottom=of.bottom||'basic_jeans'; } else if(slot==='top'||slot==='bottom'||slot==='shoes') return; else of[slot]=null; this.save(); },
   buyBiz(id){ const b=BIZ[id], s=this.state; s.biz=s.biz||[]; if(!b||s.biz.some(x=>x.id===id)) return; if(!this.canAfford(b.price,'biz')) return; this.spend(b.price,`Bought a business: ${b.name}`); s.biz.push({id,m:s.month}); s.lastBizBuyM=s.month; this.happy(8); this.save(); UI.queueAnim({type:'celebrate',title:'You own a business! 🏪',sub:`${b.emoji} ${b.name} – earns ${money(b.income)} every month`}); },
   sellBiz(id){ const s=this.state, b=BIZ[id]; const i=(s.biz||[]).findIndex(x=>x.id===id); if(i<0) return; const got=Math.round(b.price*0.5); s.biz.splice(i,1); s.cash+=got; this.log(`Sold your ${b.name} for ${money(got)}`,'earn'); this.save(); },
-  buyStuff(id){ const it=STUFF[id], s=this.state; if(!it.repeat && s.stuff.includes(id)) return; if(!this.canAfford(it.price,'stuff')) return; this.spend(it.price,`Bought ${it.name}`); if(it.cat!=='concerts') this.saleBack(it.price,it.name); s.stuff.push(id); if(it.name==='Death Star') delete s.display.ds; if(it.cat!=='concerts'&&it.emoji) s.display.held=id; showNew(s,null,id); this.happy(it.cat==='concerts'?12:Math.max(1,Math.min(15,1+3*Math.log10(Math.max(1,it.price/50)))));   /* cheap things barely move happiness, big toys a lot */ this.save(); UI.queueAnim({type:'stuff',item:it,title:it.cat==='concerts'?'See you at the show! 🎤':'New stuff! 🎁',sub:it.name}); },
+  buyStuff(id){ const it=STUFF[id], s=this.state; if(!it.repeat && s.stuff.includes(id)) return; if(!this.canAfford(it.price,'stuff')) return; this.spend(it.price,`Bought ${it.name}`); if(it.cat!=='concerts') this.saleBack(it.price,it.name); s.stuff.push(id); if(it.name==='Death Star') delete s.display.ds; if(it.name==='X-wing') delete s.display.xw; if(it.cat!=='concerts'&&it.emoji) s.display.held=id; showNew(s,null,id); this.happy(it.cat==='concerts'?12:Math.max(1,Math.min(15,1+3*Math.log10(Math.max(1,it.price/50)))));   /* cheap things barely move happiness, big toys a lot */ this.save(); UI.queueAnim({type:'stuff',item:it,title:it.cat==='concerts'?'See you at the show! 🎤':'New stuff! 🎁',sub:it.name}); },
   takeTrip(id){ const t=TRIPS.find(t=>t.id===id), s=this.state; if(!this.canAfford(t.price,'trip')) return; this.clDone('activity'); if(this.mustUndone().length){ mustModal(); return; } this.spend(t.price,`Holiday: ${t.name}`); s.trips.push({id,m:s.month}); UI.queueAnim({type:'trip',trip:t,title:'Holiday time! ✈️',sub:t.name}); UI.doNextMonth('holiday',t); },
   // ---------- maths ----------
   answerMaths(val){ const s=this.state, q=s.maths; if(!q||s.mathsDone) return;
