@@ -44,7 +44,7 @@ button{cursor:pointer;border:none}
 .tile small{color:var(--mut);font-size:14px} .tile b{display:block;font-size:26px;margin-top:2px}
 .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .filters #q,.filters select{padding:9px 12px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25)}
-.filters #q{flex:1;min-width:180px}
+.filters #q{flex:1;min-width:180px} .filters select:disabled{opacity:.55}
 .clsRow{display:flex;flex-wrap:wrap;gap:6px} .clsRow .btn{padding:7px 12px;font-size:15px;min-width:64px}
 .filters select option{background:#25104a}
 .wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:18px}
@@ -216,7 +216,9 @@ tbody tr.pk1 td:first-child{box-shadow:inset 5px 0 0 #ffd23f} tbody tr.pk2 td:fi
   </div>
   <div class="tiles" id="tiles"></div>
   <div class="filters">
-    <select id="cls" onchange="clsSave();draw()" title="Only show one class or year"><option value="">All classes</option></select>
+    <select id="yr" onchange="clsFill();draw()" title="School year (the year each student started their game)"></select>
+    <select id="ylv" onchange="$('cls').value='';clsFill();draw()" title="Only show one year level"><option value="">All year levels</option></select>
+    <select id="cls" onchange="draw()" title="Only show one class (pick a year level first)"><option value="">All classes</option></select>
     <input id="q" placeholder="🔎 Search for a student's name" oninput="draw()">
     <select id="when" onchange="draw()" title="Only show students who played recently">
       <option value="0">Played any time</option>
@@ -265,7 +267,7 @@ function waitMsg(ms){ const s=Math.ceil((ms||30000)/1000); return `Too many wron
 async function fetchRows(code){
   let r; try{ r=await rpc('mm_teacher_results',{p_teacher:code}); }
   catch(e){ return 'Could not reach the internet. Check the connection and try again.'; }
-  if(r.status==='ok'){ ROWS=(r.rows||[]).map(prep); LOADED=Date.now(); const keys=new Set(ROWS.map(x=>x.key)); SEL=new Set([...SEL].filter(k=>keys.has(k))); clsFill(); return null; }
+  if(r.status==='ok'){ ROWS=(r.rows||[]).map(prep); LOADED=Date.now(); const keys=new Set(ROWS.map(x=>x.key)); SEL=new Set([...SEL].filter(k=>keys.has(k))); yrFill(); clsFill(); return null; }
   if(r.status==='wrong_teacher') return 'That code is not right.';
   if(r.status==='locked') return waitMsg(r.wait);
   if(r.status==='not_set_up') return 'The results page is not switched on yet. Run teacher-results-setup.sql in Supabase (SQL Editor) first.';
@@ -280,13 +282,25 @@ function fairWhy(x){ const fp=(x.fp&&typeof x.fp==='object')?x.fp:{}, w=Object.k
 // ---------- classes (Year 7-10, class 1-12, like "7.3") ----------
 const CLS_YEARS=[7,8,9,10], CLS_MAX=12;
 const clsOk=c=>typeof c==='string'&&/^(7|8|9|10)\.([1-9]|1[0-2])$/.test(c);
-function clsSave(){ try{ localStorage.setItem('mm_results_cls',$('cls').value); }catch(e){} }
-/* the class box: All classes, each year, each class (with how many students), No class yet. Remembers the last pick on this computer. */
-function clsFill(){ const sel=$('cls'); let cur=sel.value; if(!sel.dataset.done){ try{ cur=localStorage.getItem('mm_results_cls')||''; }catch(e){} sel.dataset.done=1; }
-  const n={}; ROWS.forEach(x=>{ if(!x.hidden){ const k=x.cls||'none'; n[k]=(n[k]||0)+1; if(x.cls){ const y='y'+x.cls.split('.')[0]; n[y]=(n[y]||0)+1; } } });
+/* school year = the year (Perth time) the student started their game. The page starts on this year. */
+const perthYear=ms=>new Date((+ms||0)+8*36e5).getUTCFullYear();
+function rowYear(x){ return perthYear(x.started||x.lastPlayed||Date.now()); }
+function yrFill(){ const sel=$('yr'), now=perthYear(Date.now()); const cur=sel.dataset.done?sel.value:String(now); sel.dataset.done=1;
+  const n={}; ROWS.forEach(x=>{ if(!x.hidden){ const y=rowYear(x); n[y]=(n[y]||0)+1; } }); const ys=[...new Set([now,...Object.keys(n).map(Number)])].sort((a,b)=>b-a);
+  sel.innerHTML=ys.map(y=>`<option value="${y}">${y} school year${n[y]?` (${n[y]})`:''}</option>`).join('')+`<option value="all">All school years</option>`;
+  sel.value=[...sel.options].some(o=>o.value===cur)?cur:String(now); }
+function yrMatch(x,v){ return !v||v==='all'||String(rowYear(x))===v; }
+/* the class box: All classes, each year level, each class (with how many students that school year), No class yet. */
+function clsFill(){ const ys=$('ylv'), cs=$('cls'), yc=ys.value, cc=cs.value, yv=$('yr').value;   /* both start on All */
+  const n={}; ROWS.forEach(x=>{ if(!x.hidden&&yrMatch(x,yv)){ const k=x.cls||'none'; n[k]=(n[k]||0)+1; if(x.cls){ const y=x.cls.split('.')[0]; n[y]=(n[y]||0)+1; } } });
   const o=(v,l)=>`<option value="${v}">${l}${n[v]?` (${n[v]})`:''}</option>`;
-  sel.innerHTML=`<option value="">All classes</option>`+CLS_YEARS.map(y=>`<optgroup label="Year ${y}">${o('y'+y,'All of Year '+y)}${Array.from({length:CLS_MAX},(_,i)=>o(y+'.'+(i+1),y+'.'+(i+1))).join('')}</optgroup>`).join('')+o('none','No class yet');
-  sel.value=[...sel.options].some(x=>x.value===cur)?cur:''; }
+  ys.innerHTML=`<option value="">All year levels</option>`+CLS_YEARS.map(y=>o(String(y),'Year '+y)).join('')+o('none','No class yet');
+  ys.value=[...ys.options].some(x=>x.value===yc)?yc:'';
+  const y=/^\d+$/.test(ys.value)?ys.value:'';
+  cs.innerHTML=`<option value="">${y?'All classes':'Class (pick a year level)'}</option>`+(y?Array.from({length:CLS_MAX},(_,i)=>o(y+'.'+(i+1),y+'.'+(i+1))).join(''):'');
+  cs.disabled=!y; cs.value=[...cs.options].some(x=>x.value===cc)?cc:''; }
+/* the two boxes as one filter: '' all, 'none', 'y8' = all of Year 8, '8.3' = one class */
+function clsVal(){ const y=$('ylv').value, c=$('cls').value; return !y?'':y==='none'?'none':c||'y'+y; }
 function clsMatch(x,v){ if(!v) return true; if(v==='none') return !x.cls; if(v[0]==='y') return !!x.cls&&x.cls.split('.')[0]===v.slice(1); return x.cls===v; }
 function clsAskT(){
   if(POD){ POD=null; draw(); }
@@ -338,7 +352,7 @@ async function refresh(){
   if(e){ alertBox(e); return; } draw(); cheatCheck();
 }
 function alertBox(m){ $('count').innerHTML='<span class="neg">⚠️ '+esc(m)+'</span>'; }
-function lockPage(){ podClose(); POD=null; CODE=null; ROWS=[]; SEL.clear(); closeAsk(); $('body').innerHTML=''; $('res').classList.add('hidden'); $('lock').classList.remove('hidden'); $('code').focus(); }
+function lockPage(){ podClose(); POD=null; CODE=null; ROWS=[]; SEL.clear(); $('ylv').value=''; $('cls').value=''; delete $('yr').dataset.done; closeAsk(); $('body').innerHTML=''; $('res').classList.add('hidden'); $('lock').classList.remove('hidden'); $('code').focus(); }
 // lock again after 30 minutes with nothing pressed, in case the computer is left open
 let idleT; function idle(){ clearTimeout(idleT); idleT=setTimeout(()=>{ if(CODE) lockPage(); },30*60*1000); }
 ['click','keydown','mousemove','touchstart'].forEach(ev=>document.addEventListener(ev,idle,{passive:true})); idle();
@@ -367,8 +381,8 @@ function sortBy(k){ if(SORT.k===k) SORT.dir*=-1; else SORT={k,dir:(k==='nameKey'
 function shown(){
   const q=$('q').value.trim().toLowerCase(), w=$('when').value; let from=0;
   if(w==='today'){ const d=new Date(); d.setHours(0,0,0,0); from=d.getTime(); } else if(+w) from=Date.now()-(+w)*864e5;
-  const sh=$('showHid').checked, of=$('onlyFlag').checked, cv=$('cls').value;
-  const list=ROWS.filter(x=>clsMatch(x,cv)&&(sh||!x.hidden)&&(!of||x.flagN)&&(!q||x.nameKey.includes(q))&&(!from||(x.lastPlayed||0)>=from));
+  const sh=$('showHid').checked, of=$('onlyFlag').checked, cv=clsVal(), yv=$('yr').value;
+  const list=ROWS.filter(x=>yrMatch(x,yv)&&clsMatch(x,cv)&&(sh||!x.hidden)&&(!of||x.flagN)&&(!q||x.nameKey.includes(q))&&(!from||(x.lastPlayed||0)>=from));
   const k=SORT.k, d=SORT.dir;
   list.sort((a,b)=>{ const A=a[k], B=b[k]; if(A==null&&B==null) return 0; if(A==null) return 1; if(B==null) return -1; return (typeof A==='string'?A.localeCompare(B):A-B)*d || a.nameKey.localeCompare(b.nameKey); });
   return list;
@@ -486,7 +500,7 @@ function tutSeen(){ try{ return localStorage.getItem('mm_results_tut')==='1'; }c
 function tutShow(){
   openAsk(`<div class="tut"><h2>👋 How to use the class results</h2>
     <ol>
-      <li><div>🏫 <b>Just your class:</b> pick your class (like <b>7.3</b>) in the <b>All classes</b> box. The page remembers it next time. If a student picked the wrong class, click them, press <b>🏫 Change class</b> and choose the right one.</div></li>
+      <li><div>🏫 <b>Just your class:</b> the page starts on this school year (<b>${perthYear(Date.now())}</b>) with <b>all students</b>. Pick a <b>year level</b>, then your <b>class</b> (like <b>7.3</b>). If a student picked the wrong class, click them, press <b>🏫 Change class</b> and choose the right one.</div></li>
       <li><div>📅 <b>Played today / this week:</b> use the <b>Played any time</b> box to show only the students who played <b>today</b>, in the <b>last 7 days</b> or the last 30 days.</div></li>
       <li><div>🙈 <b>Take a student off the list:</b> click their name (it flashes), press <b>🗑️ Remove</b>, then pick <b>Remove from scoreboard</b>. <span class="not">Not "Remove from game"</span>, which deletes their game for good.</div></li>
       <li><div>🟠 <b>Orange students</b> haven't played for 2 weeks or more, so they are the ones you can take off the list.</div></li>
