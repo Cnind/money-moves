@@ -6596,7 +6596,7 @@ function packNewsSoon(tries=0){ const s=G.state; if(!s||(s.seen&&(s.seen.packNew
   const busy=!$('overlay').classList.contains('hidden')||UI.playing||UI.q.length||TS||(typeof siOn==='function'&&siOn())||$('gameScreen').classList.contains('hidden');
   if(busy){ setTimeout(()=>packNewsSoon(tries+1),3000); return; } packTip('cars',1); }
 // A game left open while the website is updated: check every 3 minutes and offer to reload, so everyone gets new things straight away.
-const BUILD='2026-12-15-no-copy-paste';
+const BUILD='2026-12-15-special-tip-1st-4th';
 function freshReload(){ location.replace(location.pathname+'?u='+Date.now()+location.hash); }   /* a fresh copy of the page, not one the browser kept */
 // An old copy of the page (kept by the browser) opened before anyone logs in: swap to the new version straight away.
 (async()=>{ try{ if(!/^https?:/.test(location.protocol)) return; const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():''); const m=t.match(/const BUILD='([^']+)'/);
@@ -6606,7 +6606,9 @@ setInterval(async()=>{ try{ if(!/^https?:/.test(location.protocol)||BUILD_TOLD) 
     modal(`<div style="text-align:center"><div style="font-size:52px">✨</div><h2 style="padding-right:0!important">Money Moves just got an update!</h2><div class="mut">New things have been added. Reload to get them. Your game is saved first.</div><div class="btns" style="justify-content:center;margin-top:12px"><button id="updGo" class="btn green big" onclick="updReload()">🔄 Reload now</button><button class="btn ghost big" onclick="closeModal()">Later</button></div></div>`); }; show(); } }catch(e){} },180000);
 let BUILD_TOLD=false;
 async function updReload(){ try{ G.save(); if(CLOUD.on()&&canCloud(G.state)) await CLOUD.flush(); }catch(e){} if(G.state&&G.state.teacher&&!/^#(teacher|test)/i.test(location.hash)) location.hash='#teacher'; freshReload(); }
-function specialTip(){ const s=G.state; s.seen=s.seen||{}; if(s.seen.noSpecialTip) return;
+/* Chris (Dec 2026): only the 1st and 4th time a player opens Cars. Count kept in the save (s.seen.spTipN), so it carries across logins and computers.
+   Teacher login and #test build a fresh game each login, so there it is the 1st and 4th time in that login. */
+function specialTip(){ const s=G.state; s.seen=s.seen||{}; if(s.seen.noSpecialTip) return; const n=s.seen.spTipN=(s.seen.spTipN||0)+1; G.save(); if(n!==1&&n!==4) return;
   modal(`<div style="text-align:center"><div style="font-size:56px">🚀</div><h2 style="padding-right:0!important">Why not check out the Special Vehicles?</h2><div class="mut">Bikes, boats, the tank and more! Plus helicopters, jets and spaceships in Flying Vehicles.</div>
     <div class="btns" style="justify-content:center;margin-top:14px;flex-wrap:wrap"><button id="spGoBtn" class="btn green big" onclick="goDo('shop','toys')">🚀 Go</button><button id="spCloseBtn" class="btn ghost big" onclick="closeModal()">Close</button></div>
     <button id="spNeverBtn" class="btn ghost small" style="margin-top:10px" onclick="G.state.seen.noSpecialTip=1;G.save();closeModal()">Don't show me this again</button></div>`); }
