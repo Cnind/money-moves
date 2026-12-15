@@ -47,6 +47,12 @@ button{cursor:pointer;border:none}
 .filters #q{flex:1;min-width:180px} .filters select:disabled{opacity:.55}
 .clsRow{display:flex;flex-wrap:wrap;gap:6px} .clsRow .btn{padding:7px 12px;font-size:15px;min-width:64px}
 .filters select option{background:#25104a}
+.seg{display:inline-flex;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:3px;gap:3px}
+.seg button{background:none;padding:7px 14px;border-radius:11px;font-size:16px;font-weight:600;color:var(--mut)}
+.seg button:hover{color:var(--txt)}
+.seg button.on{background:linear-gradient(180deg,#ffe066,#f2b705);color:#3a2a00;box-shadow:0 2px 0 #9a7300}
+tbody tr.notToday td{opacity:.5} tbody tr.notToday.sel td{opacity:1}
+.dayNote{margin:-4px 0 10px;font-size:14px}
 .wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:18px}
 table{width:100%;border-collapse:collapse;font-size:16px}
 th,td{padding:9px 12px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
@@ -216,6 +222,7 @@ tbody tr.pk1 td:first-child{box-shadow:inset 5px 0 0 #ffd23f} tbody tr.pk2 td:fi
   </div>
   <div class="tiles" id="tiles"></div>
   <div class="filters">
+    <div class="seg" title="See each student's whole game, or just what they did today (this lesson)"><button id="vAll" class="on" onclick="setView('all')">📊 Overall</button><button id="vDay" onclick="setView('today')">📅 Today</button></div>
     <select id="yr" onchange="clsFill();draw()" title="School year (the year each student started their game)"></select>
     <select id="ylv" onchange="$('cls').value='';clsFill();draw()" title="Only show one year level"><option value="">All year levels</option></select>
     <select id="cls" onchange="draw()" title="Only show one class (pick a year level first)"><option value="">All classes</option></select>
@@ -232,6 +239,7 @@ tbody tr.pk1 td:first-child{box-shadow:inset 5px 0 0 #ffd23f} tbody tr.pk2 td:fi
     <span id="selBar"></span>
     <span id="podBar"></span>
   </div>
+  <div class="dayNote mut hidden" id="dayNote">📅 <b style="color:var(--txt)">Today</b> = since each student first opened the game today (Perth time). Faded students haven't played today.</div>
   <div class="wrap"><table>
     <thead><tr id="head"></tr></thead>
     <tbody id="body"></tbody>
@@ -253,6 +261,10 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>n==null?'–':(n<0?'−':'')+'$'+Math.round(Math.abs(n)).toLocaleString('en-AU');
 let CODE=null, ROWS=[], SORT={k:'netWorth',dir:-1}, LOADED=0, SEL=new Set();
+// 📊 Overall (whole game) or 📅 Today (since the student first opened the game today, Perth time). Each view keeps its own sort.
+let VIEW='all'; const SORTS={all:SORT, today:{k:'dayGain',dir:-1}};
+const perthYmd=ms=>new Date((+ms||0)+8*36e5).toISOString().slice(0,10);
+function setView(v){ if(v===VIEW) return; SORTS[VIEW]=SORT; VIEW=v; SORT=SORTS[v]; $('vAll').classList.toggle('on',v==='all'); $('vDay').classList.toggle('on',v==='today'); $('dayNote').classList.toggle('hidden',v!=='today'); draw(); }
 
 async function rpc(fn,args){
   const h={'Content-Type':'application/json',apikey:CLOUD_KEY}; if(/^eyJ/.test(CLOUD_KEY)) h.Authorization='Bearer '+CLOUD_KEY;
@@ -334,7 +346,11 @@ async function doSetClass(){
 function prep(x){
   const c=CAREERS[x.career]||null, mt=+x.mathsTotal||0, mr=+x.mathsRight||0, why=fairWhy(x);
   const cls=clsOk(x.cls)?x.cls:null;
-  return {...x, cls, clsN:cls?(+cls.split('.')[0])*100+(+cls.split('.')[1]):null, why, flagN:why.length, key:x.key||String(x.name||'').trim().toLowerCase(), hidden:!!x.hidden, careerTxt:c?c[0]+' '+c[1]:(x.career||''), mathsPct:mt?mr/mt:null, packsN:+x.packs||0, bestPrice:x.bestItem?(+x.bestPrice||0):-1, levelN:+x.level||1, nameKey:String(x.name||'').toLowerCase()};
+  /* today: the game stores where the student was when they first opened it today (dayD = that Perth date) */
+  const dOn=x.dayD===perthYmd(Date.now())&&x.dayNw!=null, dif=(a,b)=>dOn&&a!=null&&b!=null?Math.max(0,(+a)-(+b)):null;
+  const dayMt=dif(x.mathsTotal,x.dayMt), dayMr=dayMt==null?null:Math.min(dayMt,dif(x.mathsRight,x.dayMr)||0);
+  const day={dayOn:dOn, dayGain:dOn&&x.netWorth!=null?(+x.netWorth)-(+x.dayNw):null, dayMr, dayMt, dayPct:dayMt?dayMr/dayMt:(dOn?-1:null), dayMoN:dif(x.months,x.dayMo)};
+  return {...x, ...day, cls, clsN:cls?(+cls.split('.')[0])*100+(+cls.split('.')[1]):null, why, flagN:why.length, key:x.key||String(x.name||'').trim().toLowerCase(), hidden:!!x.hidden, careerTxt:c?c[0]+' '+c[1]:(x.career||''), mathsPct:mt?mr/mt:null, packsN:+x.packs||0, bestPrice:x.bestItem?(+x.bestPrice||0):-1, levelN:+x.level||1, nameKey:String(x.name||'').toLowerCase()};
 }
 
 async function unlock(){
@@ -372,6 +388,15 @@ const COLS=[
   {k:'careerTxt',l:'Career',f:x=>esc(x.careerTxt)},
   {k:'lastPlayed',l:'Last played',f:x=>when(x.lastPlayed)},
 ];
+const COLS_DAY=[
+  COLS[0], COLS[1], COLS[2],
+  {k:'dayGain',l:'💰 Money made today',cls:'num',f:x=>x.dayOn?`<span class="${x.dayGain<0?'neg':'nw'}">${x.dayGain>0?'+':''}${money(x.dayGain)}</span>`:'<span class="mut">didn\'t play today</span>'},
+  {k:'dayPct',l:'🧮 Money Maths today',f:x=>!x.dayOn?'<span class="mut">–</span>':x.dayMt?`${x.dayMr} / ${x.dayMt} <span class="bar"><i style="width:${Math.round(x.dayPct*100)}%"></i></span> ${Math.round(x.dayPct*100)}%`:'<span class="mut">none today</span>'},
+  {k:'dayMoN',l:'📅 Months played today',cls:'num',f:x=>x.dayOn?x.dayMoN:'<span class="mut">–</span>'},
+  {k:'netWorth',l:'Net worth now',cls:'num',f:x=>money(x.netWorth)},
+  COLS[COLS.length-1],
+];
+const cols=()=>VIEW==='today'?COLS_DAY:COLS;
 const IDLE_DAYS=14;
 function isIdle(x){ return !!x.lastPlayed && Date.now()-x.lastPlayed>=IDLE_DAYS*864e5; }
 function when(ms){ if(!ms) return '–'; const d=new Date(ms), now=new Date(); const t=d.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});
@@ -391,11 +416,11 @@ function draw(){
   const list=shown();
   const picking=SEL.size>0, allOn=list.length&&list.every(x=>SEL.has(x.key));
   $('head').innerHTML=(picking?`<th class="tick" title="Select every student shown"><input type="checkbox" ${allOn?'checked':''} onclick="event.stopPropagation();pickAll(this.checked)"></th>`:'')
-    +COLS.map(c=>`<th class="${c.cls||''} ${SORT.k===c.k?'on':''}" ${c.nosort?'':`onclick="sortBy('${c.k}')"`}>${c.l}${SORT.k===c.k?(SORT.dir<0?' ▼':' ▲'):''}</th>`).join('');
+    +cols().map(c=>`<th class="${c.cls||''} ${SORT.k===c.k?'on':''}" ${c.nosort?'':`onclick="sortBy('${c.k}')"`}>${c.l}${SORT.k===c.k?(SORT.dir<0?' ▼':' ▲'):''}</th>`).join('');
   $('body').innerHTML=list.length?list.map((x,i)=>{ const on=SEL.has(x.key);
       const pk=POD?POD.indexOf(x.key)+1:0;
-      return `<tr class="${on?'sel':''} ${x.hidden?'hid':''} ${x.flagN?'cheat':isIdle(x)?'idle':''} ${pk?'pk'+pk:''}" data-k="${esc(x.key)}" onclick="pick(this.dataset.k)">${picking?`<td class="tick"><input type="checkbox" ${on?'checked':''} aria-label="Select ${esc(x.name)}" onclick="event.stopPropagation();pick(this.closest('tr').dataset.k)"></td>`:''}${COLS.map(c=>`<td class="${c.cls||''}">${c.k==='rank'?(pk?`<span class="medal" title="${PLACE[pk-1]} place">${MEDAL[pk-1]}</span>`:i+1):c.f(x)}</td>`).join('')}</tr>`; }).join('')
-    :`<tr><td class="empty mut" colspan="${COLS.length+(picking?1:0)}">${ROWS.length?'No students match. Try a different class, name or time.':'No games have been saved online yet.'}</td></tr>`;
+      return `<tr class="${on?'sel':''} ${x.hidden?'hid':''} ${x.flagN?'cheat':isIdle(x)?'idle':''} ${pk?'pk'+pk:''} ${VIEW==='today'&&!x.dayOn?'notToday':''}" data-k="${esc(x.key)}" onclick="pick(this.dataset.k)">${picking?`<td class="tick"><input type="checkbox" ${on?'checked':''} aria-label="Select ${esc(x.name)}" onclick="event.stopPropagation();pick(this.closest('tr').dataset.k)"></td>`:''}${cols().map(c=>`<td class="${c.cls||''}">${c.k==='rank'?(pk?`<span class="medal" title="${PLACE[pk-1]} place">${MEDAL[pk-1]}</span>`:i+1):c.f(x)}</td>`).join('')}</tr>`; }).join('')
+    :`<tr><td class="empty mut" colspan="${cols().length+(picking?1:0)}">${ROWS.length?'No students match. Try a different class, name or time.':'No games have been saved online yet.'}</td></tr>`;
   const vis=ROWS.filter(x=>!x.hidden).length, nh=ROWS.length-vis, total=$('showHid').checked?ROWS.length:vis;
   $('count').textContent=list.length===total?`${total} student${total===1?'':'s'}`:`Showing ${list.length} of ${total} students`;
   $('hidWrap').classList.toggle('hidden',!nh); $('hidTxt').textContent=`Show hidden students (${nh})`; if(!nh) $('showHid').checked=false;
@@ -405,6 +430,16 @@ function draw(){
   const nws=list.map(x=>x.netWorth).filter(v=>v!=null), mt=list.reduce((t,x)=>t+(+x.mathsTotal||0),0), mr=list.reduce((t,x)=>t+(+x.mathsRight||0),0);
   const top=[...list].filter(x=>x.netWorth!=null).sort((a,b)=>b.netWorth-a.netWorth)[0];
   const tile=(l,v)=>`<div class="tile"><small>${l}</small><b>${v}</b></div>`;
+  $('dayNote').innerHTML=ROWS.length&&!ROWS.some(x=>'dayD' in x)?'<span class="neg">⚠️ The Today button is not switched on yet. Run today-stats-setup.sql in Supabase (SQL Editor) first.</span>'
+    :'📅 <b style="color:var(--txt)">Today</b> = since each student first opened the game today (Perth time). Faded students haven\'t played today.';
+  if(VIEW==='today'){ const on=list.filter(x=>x.dayOn), dt=on.reduce((t,x)=>t+(x.dayMt||0),0), dr=on.reduce((t,x)=>t+(x.dayMr||0),0);
+    const best=[...on].sort((a,b)=>b.dayGain-a.dayGain)[0];
+    $('tiles').innerHTML=tile('👥 Played today',`${on.length} <small style="font-size:16px">of ${list.length}</small>`)
+      +tile('💰 Most money made today',best?`${money(best.dayGain)}<small style="display:block;font-size:14px">${esc(best.name)}</small>`:'–')
+      +tile('💎 Average money made today',on.length?money(on.reduce((t,x)=>t+x.dayGain,0)/on.length):'–')
+      +tile('🧮 Money Maths today',dt?`${dr} / ${dt} <small style="font-size:16px">(${Math.round(dr/dt*100)}%)</small>`:'–')
+      +tile('📅 Average months played today',on.length?Math.round(on.reduce((t,x)=>t+(x.dayMoN||0),0)/on.length*10)/10:'–');
+  } else
   $('tiles').innerHTML=tile('👥 Students',list.length)+tile('🏆 Top net worth',top?`${money(top.netWorth)}<small style="display:block;font-size:14px">${esc(top.name)}</small>`:'–')
     +tile('💎 Average net worth',nws.length?money(nws.reduce((a,b)=>a+b,0)/nws.length):'–')
     +tile('🧮 Money Maths correct',mt?Math.round(mr/mt*100)+'%':'–')
@@ -501,6 +536,7 @@ function tutShow(){
   openAsk(`<div class="tut"><h2>👋 How to use the class results</h2>
     <ol>
       <li><div>🏫 <b>Just your class:</b> the page starts on this school year (<b>${perthYear(Date.now())}</b>) with <b>all students</b>. Pick a <b>year level</b>, then your <b>class</b> (like <b>7.3</b>). If a student picked the wrong class, click them, press <b>🏫 Move class</b> at the top, then pick the year level and class.</div></li>
+      <li><div>📅 <b>Just this lesson:</b> press <b>📅 Today</b> (next to <b>📊 Overall</b>) to see the money each student made, the Money Maths they answered and the months they played <b>today</b>. Press <b>📊 Overall</b> to go back to their whole game.</div></li>
       <li><div>📅 <b>Played today / this week:</b> use the <b>Played any time</b> box to show only the students who played <b>today</b>, in the <b>last 7 days</b> or the last 30 days.</div></li>
       <li><div>🙈 <b>Take a student off the list:</b> click their name (it flashes), press <b>🗑️ Remove</b>, then pick <b>Remove from scoreboard</b>. <span class="not">Not "Remove from game"</span>, which deletes their game for good.</div></li>
       <li><div>🟠 <b>Orange students</b> haven't played for 2 weeks or more, so they are the ones you can take off the list.</div></li>
@@ -657,9 +693,10 @@ function fxTick(c,t){
 
 function downloadCSV(){
   const list=shown(); const q=v=>{ let s=String(v==null?'':v); if(/^[=+\-@]/.test(s)) s="'"+s; return '"'+s.replace(/"/g,'""')+'"'; };
-  const head=['Rank','Student','Class','Net worth','Level','Level name','Months played','Invested','Cash','Maths right','Maths answered','Maths %','Best maths streak','Packs opened','Best item won','Best item worth','Career','Last played','Fair play check'];
+  const head=['Rank','Student','Class','Net worth','Level','Level name','Months played','Invested','Cash','Maths right','Maths answered','Maths %','Best maths streak','Packs opened','Best item won','Best item worth','Career','Last played','Fair play check','Money made today','Maths right today','Maths answered today','Months played today'];
   const lines=[head.map(q).join(',')].concat(list.map((x,i)=>[i+1,x.name,x.cls||'',Math.round(x.netWorth||0),x.levelN,LEVEL_NAMES[x.levelN-1]||'',x.months,x.invested==null?'':Math.round(x.invested),x.cash==null?'':Math.round(x.cash),
-    x.mathsRight||0,x.mathsTotal||0,x.mathsPct==null?'':Math.round(x.mathsPct*100),x.bestStreak||0,x.packsN||0,x.bestItem||'',x.bestItem?Math.round(x.bestPrice||0):'',x.careerTxt.replace(/^\S+\s/,''),x.lastPlayed?new Date(x.lastPlayed).toLocaleString('en-AU'):'',x.why.join('; ')].map(q).join(',')));
+    x.mathsRight||0,x.mathsTotal||0,x.mathsPct==null?'':Math.round(x.mathsPct*100),x.bestStreak||0,x.packsN||0,x.bestItem||'',x.bestItem?Math.round(x.bestPrice||0):'',x.careerTxt.replace(/^\S+\s/,''),x.lastPlayed?new Date(x.lastPlayed).toLocaleString('en-AU'):'',x.why.join('; '),
+    x.dayOn?Math.round(x.dayGain):'',x.dayOn?x.dayMr:'',x.dayOn?x.dayMt:'',x.dayOn?x.dayMoN:''].map(q).join(',')));
   const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'}); const a=document.createElement('a');
   a.href=URL.createObjectURL(blob); a.download='money-moves-results-'+new Date().toISOString().slice(0,10)+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
