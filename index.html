@@ -5054,7 +5054,8 @@ const CLOUD={ name:null, base:0, timer:null, busy:false, again:false, blocked:nu
   async push(force){ if(this.busy){ this.again=true; return; } const st=G.state; if(!canCloud(st)||(this.blocked&&!force)) return;
     const key=st.name.trim().toLowerCase(); if(key!==this.name) return;
     this.busy=true; this.dirty=false; this.set('saving'); const sa=st.savedAt||0; fairSeal(st);
-    try{ const r=await this.rpc('mm_save',{p_name:st.name,p_code:st.code,p_data:st,p_base:this.base,p_force:!!force});
+    try{ const a={p_name:st.name,p_code:st.code,p_data:st,p_base:this.base,p_force:!!force}; if(!this.noVer) a.p_ver=FAIR_VER;   /* p_ver tells the server which version of the game saved */
+      let r; try{ r=await this.rpc('mm_save',a); }catch(e){ if(this.noVer||!/HTTP 404/.test(e&&e.message)) throw e; this.noVer=true; delete a.p_ver; r=await this.rpc('mm_save',a); }   /* server not updated yet: save the old way */
       if(this.name!==key) return;
       if(r.status==='ok'){ this.base=sa; this.blocked=null; this.set(this.dirty?'saving':'ok'); }
       else if(r.status==='removed'){ cloudRemoved(); }
@@ -5680,14 +5681,23 @@ function fairSealOf(st,raw){ const S=st.stats||{}, j=st.job||{}, H={}; for(const
   if(st.packs&&typeof st.packs==='object') v.push([st.packs.n||0,st.packs.gain||0]);   /* mystery packs (only once a game has opened one, so older seals still match) */
   return sha256hex(FAIR_SALT+JSON.stringify(v)); }
 function fairSealOk(st){ return st._seal===fairSealOf(st) || st._seal===fairSealOf(st,true); }
-function fairSeal(st){ try{ if(st) st._seal=fairSealOf(st); }catch(e){} }
+// A second seal (_seal2) is made from the first. Older versions of the game don't know about it, so when one of them saves a game
+// (for example a tab left open from before an update, or an old copy of the page kept by the browser) the first seal changes and
+// _seal2 no longer fits it. That tells this version the game was last saved by an older version, whose 'changed outside the game'
+// marks were often wrong (Dec 2026), so those marks are not trusted. The online save server does the same using FAIR_VER.
+const FAIR_SALT2='mm-fair-v2', FAIR_VER=2;
+const FAIR_EASY_TO=Date.parse('2027-03-01T00:00:00+08:00');   // until then a game last saved by an older version isn't marked if its seal doesn't fit (old versions sealed in a different order)
+function fairSeal2(seal){ return sha256hex(FAIR_SALT2+'|'+seal); }
+function fairSeal(st){ try{ if(st){ st._seal=fairSealOf(st); st._seal2=fairSeal2(st._seal); } }catch(e){} }
 function fairFlag(st,why){ if(!st||st.teacher) return; st.fp=st.fp||{}; if(st.fp[why]) return; st.fp[why]=Date.now(); FAIR.tell=true; }
 function fairMathsMax(st){ const m=(st.month||0)+1, f=Math.min(m,Math.max(0,st.mcapFrom==null?m:st.mcapFrom)); return 7*f+3*(m-f); }   /* 2 a month now (+1 spare); older games had up to 6 a month before the cap */
 function fairRules(st){ const S=st.stats||{}; if((S.mathsRight||0)>fairMathsMax(st)) fairFlag(st,'maths');
   if((st.month||0)>=2 && !Object.keys(st.holdings||{}).length && st.lastSellM==null && !S.realised) fairFlag(st,'noinvest'); }
 // check a save straight after it is read from this computer, a save file or the internet (before the game touches it)
 function fairCheckLoaded(st,fromFile){ try{ if(!st||typeof st!=='object'||st.teacher) return;
-    if(st._seal){ if(!fairSealOk(st)) fairFlag(st,'edited'); }
+    if(st._seal){ const ok=fairSealOk(st), cur=st._seal2===fairSeal2(st._seal);   /* cur = last saved by this version of the game */
+      if(!cur&&st.fp&&st.fp.edited) delete st.fp.edited;   /* an older version's 'changed outside the game' mark: not trusted */
+      if(!ok&&(cur||Date.now()>=FAIR_EASY_TO)) fairFlag(st,'edited'); }
     else if((st.savedAt||0)>=SEAL_FROM || (fromFile && Date.now()>SEAL_FROM+14*864e5)) fairFlag(st,'edited');
     fairRules(st); }catch(e){} }
 const FAIR={obj:null,v:null,act:0,tell:false};
@@ -6577,12 +6587,16 @@ function packNewsSoon(tries=0){ const s=G.state; if(!s||(s.seen&&(s.seen.packNew
   const busy=!$('overlay').classList.contains('hidden')||UI.playing||UI.q.length||TS||(typeof siOn==='function'&&siOn())||$('gameScreen').classList.contains('hidden');
   if(busy){ setTimeout(()=>packNewsSoon(tries+1),3000); return; } packTip('cars',1); }
 // A game left open while the website is updated: check every 3 minutes and offer to reload, so everyone gets new things straight away.
-const BUILD='2026-12-15-results-year';
+const BUILD='2026-12-15-fair-marks-v2';
+function freshReload(){ location.replace(location.pathname+'?u='+Date.now()+location.hash); }   /* a fresh copy of the page, not one the browser kept */
+// An old copy of the page (kept by the browser) opened before anyone logs in: swap to the new version straight away.
+(async()=>{ try{ if(!/^https?:/.test(location.protocol)) return; const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():''); const m=t.match(/const BUILD='([^']+)'/);
+  if(!m||m[1]===BUILD||G.state) return; const k='mm_upd_'+m[1]; if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,'1'); freshReload(); }catch(e){} })();
 setInterval(async()=>{ try{ if(!/^https?:/.test(location.protocol)||BUILD_TOLD) return; const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():''); const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&G.state&&!$('gameScreen').classList.contains('hidden')){ BUILD_TOLD=true; const show=()=>{ if(!$('overlay').classList.contains('hidden')||UI.playing){ setTimeout(show,3000); return; }
     modal(`<div style="text-align:center"><div style="font-size:52px">✨</div><h2 style="padding-right:0!important">Money Moves just got an update!</h2><div class="mut">New things have been added. Reload to get them. Your game is saved first.</div><div class="btns" style="justify-content:center;margin-top:12px"><button id="updGo" class="btn green big" onclick="updReload()">🔄 Reload now</button><button class="btn ghost big" onclick="closeModal()">Later</button></div></div>`); }; show(); } }catch(e){} },180000);
 let BUILD_TOLD=false;
-async function updReload(){ try{ G.save(); if(CLOUD.on()&&canCloud(G.state)) await CLOUD.flush(); }catch(e){} if(G.state&&G.state.teacher&&!/^#(teacher|test)/i.test(location.hash)) location.hash='#teacher'; location.reload(); }
+async function updReload(){ try{ G.save(); if(CLOUD.on()&&canCloud(G.state)) await CLOUD.flush(); }catch(e){} if(G.state&&G.state.teacher&&!/^#(teacher|test)/i.test(location.hash)) location.hash='#teacher'; freshReload(); }
 function specialTip(){ const s=G.state; s.seen=s.seen||{}; if(s.seen.noSpecialTip) return;
   modal(`<div style="text-align:center"><div style="font-size:56px">🚀</div><h2 style="padding-right:0!important">Why not check out the Special Vehicles?</h2><div class="mut">Bikes, boats, the tank and more! Plus helicopters, jets and spaceships in Flying Vehicles.</div>
     <div class="btns" style="justify-content:center;margin-top:14px;flex-wrap:wrap"><button id="spGoBtn" class="btn green big" onclick="goDo('shop','toys')">🚀 Go</button><button id="spCloseBtn" class="btn ghost big" onclick="closeModal()">Close</button></div>
