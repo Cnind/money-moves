@@ -15,6 +15,7 @@
 *{box-sizing:border-box}
 html{background:#14102e;overflow-x:hidden}
 #mathsAns{min-width:0;width:100%}
+.noCopy{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;min-height:100%}
 body{font-family:'Fredoka','Trebuchet MS','Segoe UI',system-ui,sans-serif;color:var(--txt);
   background:radial-gradient(1200px 600px at 10% -10%,#3b1d7a 0%,transparent 60%),radial-gradient(900px 500px at 110% 10%,#0e4a6e 0%,transparent 55%),linear-gradient(160deg,var(--bg1),var(--bg2));
@@ -6265,11 +6266,19 @@ function endTutorial(){ TS=null; ['tutBlock','tutHole','tutTip'].forEach(id=>$(i
 // ---------- MATHS ----------
 function mathsCard(compact){ const s=G.state,q=s.maths; if(!q) return '';
   return `<div class="card" style="border-color:rgba(255,210,63,.5);background:linear-gradient(180deg,rgba(255,210,63,.12),rgba(255,255,255,.04))"><div class="row" style="margin-bottom:6px"><h3 id="mathsHead" style="margin:0">🧮 Money Maths challenge <span class="pill">${esc(q.topic)}</span></h3>${streakBadge(s.stats.streak)}</div>
-  ${mathsHardNote(s)}${mathsGuessNote(s)}<div style="font-size:${compact?16:20}px;margin:6px 0 10px">${esc(q.q)}</div>
+  ${mathsHardNote(s)}${mathsGuessNote(s)}<div class="noCopy" style="font-size:${compact?16:20}px;margin:6px 0 10px">${esc(q.q)}</div>
   ${s.mathsDone? `<div class="${s.lastMathsOk?'pos':'neg'}" style="font-weight:600">${s.lastMathsOk?'✅ Correct!':'❌ Not quite.'} Answer: ${q.unit==='$'?money2(q.a):q.a+(q.unit==='%'?'%':' '+q.unit)}</div><div class="infoBox">🧠 Working: ${esc(q.work)}</div><div class="mut">A new question arrives next month.</div>`
-  : `<div style="display:flex;gap:8px"><input id="mathsAns" placeholder="Your answer${q.unit==='$'?' ($)':q.unit==='weeks'?' (weeks)':''}" style="flex:1;padding:10px;border-radius:10px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:#fff;font-size:17px"><button class="btn gold" onclick="submitMaths()">Check</button></div>
+  : `<div style="display:flex;gap:8px"><input id="mathsAns" class="noPaste" autocomplete="off" placeholder="Your answer${q.unit==='$'?' ($)':q.unit==='weeks'?' (weeks)':''}" style="flex:1;padding:10px;border-radius:10px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:#fff;font-size:17px"><button class="btn gold" onclick="submitMaths()">Check</button></div>
      ${s.mFix?'<div class="mut" style="margin-top:6px;font-size:14px">No bonus for this one – it unlocks Next Month.</div>':''}<div class="mut" style="margin-top:6px;font-size:14px;${s.mFix?'display:none':''}">Bonus if correct: <b class="pos">${money(G.mathsBonus())}</b>${s.stats.streak+1>=2?` · <b style="color:#ff9a1f">🔥 hot streak ×${G.mathsMult(s.stats.streak+1)}</b>`:' · get 2 right in a row for a streak bonus!'}</div>`}
   </div>`; }
+/* maths questions can't be copied (.noCopy) and maths answer boxes can't be pasted or dropped into (.noPaste); typing still works. Teacher code boxes have neither class. */
+(function(){ const inQ=e=>{ const t=e.target; return t&&t.closest&&t.closest('.noCopy'); }, selInQ=()=>{ const sel=window.getSelection&&getSelection(); if(!sel||!sel.rangeCount) return false; const n=sel.anchorNode, f=sel.focusNode; const el=x=>x&&(x.nodeType===1?x:x.parentElement); return !!((el(n)&&el(n).closest('.noCopy'))||(el(f)&&el(f).closest('.noCopy'))); };
+  const inA=e=>{ const t=e.target; return t&&t.closest&&t.closest('.noPaste'); }, stop=e=>{ e.preventDefault(); e.stopPropagation(); };
+  ['copy','cut'].forEach(ev=>document.addEventListener(ev,e=>{ if(inQ(e)||selInQ()) stop(e); },true));
+  ['contextmenu','dragstart','selectstart'].forEach(ev=>document.addEventListener(ev,e=>{ if(inQ(e)) stop(e); },true));
+  ['paste','drop','dragover'].forEach(ev=>document.addEventListener(ev,e=>{ if(inA(e)) stop(e); },true));
+  document.addEventListener('beforeinput',e=>{ if(inA(e)&&/^insertFrom(Paste|Drop|PasteAsQuotation)$/.test(e.inputType||'')) stop(e); },true);
+})();
 function mathsHardNote(s){ const m=s.month||0;
   if(m>=HARD_FROM) return `<div class="hardNote">🔥 <b>HARD MATHS</b> (month ${HARD_FROM}+) · Get it wrong <b>2 months in a row</b> and you <b class="neg">lose ${HARD_LOSS*100}% of your cash</b> (at least a whole month's pay) – every month until you get one right.${(s.mStreak||0)>=1&&!s.mathsDone?' <b class="neg">You got last month wrong – this one counts!</b>':''}</div>`;
   if(m>=HARD_FROM-HARD_WARN) return `<div class="hardNote soon">⚠️ <b>Maths gets MUCH harder in ${HARD_FROM-m} month${HARD_FROM-m>1?'s':''}</b> (month ${HARD_FROM}). From then, 2 wrong in a row = you <b class="neg">lose money</b>.</div>`;
@@ -6784,8 +6793,8 @@ function dealQ(kind,it){ const P=it.price, tier=Math.min(3,Math.floor((G.state.m
 function dealBox(kind,it){ DEAL=null; if(kind!=='stuff'&&(it.price<1000||Math.random()>0.6)) return '';
   const pct= kind==='stuff'? (it.price<10000?10:5) : (it.price>=100000?5:10);   /* every Cool Stuff buy gets a deal question: cheap = 10%, pricier = 5% */ DEAL={q:dealQ(kind,it), pct, price:it.price, state:'ask'};
   return `<div id="dealBox" class="dealBox"><div class="dealHead">🧮 Unlock a ${pct}% discount!</div><div class="mut" style="font-size:13px;margin-bottom:6px">Answer this question correctly and you save <b class="pos">${money(it.price*pct/100)}</b>.</div>
-    <div class="dealQ">${DEAL.q.q}</div>
-    <div class="dealRow"><input id="dealAns" class="mathsInput" placeholder="Your answer" onkeydown="if(event.key==='Enter')dealCheck()"><button id="dealCheckBtn" class="btn gold" onclick="dealCheck()">Check</button><button id="dealNo" class="btn ghost" onclick="dealNo()">No thanks</button></div></div>`; }
+    <div class="dealQ noCopy">${DEAL.q.q}</div>
+    <div class="dealRow"><input id="dealAns" class="mathsInput noPaste" autocomplete="off" placeholder="Your answer" onkeydown="if(event.key==='Enter')dealCheck()"><button id="dealCheckBtn" class="btn gold" onclick="dealCheck()">Check</button><button id="dealNo" class="btn ghost" onclick="dealNo()">No thanks</button></div></div>`; }
 function spendCat(l){ l=String(l||''); if(/^Enrolled/.test(l)) return 'courses'; if(/^Bought a business/.test(l)) return 'biz'; if(/^Holiday/.test(l)) return 'trips'; if(/^Bought background/.test(l)) return 'bg'; if(/^Renovation/.test(l)) return 'houses'; if(/^Fixed rust/.test(l)||Object.values(CAR_MODS).some(m=>l.startsWith(m.name+':'))) return 'carmods'; if(/^Barber/.test(l)) return 'clothes';
   if(l.startsWith('Bought ')){ const n=l.slice(7); if(Object.values(HOUSE).some(h=>n.startsWith(h.name))) return 'houses'; if(CAR_LIST.some(c=>c.name===n)) return 'cars'; if(STUFF_LIST.some(c=>c.name===n)) return 'stuff'; if(CLOTHES.some(c=>c.name===n)||Object.values(CLOTH).some(c=>c.name===n)) return 'clothes'; } return 'other'; }
 function dealNo(){ if(!DEAL) return; DEAL.state='no'; const b=$('dealBox'); if(b) b.remove(); }
