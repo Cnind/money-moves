@@ -45,6 +45,7 @@ button{cursor:pointer;border:none}
 .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .filters #q,.filters select{padding:9px 12px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25)}
 .filters #q{flex:1;min-width:180px}
+.clsRow{display:flex;flex-wrap:wrap;gap:6px} .clsRow .btn{padding:7px 12px;font-size:15px;min-width:64px}
 .filters select option{background:#25104a}
 .wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:18px}
 table{width:100%;border-collapse:collapse;font-size:16px}
@@ -203,6 +204,7 @@ tbody tr.pk1 td:first-child{box-shadow:inset 5px 0 0 #ffd23f} tbody tr.pk2 td:fi
     <div class="btns">
       <button class="btn ghost" id="refreshBtn" onclick="refresh()">🔄 Refresh</button>
       <button class="btn gold" id="podBtn" onclick="podBtn()" title="Pick the top 3 students and show them on a podium">🏆 Podium</button>
+      <button class="btn" id="clsBtn" onclick="clsAskT()" title="Click one or more students first, then fix their class">🏫 Change class</button>
       <button class="btn red" id="removeBtn" onclick="removeAsk()" title="Click one or more students first">🗑️ Remove</button>
       <a class="btn ghost" href="./#teacher" style="text-decoration:none;color:inherit;display:inline-block" title="Back to the teacher page">🏠 Home</a>
       <a class="btn ghost" href="./" style="text-decoration:none;color:inherit;display:inline-block" title="Go to the start screen your students see">👩‍🎓 Student page</a>
@@ -214,6 +216,7 @@ tbody tr.pk1 td:first-child{box-shadow:inset 5px 0 0 #ffd23f} tbody tr.pk2 td:fi
   </div>
   <div class="tiles" id="tiles"></div>
   <div class="filters">
+    <select id="cls" onchange="clsSave();draw()" title="Only show one class or year"><option value="">All classes</option></select>
     <input id="q" placeholder="🔎 Search for a student's name" oninput="draw()">
     <select id="when" onchange="draw()" title="Only show students who played recently">
       <option value="0">Played any time</option>
@@ -262,7 +265,7 @@ function waitMsg(ms){ const s=Math.ceil((ms||30000)/1000); return `Too many wron
 async function fetchRows(code){
   let r; try{ r=await rpc('mm_teacher_results',{p_teacher:code}); }
   catch(e){ return 'Could not reach the internet. Check the connection and try again.'; }
-  if(r.status==='ok'){ ROWS=(r.rows||[]).map(prep); LOADED=Date.now(); const keys=new Set(ROWS.map(x=>x.key)); SEL=new Set([...SEL].filter(k=>keys.has(k))); return null; }
+  if(r.status==='ok'){ ROWS=(r.rows||[]).map(prep); LOADED=Date.now(); const keys=new Set(ROWS.map(x=>x.key)); SEL=new Set([...SEL].filter(k=>keys.has(k))); clsFill(); return null; }
   if(r.status==='wrong_teacher') return 'That code is not right.';
   if(r.status==='locked') return waitMsg(r.wait);
   if(r.status==='not_set_up') return 'The results page is not switched on yet. Run teacher-results-setup.sql in Supabase (SQL Editor) first.';
@@ -274,9 +277,50 @@ const FAIR_WHY={edited:'Save was changed outside the game', console:'Money or ma
 function fairWhy(x){ const fp=(x.fp&&typeof x.fp==='object')?x.fp:{}, w=Object.keys(fp).filter(k=>FAIR_WHY[k]);
   if(!w.includes('maths') && (+x.mathsRight||0)>7*((+x.months||0)+1)) w.push('maths');
   return w.map(k=>FAIR_WHY[k]); }
+// ---------- classes (Year 7-10, class 1-12, like "7.3") ----------
+const CLS_YEARS=[7,8,9,10], CLS_MAX=12;
+const clsOk=c=>typeof c==='string'&&/^(7|8|9|10)\.([1-9]|1[0-2])$/.test(c);
+function clsSave(){ try{ localStorage.setItem('mm_results_cls',$('cls').value); }catch(e){} }
+/* the class box: All classes, each year, each class (with how many students), No class yet. Remembers the last pick on this computer. */
+function clsFill(){ const sel=$('cls'); let cur=sel.value; if(!sel.dataset.done){ try{ cur=localStorage.getItem('mm_results_cls')||''; }catch(e){} sel.dataset.done=1; }
+  const n={}; ROWS.forEach(x=>{ if(!x.hidden){ const k=x.cls||'none'; n[k]=(n[k]||0)+1; if(x.cls){ const y='y'+x.cls.split('.')[0]; n[y]=(n[y]||0)+1; } } });
+  const o=(v,l)=>`<option value="${v}">${l}${n[v]?` (${n[v]})`:''}</option>`;
+  sel.innerHTML=`<option value="">All classes</option>`+CLS_YEARS.map(y=>`<optgroup label="Year ${y}">${o('y'+y,'All of Year '+y)}${Array.from({length:CLS_MAX},(_,i)=>o(y+'.'+(i+1),y+'.'+(i+1))).join('')}</optgroup>`).join('')+o('none','No class yet');
+  sel.value=[...sel.options].some(x=>x.value===cur)?cur:''; }
+function clsMatch(x,v){ if(!v) return true; if(v==='none') return !x.cls; if(v[0]==='y') return !!x.cls&&x.cls.split('.')[0]===v.slice(1); return x.cls===v; }
+function clsAskT(){
+  if(POD){ POD=null; draw(); }
+  const p=picked(); if(!p.length){ $('selBar').innerHTML='👆 Click a student first, then press Change class.'; return; }
+  const one=p.length===1, who=one?esc(p[0].name):p.length+' students'; CLSP={y:null,c:''};
+  openAsk(`<h2>🏫 Change class for ${who}</h2>
+    ${one?`<div class="mut">Now: <b style="color:var(--txt)">${p[0].cls?esc(p[0].cls):'no class yet'}</b></div>`:`<div class="names">${p.map(x=>esc(x.name)+(x.cls?' ('+esc(x.cls)+')':'')).join(', ')}</div>`}
+    <div id="clsPick" style="margin-top:10px"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn green" id="goCls" disabled onclick="doSetClass()">✅ Move to class</button><button class="btn ghost" onclick="closeAsk()">Cancel</button></div>
+    <div id="askErr" class="neg" style="margin-top:10px;min-height:20px"></div>`);
+  clsPickDraw();
+}
+let CLSP={y:null,c:''};
+function clsPickDraw(){ const b=$('clsPick'); if(!b) return;
+  b.innerHTML=`<div class="mut" style="margin-bottom:6px">Year level</div><div class="clsRow">${CLS_YEARS.map(y=>`<button class="btn ${CLSP.y===y?'gold':'ghost'}" onclick="CLSP={y:${y},c:''};clsPickDraw()">Year ${y}</button>`).join('')}</div>`
+   +(CLSP.y?`<div class="mut" style="margin:10px 0 6px">Class</div><div class="clsRow">${Array.from({length:CLS_MAX},(_,i)=>CLSP.y+'.'+(i+1)).map(c=>`<button class="btn ${CLSP.c===c?'gold':'ghost'}" onclick="CLSP.c='${c}';clsPickDraw()">${c}</button>`).join('')}</div>`:'');
+  const g=$('goCls'); if(g){ g.disabled=!CLSP.c; g.textContent=CLSP.c?'✅ Move to '+CLSP.c:'✅ Move to class'; } }
+async function doSetClass(){
+  const p=picked(), c=CLSP.c; if(!p.length||!CODE||!clsOk(c)) return closeAsk();
+  document.querySelectorAll('#ovBox button').forEach(b=>b.disabled=true); $('askErr').innerHTML='<span class="mut">⏳ Working…</span>';
+  let r; try{ r=await rpc('mm_teacher_set_class',{p_teacher:CODE,p_keys:p.map(x=>x.key),p_cls:c}); }catch(e){ r={status:'net'}; }
+  const fail=m=>{ $('askErr').textContent=m; document.querySelectorAll('#ovBox button').forEach(b=>b.disabled=false); };
+  if(r.status==='not_set_up') return fail('Changing classes is not switched on yet. Run classes-setup.sql in Supabase (SQL Editor) first.');
+  if(r.status==='net') return fail('Could not reach the internet. Check the connection and try again.');
+  if(r.status==='locked') return fail(waitMsg(r.wait));
+  if(r.status==='wrong_teacher'){ closeAsk(); return lockPage(); }
+  if(r.status!=='ok') return fail('Something went wrong. Try again.');
+  closeAsk(); SEL.clear(); const n=p.length;
+  await refresh(); $('selBar').innerHTML=`<span class="pos">🏫 ${n===1?esc(p[0].name)+' is':n+' students are'} now in ${esc(c)}.</span>`;
+}
 function prep(x){
   const c=CAREERS[x.career]||null, mt=+x.mathsTotal||0, mr=+x.mathsRight||0, why=fairWhy(x);
-  return {...x, why, flagN:why.length, key:x.key||String(x.name||'').trim().toLowerCase(), hidden:!!x.hidden, careerTxt:c?c[0]+' '+c[1]:(x.career||''), mathsPct:mt?mr/mt:null, packsN:+x.packs||0, bestPrice:x.bestItem?(+x.bestPrice||0):-1, levelN:+x.level||1, nameKey:String(x.name||'').toLowerCase()};
+  const cls=clsOk(x.cls)?x.cls:null;
+  return {...x, cls, clsN:cls?(+cls.split('.')[0])*100+(+cls.split('.')[1]):null, why, flagN:why.length, key:x.key||String(x.name||'').trim().toLowerCase(), hidden:!!x.hidden, careerTxt:c?c[0]+' '+c[1]:(x.career||''), mathsPct:mt?mr/mt:null, packsN:+x.packs||0, bestPrice:x.bestItem?(+x.bestPrice||0):-1, levelN:+x.level||1, nameKey:String(x.name||'').toLowerCase()};
 }
 
 async function unlock(){
@@ -302,6 +346,7 @@ let idleT; function idle(){ clearTimeout(idleT); idleT=setTimeout(()=>{ if(CODE)
 const COLS=[
   {k:'rank',l:'#',cls:'rank',nosort:true},
   {k:'nameKey',l:'Student',f:x=>`<b>${esc(x.name)}</b>${x.hidden?'<span class="tag">🙈 hidden</span>':''}${x.flagN?`<span class="tag warn" title="${esc(x.why.join(' · '))}">⚠️ Check</span><span class="why">${esc(x.why.join(' · '))}</span>`:''}${isIdle(x)&&!x.flagN?'<span class="tag idle" title="Hasn\'t played for 2 weeks or more">💤 2+ weeks</span>':''}`},
+  {k:'clsN',l:'Class',f:x=>x.cls?`<b>${esc(x.cls)}</b>`:'<span class="mut">–</span>'},
   {k:'netWorth',l:'Net worth',cls:'num',f:x=>`<span class="nw">${money(x.netWorth)}</span>`},
   {k:'levelN',l:'Level',f:x=>`⭐ ${x.levelN} ${LEVEL_NAMES[x.levelN-1]||''}`},
   {k:'months',l:'Months played',cls:'num',f:x=>x.months==null?'–':x.months},
@@ -318,12 +363,12 @@ function isIdle(x){ return !!x.lastPlayed && Date.now()-x.lastPlayed>=IDLE_DAYS*
 function when(ms){ if(!ms) return '–'; const d=new Date(ms), now=new Date(); const t=d.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});
   if(d.toDateString()===now.toDateString()) return 'Today '+t; const y=new Date(now); y.setDate(y.getDate()-1); if(d.toDateString()===y.toDateString()) return 'Yesterday '+t;
   return d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',year:d.getFullYear()===now.getFullYear()?undefined:'numeric'}); }
-function sortBy(k){ if(SORT.k===k) SORT.dir*=-1; else SORT={k,dir:(k==='nameKey'||k==='careerTxt')?1:-1}; draw(); }
+function sortBy(k){ if(SORT.k===k) SORT.dir*=-1; else SORT={k,dir:(k==='nameKey'||k==='careerTxt'||k==='clsN')?1:-1}; draw(); }
 function shown(){
   const q=$('q').value.trim().toLowerCase(), w=$('when').value; let from=0;
   if(w==='today'){ const d=new Date(); d.setHours(0,0,0,0); from=d.getTime(); } else if(+w) from=Date.now()-(+w)*864e5;
-  const sh=$('showHid').checked, of=$('onlyFlag').checked;
-  const list=ROWS.filter(x=>(sh||!x.hidden)&&(!of||x.flagN)&&(!q||x.nameKey.includes(q))&&(!from||(x.lastPlayed||0)>=from));
+  const sh=$('showHid').checked, of=$('onlyFlag').checked, cv=$('cls').value;
+  const list=ROWS.filter(x=>clsMatch(x,cv)&&(sh||!x.hidden)&&(!of||x.flagN)&&(!q||x.nameKey.includes(q))&&(!from||(x.lastPlayed||0)>=from));
   const k=SORT.k, d=SORT.dir;
   list.sort((a,b)=>{ const A=a[k], B=b[k]; if(A==null&&B==null) return 0; if(A==null) return 1; if(B==null) return -1; return (typeof A==='string'?A.localeCompare(B):A-B)*d || a.nameKey.localeCompare(b.nameKey); });
   return list;
@@ -336,7 +381,7 @@ function draw(){
   $('body').innerHTML=list.length?list.map((x,i)=>{ const on=SEL.has(x.key);
       const pk=POD?POD.indexOf(x.key)+1:0;
       return `<tr class="${on?'sel':''} ${x.hidden?'hid':''} ${x.flagN?'cheat':isIdle(x)?'idle':''} ${pk?'pk'+pk:''}" data-k="${esc(x.key)}" onclick="pick(this.dataset.k)">${picking?`<td class="tick"><input type="checkbox" ${on?'checked':''} aria-label="Select ${esc(x.name)}" onclick="event.stopPropagation();pick(this.closest('tr').dataset.k)"></td>`:''}${COLS.map(c=>`<td class="${c.cls||''}">${c.k==='rank'?(pk?`<span class="medal" title="${PLACE[pk-1]} place">${MEDAL[pk-1]}</span>`:i+1):c.f(x)}</td>`).join('')}</tr>`; }).join('')
-    :`<tr><td class="empty mut" colspan="${COLS.length+(picking?1:0)}">${ROWS.length?'No students match. Try a different name or time.':'No games have been saved online yet.'}</td></tr>`;
+    :`<tr><td class="empty mut" colspan="${COLS.length+(picking?1:0)}">${ROWS.length?'No students match. Try a different class, name or time.':'No games have been saved online yet.'}</td></tr>`;
   const vis=ROWS.filter(x=>!x.hidden).length, nh=ROWS.length-vis, total=$('showHid').checked?ROWS.length:vis;
   $('count').textContent=list.length===total?`${total} student${total===1?'':'s'}`:`Showing ${list.length} of ${total} students`;
   $('hidWrap').classList.toggle('hidden',!nh); $('hidTxt').textContent=`Show hidden students (${nh})`; if(!nh) $('showHid').checked=false;
@@ -441,9 +486,10 @@ function tutSeen(){ try{ return localStorage.getItem('mm_results_tut')==='1'; }c
 function tutShow(){
   openAsk(`<div class="tut"><h2>👋 How to use the class results</h2>
     <ol>
+      <li><div>🏫 <b>Just your class:</b> pick your class (like <b>7.3</b>) in the <b>All classes</b> box. The page remembers it next time. If a student picked the wrong class, click them, press <b>🏫 Change class</b> and choose the right one.</div></li>
       <li><div>📅 <b>Played today / this week:</b> use the <b>Played any time</b> box to show only the students who played <b>today</b>, in the <b>last 7 days</b> or the last 30 days.</div></li>
       <li><div>🙈 <b>Take a student off the list:</b> click their name (it flashes), press <b>🗑️ Remove</b>, then pick <b>Remove from scoreboard</b>. <span class="not">Not "Remove from game"</span>, which deletes their game for good.</div></li>
-      <li><div>🟠 <b>Orange students</b> haven't played for 2 weeks or more, so they are the ones you can take off the list. The list can include students from your other classes too.</div></li>
+      <li><div>🟠 <b>Orange students</b> haven't played for 2 weeks or more, so they are the ones you can take off the list.</div></li>
       <li><div>🏆 <b>Podium:</b> press <b>Podium</b>, click the students who came 1st, 2nd and 3rd, then <b>Confirm podium</b>. Press the button in the bottom-right corner (<b>3rd</b>, <b>2nd</b>, <b>Winner</b>) to bring each one onto the podium. Great on the projector.</div></li>
       <li><div>📊 <b>Sort and find:</b> click a column heading (like Net worth or Money Maths) to sort, type a name in the search box, and press <b>🔄 Refresh</b> for the latest scores.</div></li>
     </ol>
@@ -597,8 +643,8 @@ function fxTick(c,t){
 
 function downloadCSV(){
   const list=shown(); const q=v=>{ let s=String(v==null?'':v); if(/^[=+\-@]/.test(s)) s="'"+s; return '"'+s.replace(/"/g,'""')+'"'; };
-  const head=['Rank','Student','Net worth','Level','Level name','Months played','Invested','Cash','Maths right','Maths answered','Maths %','Best maths streak','Packs opened','Best item won','Best item worth','Career','Last played','Fair play check'];
-  const lines=[head.map(q).join(',')].concat(list.map((x,i)=>[i+1,x.name,Math.round(x.netWorth||0),x.levelN,LEVEL_NAMES[x.levelN-1]||'',x.months,x.invested==null?'':Math.round(x.invested),x.cash==null?'':Math.round(x.cash),
+  const head=['Rank','Student','Class','Net worth','Level','Level name','Months played','Invested','Cash','Maths right','Maths answered','Maths %','Best maths streak','Packs opened','Best item won','Best item worth','Career','Last played','Fair play check'];
+  const lines=[head.map(q).join(',')].concat(list.map((x,i)=>[i+1,x.name,x.cls||'',Math.round(x.netWorth||0),x.levelN,LEVEL_NAMES[x.levelN-1]||'',x.months,x.invested==null?'':Math.round(x.invested),x.cash==null?'':Math.round(x.cash),
     x.mathsRight||0,x.mathsTotal||0,x.mathsPct==null?'':Math.round(x.mathsPct*100),x.bestStreak||0,x.packsN||0,x.bestItem||'',x.bestItem?Math.round(x.bestPrice||0):'',x.careerTxt.replace(/^\S+\s/,''),x.lastPlayed?new Date(x.lastPlayed).toLocaleString('en-AU'):'',x.why.join('; ')].map(q).join(',')));
   const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'}); const a=document.createElement('a');
   a.href=URL.createObjectURL(blob); a.download='money-moves-results-'+new Date().toISOString().slice(0,10)+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
