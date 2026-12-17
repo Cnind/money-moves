@@ -16,6 +16,7 @@ body{margin:0;min-height:100vh;font-family:'Fredoka','Trebuchet MS','Segoe UI',s
   background:radial-gradient(1200px 600px at 10% -10%,#3b1d7a 0%,transparent 60%),radial-gradient(900px 500px at 110% 10%,#0e4a6e 0%,transparent 55%),linear-gradient(160deg,var(--bg1),var(--bg2));background-attachment:fixed}
 button,input,select{font-family:inherit;color:inherit}
 button{cursor:pointer;border:none}
+#ovBox.wideBox{max-width:min(1100px,96vw)!important;width:min(1100px,96vw)}
 .hidden{display:none!important}
 .btn{background:linear-gradient(180deg,#7b5cff,#5a3be0);padding:10px 18px;border-radius:14px;font-weight:600;font-size:16px;box-shadow:0 4px 0 #3a2399}
 .btn:hover{filter:brightness(1.12)} .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #3a2399}
@@ -212,6 +213,7 @@ tbody tr.pk1 td:first-child{box-shadow:inset 5px 0 0 #ffd23f} tbody tr.pk2 td:fi
       <button class="btn gold" id="podBtn" onclick="podBtn()" title="Pick the top 3 students and show them on a podium">🏆 Podium</button>
       <button class="btn" id="clsBtn" onclick="clsAskT()" title="Click one or more students first, then move them to a different class">🏫 Move class</button>
       <button class="btn red" id="removeBtn" onclick="removeAsk()" title="Click one or more students first">🗑️ Remove</button>
+      <button class="btn ghost" id="hackBtn" onclick="hackList()" title="Games the game removed by itself because money went up without playing">🚫 Removed for hacking</button>
       <a class="btn ghost" href="./#teacher" style="text-decoration:none;color:inherit;display:inline-block" title="Back to the teacher page">🏠 Home</a>
       <a class="btn ghost" href="./" style="text-decoration:none;color:inherit;display:inline-block" title="Go to the start screen your students see">👩‍🎓 Student page</a>
       <button class="btn ghost" onclick="downloadCSV()">⬇️ Download spreadsheet</button>
@@ -451,12 +453,25 @@ function pick(k){ if(POD) return podPick(k); if(SEL.has(k)) SEL.delete(k); else 
 function pickAll(on){ shown().forEach(x=>on?SEL.add(x.key):SEL.delete(x.key)); draw(); }
 function picked(){ return ROWS.filter(x=>SEL.has(x.key)); }
 function openAsk(html){ $('ovBox').innerHTML=html; $('ov').classList.remove('hidden'); }
-function closeAsk(){ $('ov').classList.add('hidden'); $('ovBox').innerHTML=''; $('ovBox').classList.remove('tutBox');
+function closeAsk(){ $('ov').classList.add('hidden'); $('ovBox').innerHTML=''; $('ovBox').classList.remove('tutBox','wideBox');
   if(CHEAT){ CHEAT=null; if(SEL.size){ SEL.clear(); draw(); } }
   setTimeout(()=>{ if(CODE&&!cheatCheck()) tutNext(); },250); }
 document.addEventListener('keydown',e=>{
   if($('pod')){ if(e.key==='Escape') podClose(); else if([' ','Enter','ArrowRight','PageDown'].includes(e.key)&&!e.repeat){ e.preventDefault(); podNext(); } return; }
   if(e.key==='Escape'){ if(!$('ov').classList.contains('hidden')) closeAsk(); else if(POD){ POD=null; draw(); } } });
+// 🚫 games the game removed by itself (money, maths or items went up with no click). Needs hack-removal-setup.sql.
+// The IP address is where the request came from: a whole school usually shares one, so it points to the school, not one computer.
+async function hackList(){ if(POD){ POD=null; draw(); } $('ovBox').classList.add('wideBox');
+  openAsk(`<h2>🚫 Removed for hacking</h2><div class="mut">Loading…</div>`);
+  let r; try{ r=await rpc('mm_teacher_hackers',{p_teacher:CODE}); }catch(e){ r={status:'net'}; }
+  const close=`<div style="margin-top:14px"><button class="btn ghost" onclick="closeAsk()">Close</button></div>`;
+  if(r.status!=='ok'){ const m=r.status==='not_set_up'?'This list is not switched on yet. Run hack-removal-setup.sql in Supabase (SQL Editor) first.':r.status==='locked'?waitMsg(r.wait):r.status==='net'?'Could not reach the internet. Try again.':'Something went wrong. Try again.';
+    openAsk(`<h2>🚫 Removed for hacking</h2><div class="mut" style="margin:8px 0">${m}</div>${close}`); return; }
+  const rows=r.rows||[], when=ms=>new Date(+ms).toLocaleString('en-AU',{timeZone:'Australia/Perth',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+  openAsk(`<h2>🚫 Removed for hacking</h2>
+    <div class="mut" style="margin:6px 0 12px">The game removed these by itself: money, shares, maths answers or items went up with no click, tap or key press. The IP address is the internet address the game was played from. Students at school usually share one, so give IT the name, class and time too.</div>
+    ${rows.length?`<div style="max-height:60vh;overflow:auto"><table><thead><tr><th>Name</th><th>Class</th><th>When (Perth)</th><th>IP address</th><th>Cash</th><th>What went up</th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.cls||'–')}</td><td>${esc(when(x.at))}</td><td>${esc(x.ip||'–')}</td><td>${money(x.cash)}</td><td style="font-size:13px">${esc((x.why||'').replace(/^went up with no click: /,''))}</td></tr>`).join('')}</tbody></table></div>`:'<div class="mut">Nobody yet.</div>'}
+    ${close}`); }
 function removeAsk(){
   if(POD){ POD=null; draw(); }
   const p=picked(); if(!p.length){ $('selBar').innerHTML='👆 Click a student first, then press Remove.'; return; }
