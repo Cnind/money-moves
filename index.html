@@ -534,6 +534,9 @@ main>*{animation:fadeUp .35s ease-out both}
 table.simple{width:100%;border-collapse:collapse;font-size:15px}
 table.simple td{padding:5px 4px;border-bottom:1px solid var(--line)}
 .pill{display:inline-block;padding:3px 10px;border-radius:20px;background:var(--card2);font-size:13px}
+#hackOv{position:fixed;inset:0;z-index:2147483000;background:rgba(10,0,8,.94);display:flex;align-items:center;justify-content:center;padding:20px}
+#hackOv .hackBox{max-width:560px;background:#2a0a12;border:3px solid #ff5470;border-radius:20px;padding:26px 24px;text-align:center;color:#fff;box-shadow:0 0 60px rgba(255,84,112,.45)}
+#hackOv h2{margin:6px 0 12px;font-size:28px;color:#ff8a9c}#hackOv p{font-size:20px;line-height:1.5;margin:0 0 18px}
 .warnBox{background:rgba(255,84,112,.15);border:1px solid rgba(255,84,112,.5);border-radius:12px;padding:10px;font-size:14px;margin:8px 0}
 .infoBox{background:rgba(41,211,255,.12);border:1px solid rgba(41,211,255,.4);border-radius:12px;padding:10px;font-size:14px;margin:8px 0}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:10px}
@@ -5730,9 +5733,39 @@ function fairVals(st){ const S=st.stats||{}, H={}; for(const [k,h] of Object.ent
   return {cash:+st.cash||0, month:st.month||0, mr:S.mathsRight||0, mt:S.mathsTotal||0, jl:(st.job||{}).level||0, n, H}; }
 function fairGain(a,b){ if(b.cash>a.cash+1||b.month>a.month||b.mr>a.mr||b.mt>a.mt||b.jl>a.jl||b.n>a.n) return true;
   for(const k in b.H) if(b.H[k]>(a.H[k]||0)*1.000001+1e-6) return true; return false; }
-function fairWatch(){ const st=G.state; if(!st||st.teacher){ FAIR.obj=null; return; }
-  if(st!==FAIR.obj){ FAIR.obj=st; FAIR.v=fairVals(st); return; }
-  const v=fairVals(st); if(Date.now()-FAIR.act>2500 && fairGain(FAIR.v,v)){ fairFlag(st,'console'); G.save(); } FAIR.v=v; fairTell(); }
+// A check runs every second. If the page was frozen (slow computer, big picture drawing) or the tab was in the background,
+// the gap between checks is long, so a change made by the player's own click could look like it came from nowhere:
+// those changes are never marked (FAIR_GAP).
+const FAIR_GAP=2000;
+function fairWatch(){ const st=G.state, now=Date.now(), gap=now-(FAIR.tick||now); FAIR.tick=now; if(!st||st.teacher){ FAIR.obj=null; return; }
+  if(st!==FAIR.obj){ FAIR.obj=st; FAIR.v=fairVals(st); if(hackMarked(st)) hackRemove(st,'console (loaded)'); return; }
+  const v=fairVals(st); if(now-FAIR.act>2500 && gap<FAIR_GAP && fairGain(FAIR.v,v)){ fairFlag(st,'console'); if(hackOk(st)){ st.fp.hack=now; return hackRemove(st,hackWhat(FAIR.v,v)); } G.save(); } FAIR.v=v; fairTell(); }
+// ---- Hackers are removed at once (Chris, Dec 2026) ----
+// Only the 'console' mark does this: money, shares, Money Maths answers, months, items or job level went up with no click,
+// tap or key press in the 2.5 seconds before (every real way to get money in the game starts with one). The other marks
+// (save changed outside the game, too many maths answers, never invested, money jump seen by the server) still only show
+// ⚠️ to the teacher, and so do 'console' marks made before this update. Teacher login, #test and the results page never.
+// Removing = the same as "Remove from game" on the results page: online save deleted and blocked, copy on this computer deleted.
+const HACK_MSG='You have been removed from the game for hacking. Your IP address has been forwarded to IT, and the matter will be followed up shortly.';
+function hackOk(st){ return !!(st&&!st.teacher&&!st.test&&window.top===window&&!/podium/.test(location.hash)); }
+function hackMarked(st){ return hackOk(st)&&!!st.fp&&+st.fp.hack>0; }   /* a game already caught by this check (e.g. it was open in two places) */
+function hackWhat(a,b){ const r=[]; if(b.cash>a.cash+1) r.push('cash '+Math.round(a.cash)+' -> '+Math.round(b.cash)); if(b.month>a.month) r.push('month '+a.month+' -> '+b.month); if(b.mr>a.mr||b.mt>a.mt) r.push('maths '+a.mr+'/'+a.mt+' -> '+b.mr+'/'+b.mt); if(b.jl>a.jl) r.push('job level'); if(b.n>a.n) r.push('items '+a.n+' -> '+b.n); for(const k in b.H) if(b.H[k]>(a.H[k]||0)*1.000001+1e-6){ r.push('shares'); break; } return ('went up with no click: '+r.join(', ')).slice(0,200); }
+async function hackRemove(st,why){ if(hackRemove.done) return; hackRemove.done=true;
+  const job={name:st.name,code:st.code||null,created:st.created||null,why:why||'console'};
+  CLOUD.blocked='removed'; CLOUD.dirty=false; clearTimeout(CLOUD.timer); G.state=null;
+  try{ const t=localStorage.getItem(G.key(st.name)); if(t&&JSON.parse(t).created===st.created) localStorage.removeItem(G.key(st.name)); }catch(e){}
+  try{ sessionStorage.setItem('mm_hacked','1'); }catch(e){}
+  hackNotice(true);
+  if(CLOUD.on()&&/^\d{2}$/.test(job.code||'')&&job.created){ try{ localStorage.setItem('mm_hack_todo',JSON.stringify(job)); }catch(e){} await hackSend(job); }
+  setTimeout(()=>location.reload(),1500); }
+// tell the online save server (if the internet was down, it's tried again next time the page opens)
+async function hackSend(job){ try{ const r=await CLOUD.rpc('mm_hack_remove',{p_name:job.name,p_code:job.code,p_created:job.created,p_why:job.why});
+    if(r&&r.status!=='locked'&&r.status!=='net'){ try{ localStorage.removeItem('mm_hack_todo'); }catch(e){} }   /* 'ok', or the server says it can't (wrong code / bad): nothing more to do */
+  }catch(e){} }   /* no internet, or hack-removal-setup.sql not run yet: kept in mm_hack_todo and tried again */
+function hackTodo(){ let j=null; try{ j=JSON.parse(localStorage.getItem('mm_hack_todo')||'null'); }catch(e){} if(j&&j.name&&CLOUD.on()) hackSend(j); }
+function hackNotice(now){ if(!now){ let n=null; try{ n=sessionStorage.getItem('mm_hacked'); sessionStorage.removeItem('mm_hacked'); }catch(e){} if(!n) return false; }
+  const o=document.getElementById('hackOv')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'hackOv'}));
+  o.innerHTML=`<div class="hackBox"><div style="font-size:64px">🚫</div><h2>Removed from the game</h2><p>${HACK_MSG}</p>${now?'':'<button class="btn" onclick="document.getElementById(\'hackOv\').remove()">OK</button>'}</div>`; return true; }
 function fairTell(){ if(!FAIR.tell||!G.state||$('gameScreen').classList.contains('hidden')) return; FAIR.tell=false;
   toast('⚠️ <b>This game was changed outside the game</b>, so it is now marked for your teacher. The mark stays on this game.',9000); }
 ['pointerdown','click','keydown','input','change','touchstart'].forEach(t=>window.addEventListener(t,e=>{ if(!e.isTrusted) return; fairWatch(); FAIR.act=Date.now(); },true));
@@ -6619,7 +6652,7 @@ function packNewsSoon(tries=0){ const s=G.state; if(!s||(s.seen&&(s.seen.packNew
   const busy=!$('overlay').classList.contains('hidden')||UI.playing||UI.q.length||TS||(typeof siOn==='function'&&siOn())||$('gameScreen').classList.contains('hidden');
   if(busy){ setTimeout(()=>packNewsSoon(tries+1),3000); return; } packTip('cars',1); }
 // A game left open while the website is updated: check every 3 minutes and offer to reload, so everyone gets new things straight away.
-const BUILD='2026-12-15-today-stats';
+const BUILD='2026-12-17-hack-remove';
 function freshReload(){ location.replace(location.pathname+'?u='+Date.now()+location.hash); }   /* a fresh copy of the page, not one the browser kept */
 // An old copy of the page (kept by the browser) opened before anyone logs in: swap to the new version straight away.
 (async()=>{ try{ if(!/^https?:/.test(location.protocol)) return; const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():''); const m=t.match(/const BUILD='([^']+)'/);
@@ -7041,7 +7074,7 @@ function sound(type){ if(MUTE) return; try{ AC=AC||new (window.AudioContext||win
 
 document.addEventListener('keydown',e=>{ if(!G.state||$('gameScreen').classList.contains('hidden')) return; if(e.target.tagName==='INPUT') return; if(!$('overlay').classList.contains('hidden')) return; if(e.key==='n'||e.key==='N') UI.doNextMonth(); });
 initStart();
-removedNotice(); classOverNotice();
+if(!hackNotice()) removedNotice(); classOverNotice(); hackTodo();
 setInterval(()=>{ try{ if(UI.unstick()){ UI.playQueue(); } }catch(e){} }, 2000);   // in-game fix: free a stuck popup queue
 // ======================= HIGH-QUALITY ANIMATIONS (override) =======================
 function fxLayer(st,html,css,cls=''){ const d=document.createElement('div'); d.className='layer '+cls; d.style.cssText=css; d.innerHTML=html; st.appendChild(d); return d; }
