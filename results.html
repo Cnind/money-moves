@@ -289,7 +289,7 @@ async function fetchRows(code){
   return 'Something went wrong. Try again.';
 }
 // ⚠️ fair play: marks the game put on the save, plus a check of numbers the game can never reach
-const FAIR_WHY={edited:'Save was changed outside the game', console:'Money or maths changed without playing', maths:'More Money Maths answers than the game allows', noinvest:'Never invested anything (the game makes you invest every month)', jump:'Money jumped up more than the game allows'};
+const FAIR_WHY={edited:'Save was changed outside the game', console:'Money or maths changed without playing', maths:'More Money Maths answers than the game allows', noinvest:'Never invested anything (the game makes you invest every month)', jump:'Money jumped up more than the game allows', tabs:'Left the game (another tab or app) during Money Maths 6 times: 3 in a row, was warned, then 3 more in a row (e.g. Google calculator). Lost 50% of their money.'};
 // 'Money or maths changed without playing' marks made before 17 Dec 2026 came from an older check that also marked real clicks
 // on slow or frozen screens (Sv, saxon): they are not shown. Since then a game caught this way is removed at once.
 const CONSOLE_FIX=Date.parse('2026-12-17T09:00:00+08:00');
